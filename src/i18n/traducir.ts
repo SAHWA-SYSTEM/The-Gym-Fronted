@@ -2,7 +2,7 @@
 // Los demás idiomas viven en un archivo JSON por idioma, con el texto en español como clave.
 // Si falta una traducción se muestra el inglés, nunca una clave rota ni un hueco.
 // Para agregar un idioma: crear su JSON y sumarlo a IDIOMAS y CARGAR.
-import { ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
 export type Idioma = 'es' | 'en' | 'pt' | 'fr';
 type Diccionario = Record<string, string>;
@@ -51,8 +51,30 @@ export async function usarIdioma(nuevo: Idioma, guardar = true): Promise<void> {
   if (idioma.value === nuevo) diccionario.value = textos; // llegó tarde: ya se eligió otro idioma
 }
 
+/** Textos con un dato dentro («Editar a Ana»): se guardan como «Editar a {0}» y aquí se reconocen. */
+const plantillas = computed(() => Object.entries(diccionario.value).filter(([k]) => /\{\d\}/.test(k)).map(([k, v]) => ({
+  literal: k.replace(/\{\d\}/g, '').length, traduccion: v,
+  forma: new RegExp(`^${k.split(/\{\d\}/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]+?)')}$`),
+})).sort((a, b) => b.literal - a.literal));
+const vistos = new Map<string, string | null>();
+watch(diccionario, () => vistos.clear(), { flush: 'sync' });
+function conDatos(es: string, en: string): string | null {
+  if (!plantillas.value.length) return null;
+  const listo = vistos.get(es);
+  if (listo !== undefined) return listo;
+  let r: string | null = null;
+  for (const p of plantillas.value) {
+    const m = p.forma.exec(es);
+    // Los datos también deben estar en el texto en inglés: así no se confunde con otra frase parecida.
+    if (m && m.slice(1).every((x) => en.includes(x))) { r = p.traduccion.replace(/\{(\d)\}/g, (_, i: string) => m[Number(i) + 1] ?? ''); break; }
+  }
+  if (vistos.size > 2000) vistos.clear();
+  vistos.set(es, r);
+  return r;
+}
+
 /** Texto para quien no usa español: su idioma si existe la traducción; si no, inglés. */
-export const traducir = (es: string, en: string): string => diccionario.value[es] ?? en;
+export const traducir = (es: string, en: string): string => diccionario.value[es] ?? conDatos(es, en) ?? en;
 
 /** Tabla { clave: texto } en el idioma activo, a partir de sus versiones en español e inglés. */
 export function traducirTabla<T extends Record<string, unknown>>(es: T, en: T): T {

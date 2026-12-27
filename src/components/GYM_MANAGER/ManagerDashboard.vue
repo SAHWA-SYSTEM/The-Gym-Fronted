@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import DashLibreta from '@/components/GYM/Dashboard/DashLibreta.vue';
+import DashMeta from '@/components/GYM/Dashboard/DashMeta.vue';
+import DashOpiniones from '@/components/GYM/Dashboard/DashOpiniones.vue';
 import { BIOMETRIA } from '@/config/funciones';
 // Dashboard del Gerente: ocupación y operación de su sucursal, cobranza, actividad y agenda.
 import { computed, ref } from 'vue';
@@ -145,6 +148,12 @@ const mapRows = computed(() => {
             </div>
           </div>
         </DashPanel>
+
+        <DashLibreta :role="ROLE" :sede-id="dash.sedeId()" />
+        <section class="db-grid-2">
+          <DashMeta :role="ROLE" :sede-id="dash.sedeId()" />
+          <DashOpiniones :role="ROLE" :sede-id="dash.sedeId()" />
+        </section>
 
         <DashRankingMascotas :role="ROLE" :sede-id="dash.sedeId()" />
 

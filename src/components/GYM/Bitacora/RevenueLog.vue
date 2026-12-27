@@ -208,6 +208,7 @@ import FfField from '@/components/ui/FfField.vue';
 import Ganancias from '@/components/GYM/Extras/Earnings.vue';
 import CashClose from '@/components/GYM/Extras/CashClose.vue';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
+import { FACTURACION } from '@/config/funciones';
 import FacturaPagoModal, { type PagoFacturable } from '@/components/GYM/Facturacion/FacturaPagoModal.vue';
 import { apiFetch } from '@/utils/apiCliente';
 import { weekRangeMX } from '@/composables/gym/dashboard/dashboardApi';
@@ -564,6 +565,7 @@ const obtenerIngresos = async () => {
 const cfdiActivo = ref(false);
 const pagoFactura = ref<PagoFacturable | null>(null);
 const cargarEstadoCfdi = async () => {
+  if (!FACTURACION) return;
   try {
     const e = await apiFetch<EstadoFacturacion>('/api/gym/facturacion/estado', { token: obtenerToken() });
     cfdiActivo.value = !!e.configurado;

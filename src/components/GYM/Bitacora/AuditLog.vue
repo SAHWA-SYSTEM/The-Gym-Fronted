@@ -12,7 +12,7 @@
       :error="loadError"
       :vacio="!loading && !loadError && filtered.length === 0"
       :titulo-vacio="tx('No hay eventos registrados para esta sucursal.', 'No audit events recorded for this branch.')"
-      :detalle-vacio="tx('Los movimientos aparecen cuando fueron guardados en Bitacora_Sistema.', 'Activity appears once recorded in Bitacora_Sistema.')"
+      :detalle-vacio="tx('Los movimientos aparecen en cuanto se registran.', 'Activity appears as soon as it is recorded.')"
       @reintentar="loadRecords"
     >
       <template #filtros>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DashLibreta from '@/components/GYM/Dashboard/DashLibreta.vue';
 import { BIOMETRIA } from '@/config/funciones';
 // Dashboard de Recepción: entradas del día, control de acceso, accesos directos,
 // accesos recientes, membresías por vencer, ubicación y horarios.
@@ -133,6 +134,8 @@ onUnmounted(() => { if (copyTimer) window.clearTimeout(copyTimer); });
           </div>
           <DashAsistencias id="tutorial-step-1" :hoy="todayEntries" :semana="weekCount" :week="week" :cargado="accessLoaded" />
         </section>
+
+        <DashLibreta :role="ROLE" :sede-id="dash.sedeId()" />
 
         <DashRankingMascotas :role="ROLE" :sede-id="dash.sedeId()" />
 

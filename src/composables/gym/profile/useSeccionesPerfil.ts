@@ -1,4 +1,5 @@
 // Secciones del perfil del propietario.
+import { FACTURACION, PAGO_EN_LINEA } from '@/config/funciones';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
 
 export type NavSection = {
@@ -46,7 +47,10 @@ export const SECCIONES_PERFIL: NavSection[] = [
   },
 ];
 
+/** Sin su servidor encendido, la sección no aparece ni en el índice. */
+const visibles = SECCIONES_PERFIL.filter((s) => (s.id !== 'gym-payments' || PAGO_EN_LINEA) && (s.id !== 'gym-billing' || FACTURACION));
+
 export function useSeccionesPerfil() {
   const { activa: activeSection, ir: scrollToSection } = useSeccionesPagina('gym-info');
-  return { sections: SECCIONES_PERFIL, activeSection, scrollToSection };
+  return { sections: visibles, activeSection, scrollToSection };
 }

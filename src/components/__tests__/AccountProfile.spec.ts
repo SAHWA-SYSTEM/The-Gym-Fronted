@@ -70,10 +70,10 @@ describe('AccountProfile con secciones separadas', () => {
     const w = await montar();
     Element.prototype.scrollIntoView = vi.fn();
     const items = w.findAll('.ff-secciones-item');
-    expect(items).toHaveLength(6);
-    expect(items[4]!.text()).toContain('Facturación');
-    await items[5]!.trigger('click');
-    expect(items[5]!.classes()).toContain('active');
+    expect(items).toHaveLength(4); // sin cobro con tarjeta ni facturación: están apagados
+    expect(w.text()).not.toContain('Facturación');
+    await items[3]!.trigger('click');
+    expect(items[3]!.classes()).toContain('active');
     expect(items[0]!.classes()).not.toContain('active');
   });
 

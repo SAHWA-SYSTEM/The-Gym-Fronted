@@ -1,863 +1,188 @@
 <script setup lang="ts">
+/** Panel de SAHWA: todos los gimnasios, su plan y su estado. No muestra datos de socios ni de cobros. */
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import AppPagination from '@/components/ui/AppPagination.vue';
-import FfDialogo from '@/components/ui/FfDialogo.vue';
+import EstadoVista from '@/components/ui/EstadoVista.vue';
 import FfButton from '@/components/ui/FfButton.vue';
-import { usePagination } from '@/composables/usePagination';
-import { logoutGymSession } from '@/utils/gymSession';
-import { invalidarCompartido } from '@/utils/peticionCompartida';
+import FfDialogo from '@/components/ui/FfDialogo.vue';
+import FfField from '@/components/ui/FfField.vue';
+import FfOpciones from '@/components/ui/FfOpciones.vue';
+import FfSelector from '@/components/ui/FfSelector.vue';
+import DashPanel from '@/components/GYM/Dashboard/DashPanel.vue';
+import DosFactoresCard from '@/components/GYM/Profile/DosFactoresCard.vue';
+import { tx } from '@/composables/useUiLang';
+import { idioma } from '@/i18n/traducir';
+import { ErrorPeticionApi, apiFetch } from '@/utils/apiCliente';
+import { textoSeguro } from '@/utils/erroresApi';
+import { getGymToken } from '@/utils/gymSession';
 import { emitirNotificacion } from '@/utils/notificacionesBus';
-import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
 
-const router = useRouter();
+type Estado = 'Activo' | 'Pendiente' | 'Suspendido' | 'Vencido';
+interface Gym { id: number; nombre: string; propietario: string; correo: string | null; celular: string | null; pais: string; ciudad: string; plan: string; estado: Estado; vigente_hasta: string | null; creado_en: string; sedes: number; socios: number; ultimo_uso: string | null }
+interface Resumen { gimnasios: number; activos: number; pendientes: number; suspendidos: number; vencidos: number; nuevos: number; paises: number; por_vencer: number; sedes: number; socios: number }
+interface Movimiento { id: number; actor: string; cambios: Record<string, [string | null, string | null]>; motivo: string; creado_en: string }
 
-interface GymUser {
-  id: number;
-  name: string;
-  owner: string;
-  email: string;
-  phone: string;
-  plan: string;
-  status: 'activo' | 'pendiente' | 'bloqueado' | 'baja';
-  registrationDate: string;
-  sedes: number;
+const POR_PAGINA = 20;
+const pedir = <T,>(ruta: string, o: Record<string, unknown> = {}) => apiFetch<T>(`/api/admin/${ruta}`, { token: getGymToken(), ...o });
+
+const resumen = ref<Resumen | null>(null), gyms = ref<Gym[]>([]), total = ref(0), pagina = ref(1), tamano = ref(POR_PAGINA);
+const buscar = ref(''), estado = ref<'' | Estado>(''), cargando = ref(true), error = ref('');
+let turno = 0;
+async function cargar() {
+  const mio = ++turno;
+  cargando.value = true; error.value = '';
+  try {
+    const q = new URLSearchParams({ buscar: buscar.value.trim(), estado: estado.value, pagina: String(pagina.value) });
+    const [r, l] = await Promise.all([pedir<Resumen>('resumen'), pedir<{ gimnasios: Gym[]; total: number }>(`gimnasios?${q}`)]);
+    if (mio !== turno) return;
+    resumen.value = r; gyms.value = l.gimnasios; total.value = l.total;
+  } catch (e) { if (mio === turno) error.value = textoSeguro(e, tx('No se pudieron cargar los gimnasios.', 'Gyms could not be loaded.')); }
+  finally { if (mio === turno) cargando.value = false; }
 }
+onMounted(cargar);
+let espera: ReturnType<typeof setTimeout> | undefined;
+watch(buscar, () => { clearTimeout(espera); espera = setTimeout(() => { if (pagina.value === 1) void cargar(); else pagina.value = 1; }, 300); });
+watch(estado, () => { if (pagina.value === 1) void cargar(); else pagina.value = 1; });
+watch(pagina, cargar);
 
-const gyms = ref<GymUser[]>([
-  { id: 1, name: 'FitCenter Central', owner: 'Carlos Mendoza', email: 'carlos@fitcenter.com', phone: '5512345678', plan: 'Pro', status: 'activo', registrationDate: '2026-07-10', sedes: 4 },
-  { id: 2, name: 'Iron Gym Polanco', owner: 'Ana Sofía Garza', email: 'anasofia@irongym.mx', phone: '5587654321', plan: 'Avanzada', status: 'pendiente', registrationDate: '2026-07-15', sedes: 2 },
-  { id: 3, name: 'Energy Fitness', owner: 'Roberto Gómez', email: 'roberto@energy.com', phone: '5598761234', plan: 'Básica', status: 'bloqueado', registrationDate: '2026-06-20', sedes: 1 },
-  { id: 4, name: 'Crossfit Xelhua', owner: 'Silvestre Jesús', email: 'silvestre@xelhua.com', phone: '5533221144', plan: 'Sistema Avanzado', status: 'activo', registrationDate: '2026-07-25', sedes: 3 }
-]);
-
-const searchQuery = ref('');
-const statusFilter = ref('todos');
-const showEditModal = ref(false);
-const showLogoutModal = ref(false);
-const gymAEliminar = ref<GymUser | null>(null);
-const guardando = ref(false);
-const cerrandoSesion = ref(false);
-const selectedGym = ref<GymUser | null>(null);
-
-const filteredGyms = computed(() => {
-  return gyms.value.filter(gym => {
-    const matchesSearch =
-      gym.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      gym.owner.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      gym.email.toLowerCase().includes(searchQuery.value.toLowerCase());
-
-    const matchesStatus = statusFilter.value === 'todos' || gym.status === statusFilter.value;
-
-    return matchesSearch && matchesStatus;
-  });
+const nombreEstado = (e: string) => ({ Activo: tx('Activo', 'Active'), Pendiente: tx('Pendiente', 'Pending'), Suspendido: tx('Suspendido', 'Suspended'), Vencido: tx('Vencido', 'Expired') })[e] ?? e;
+const nombrePlan = (p: string) => ({ prueba: tx('Prueba', 'Trial'), basica: tx('Básica', 'Basic'), intermedia: tx('Intermedia', 'Intermediate'), avanzada: tx('Avanzada', 'Advanced'), pro: 'Pro', permanente: tx('Permanente', 'Lifetime'), 'permanente-avanzado': tx('Permanente avanzado', 'Lifetime advanced') })[p] ?? p;
+const PLANES = computed(() => ['prueba', 'basica', 'intermedia', 'avanzada', 'pro', 'permanente', 'permanente-avanzado'].map((valor) => ({ valor, texto: nombrePlan(valor) })));
+const FILTROS = computed(() => {
+  const r = resumen.value;
+  return [
+    { valor: '' as const, texto: tx('Todos', 'All'), n: r?.gimnasios }, { valor: 'Activo' as const, texto: tx('Activos', 'Active'), n: r?.activos }, { valor: 'Pendiente' as const, texto: tx('Pendientes', 'Pending'), n: r?.pendientes },
+    { valor: 'Vencido' as const, texto: tx('Vencidos', 'Expired'), n: r?.vencidos }, { valor: 'Suspendido' as const, texto: tx('Suspendidos', 'Suspended'), n: r?.suspendidos },
+  ];
 });
+const fecha = (f: string | null) => (f ? new Intl.DateTimeFormat(idioma.value, { dateStyle: 'medium', ...(f.length === 10 && { timeZone: 'UTC' }) }).format(new Date(f.length === 10 ? `${f}T00:00:00Z` : f)) : '—');
+const pais = (c: string) => { try { return new Intl.DisplayNames([idioma.value], { type: 'region' }).of(c) ?? c; } catch { return c; } };
+const numero = (n: number) => n.toLocaleString(idioma.value);
 
-const { page: gymPage, pageSize: gymPageSize, items: gymItems } = usePagination(filteredGyms);
-
-/* --- Solo para el diseño: resumen por estatus e iniciales --- */
-const statusList = [
-  { key: 'activo', label: 'Activos' },
-  { key: 'pendiente', label: 'Pendientes' },
-  { key: 'bloqueado', label: 'Bloqueados' },
-  { key: 'baja', label: 'De baja' }
-];
-const countByStatus = (s: string) => gyms.value.filter(g => g.status === s).length;
-const toggleStatusFilter = (s: string) => {
-  statusFilter.value = statusFilter.value === s ? 'todos' : s;
-};
-const initials = (name: string) =>
-  name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-
-const openEditModal = (gym: GymUser) => {
-  selectedGym.value = { ...gym };
-  showEditModal.value = true;
-};
-
-const saveGymChanges = () => {
-  if (!selectedGym.value || guardando.value) return;
-  guardando.value = true;
+// ===== Un gimnasio =====
+const elegido = ref<Gym | null>(null), movimientos = ref<Movimiento[]>([]);
+const f = reactive({ estado: 'Activo' as 'Activo' | 'Pendiente' | 'Suspendido', plan: 'prueba', hasta: '' as string | null, motivo: '', clave: '', guardando: false, error: '', campos: {} as Record<string, string> });
+const ESTADOS = computed(() => [
+  { valor: 'Activo' as const, texto: tx('Activo', 'Active'), detalle: tx('Entra y trabaja normal', 'Works as usual') },
+  { valor: 'Pendiente' as const, texto: tx('Pendiente', 'Pending'), detalle: tx('No entra hasta activarlo', 'No access until activated') },
+  { valor: 'Suspendido' as const, texto: tx('Suspendido', 'Suspended'), detalle: tx('Nadie del gimnasio entra', 'Nobody from the gym gets in') },
+]);
+function poner(g: Gym, m: Movimiento[]) {
+  elegido.value = g; movimientos.value = m;
+  Object.assign(f, { estado: g.estado === 'Vencido' ? 'Activo' : g.estado, plan: g.plan, hasta: g.vigente_hasta ?? '', motivo: '', clave: '', error: '', campos: {} });
+}
+async function abrir(g: Gym) {
+  poner(g, []);
+  const d = await pedir<{ gimnasio: Gym; movimientos: Movimiento[] }>(`gimnasios/${g.id}`).catch(() => null);
+  if (d && elegido.value?.id === g.id) movimientos.value = d.movimientos;
+}
+async function guardar() {
+  if (!elegido.value || f.guardando) return;
+  f.guardando = true; f.error = ''; f.campos = {};
   try {
-    const index = gyms.value.findIndex(g => g.id === selectedGym.value?.id);
-    if (index !== -1) {
-      gyms.value[index] = { ...selectedGym.value };
-    }
-    showEditModal.value = false;
-    emitirNotificacion('Información del gimnasio actualizada con éxito.', 'success');
-  } finally {
-    guardando.value = false;
-  }
-};
-
-const updateStatus = (status: 'activo' | 'pendiente' | 'bloqueado' | 'baja') => {
-  if (selectedGym.value) {
-    selectedGym.value.status = status;
-  }
-};
-
-const pedirEliminarGym = (gym: GymUser) => {
-  gymAEliminar.value = gym;
-};
-
-const confirmarEliminarGym = () => {
-  if (!gymAEliminar.value || guardando.value) return;
-  guardando.value = true;
-  try {
-    const id = gymAEliminar.value.id;
-    gyms.value = gyms.value.filter(g => g.id !== id);
-    gymAEliminar.value = null;
-    showEditModal.value = false;
-    emitirNotificacion('Gimnasio eliminado del listado.', 'info');
-  } finally {
-    guardando.value = false;
-  }
-};
-
-const confirmLogout = async () => {
-  if (cerrandoSesion.value) return;
-  cerrandoSesion.value = true;
-  try {
-    invalidarCompartido();
-    await logoutGymSession();
-    showLogoutModal.value = false;
-    await router.replace({ name: 'login' });
-  } finally {
-    cerrandoSesion.value = false;
-  }
-};
+    const d = await pedir<{ message: string }>(`gimnasios/${elegido.value.id}`, { method: 'PATCH', body: { estado: f.estado, plan: f.plan, vigente_hasta: f.hasta, motivo: f.motivo, password_actual: f.clave } });
+    emitirNotificacion(d.message, 'success');
+    elegido.value = null;
+    await cargar();
+  } catch (e) {
+    f.error = textoSeguro(e, tx('No se pudo guardar el cambio.', 'The change could not be saved.'));
+    if (e instanceof ErrorPeticionApi) f.campos = e.campos;
+  } finally { f.guardando = false; }
+}
+const deQueAQue = (m: Movimiento) => Object.entries(m.cambios).map(([k, [a, b]]) => (k === 'estado' ? `${nombreEstado(a ?? '')} → ${nombreEstado(b ?? '')}` : k === 'plan' ? `${nombrePlan(a ?? '')} → ${nombrePlan(b ?? '')}` : `${tx('Vigencia', 'Valid until')}: ${fecha(a)} → ${fecha(b)}`)).join(' · ');
 </script>
 
 <template>
-  <div class="dashboard-wrapper">
-    <div class="dashboard-container">
+  <h1 class="ad-t">{{ tx('Gimnasios', 'Gyms') }}</h1>
 
-      <!-- Encabezado -->
-      <div class="dashboard-header">
-        <div class="header-titles">
-          <h2 class="main-title">Panel de <span class="text-accent">Control</span></h2>
-          <p class="subtitle">Gestión de gimnasios, estados de mensualidad y accesos.</p>
-        </div>
+  <section v-if="resumen" class="ad-cifras" :aria-label="tx('Resumen', 'Summary')">
+    <p><strong>{{ numero(resumen.gimnasios) }}</strong><span>{{ tx('gimnasios', 'gyms') }}</span><small>{{ tx(`${resumen.nuevos} nuevos en 30 días`, `${resumen.nuevos} new in 30 days`) }}</small></p>
+    <p><strong>{{ numero(resumen.sedes) }}</strong><span>{{ tx('sucursales', 'branches') }}</span><small>{{ tx('Países', 'Countries') }}: {{ resumen.paises }}</small></p>
+    <p><strong>{{ numero(resumen.socios) }}</strong><span>{{ tx('socios activos', 'active members') }}</span><small>{{ tx('En todos los gimnasios', 'Across all gyms') }}</small></p>
+    <p><strong>{{ numero(resumen.por_vencer) }}</strong><span>{{ tx('por vencer', 'expiring soon') }}</span><small>{{ tx('En los próximos 7 días', 'In the next 7 days') }}</small></p>
+  </section>
 
-        <div class="header-actions-right">
-          <div class="stats-pill">
-            <span>Total <strong>{{ gyms.length }}</strong></span>
-          </div>
-          <button class="logout-btn" @click="showLogoutModal = true" title="Cerrar sesión">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-            <span>Cerrar Sesión</span>
-          </button>
-        </div>
+  <DashPanel tag="section" :title="tx('Cuentas', 'Accounts')">
+    <div class="ad-filtros">
+      <FfField v-model="buscar" type="search" :label="tx('Buscar', 'Search')" :placeholder="tx('Gimnasio, propietario, correo o ciudad', 'Gym, owner, email or city')" />
+      <div class="ad-chips" role="group" :aria-label="tx('Estado', 'Status')">
+        <button v-for="x in FILTROS" :key="x.valor" type="button" :aria-pressed="estado === x.valor" @click="estado = x.valor">{{ x.texto }} <b v-if="x.n !== undefined">{{ x.n }}</b></button>
       </div>
-
-      <!-- Resumen por estatus (clic para filtrar) -->
-      <div class="stats-row">
-        <button
-          v-for="s in statusList"
-          :key="s.key"
-          type="button"
-          class="stat-tile"
-          :class="[s.key, { active: statusFilter === s.key }]"
-          @click="toggleStatusFilter(s.key)"
-        >
-          <span class="stat-count">{{ countByStatus(s.key) }}</span>
-          <span class="stat-label">{{ s.label }}</span>
-        </button>
-      </div>
-
-      <!-- Buscador y filtro -->
-      <div class="filters-bar">
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="text" v-model="searchQuery" placeholder="Buscar por nombre, dueño o correo..." />
-        </div>
-
-        <div class="status-filter-group">
-          <select v-model="statusFilter" class="select-filter">
-            <option value="todos">Todos los estados</option>
-            <option value="activo">Activo (Pagado)</option>
-            <option value="pendiente">Pendiente (Sin pago)</option>
-            <option value="bloqueado">Bloqueado</option>
-            <option value="baja">Dado de baja</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Paginación arriba de la tabla -->
-      <AppPagination v-model:page="gymPage" v-model:page-size="gymPageSize" :total="filteredGyms.length" lang="es" />
-      <!-- VISTA ESCRITORIO (TABLA) -->
-      <div class="table-card desktop-only">
-        <div class="table-responsive">
-          <table class="gym-table">
-            <thead>
-              <tr>
-                <th>Gimnasio</th>
-                <th>Dueño / Contacto</th>
-                <th>Plan Actual</th>
-                <th>Sedes</th>
-                <th>Fecha Registro</th>
-                <th>Estatus Mensualidad</th>
-                <th class="text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="gym in gymItems" :key="gym.id" :class="gym.status">
-                <td>
-                  <div class="gym-cell">
-                    <span class="avatar">{{ initials(gym.name) }}</span>
-                    <div>
-                      <div class="gym-name">{{ gym.name }}</div>
-                      <div class="gym-email">{{ gym.email }}</div>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div class="owner-name">{{ gym.owner }}</div>
-                  <div class="owner-phone">{{ gym.phone }}</div>
-                </td>
-                <td><span class="plan-badge">{{ gym.plan }}</span></td>
-                <td class="num">{{ gym.sedes }}</td>
-                <td class="num">{{ gym.registrationDate }}</td>
-                <td>
-                  <span :class="['status-badge', gym.status]">{{ gym.status }}</span>
-                </td>
-                <td class="text-right">
-                  <button class="action-btn" @click="openEditModal(gym)" title="Editar y gestionar">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
-                    Gestionar
-                  </button>
-                </td>
-              </tr>
-              <tr v-if="filteredGyms.length === 0">
-                <td colspan="7" class="empty-state">No se encontraron gimnasios con los filtros seleccionados.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- VISTA MÓVIL (TARJETAS) -->
-      <div class="mobile-only">
-        <div v-for="gym in gymItems" :key="gym.id" class="gym-card-mobile" :class="gym.status">
-          <div class="card-header-mobile">
-            <div class="gym-cell">
-              <span class="avatar">{{ initials(gym.name) }}</span>
-              <div>
-                <div class="gym-name">{{ gym.name }}</div>
-                <div class="gym-email">{{ gym.email }}</div>
-              </div>
-            </div>
-            <span :class="['status-badge', gym.status]">{{ gym.status }}</span>
-          </div>
-
-          <div class="card-body-mobile">
-            <div class="info-row">
-              <span class="info-label">Dueño</span>
-              <span class="info-value">{{ gym.owner }}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Teléfono</span>
-              <span class="info-value">{{ gym.phone }}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Plan</span>
-              <span class="plan-badge">{{ gym.plan }}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Sedes / Registro</span>
-              <span class="info-value">{{ gym.sedes }} sedes ({{ gym.registrationDate }})</span>
-            </div>
-          </div>
-
-          <div class="card-footer-mobile">
-            <button class="action-btn full-width" @click="openEditModal(gym)">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-              </svg>
-              Gestionar Gimnasio
-            </button>
-          </div>
-        </div>
-
-        <div v-if="filteredGyms.length === 0" class="empty-state">
-          No se encontraron gimnasios con los filtros seleccionados.
-        </div>
-      </div>
-
-      <!-- MODAL DE EDICIÓN -->
-      <Teleport to="body"><div v-if="showEditModal && selectedGym" class="modal-overlay ff-layer" @click.self="showEditModal = false">
-        <div class="modal-container animate-modal" role="dialog" aria-modal="true" :aria-label="`Gestionar ${selectedGym.name}`">
-          <div class="modal-header">
-            <h3>Gestionar: {{ selectedGym.name }}</h3>
-            <button class="close-btn" @click="showEditModal = false">&times;</button>
-          </div>
-
-          <div class="modal-body">
-            <form @submit.prevent="saveGymChanges" class="edit-form">
-              <div class="form-grid">
-                <div class="input-group">
-                  <label>Nombre del Gimnasio</label>
-                  <input type="text" v-model="selectedGym.name" required />
-                </div>
-                <div class="input-group">
-                  <label>Nombre del Propietario</label>
-                  <input type="text" v-model="selectedGym.owner" required />
-                </div>
-                <div class="input-group">
-                  <label>Correo Electrónico</label>
-                  <input type="email" v-model="selectedGym.email" required />
-                </div>
-                <div class="input-group">
-                  <label>Teléfono</label>
-                  <input type="tel" inputmode="tel" autocomplete="tel" v-model="selectedGym.phone" required />
-                </div>
-                <div class="input-group">
-                  <label>Plan Contratado</label>
-                  <input type="text" v-model="selectedGym.plan" required />
-                </div>
-                <div class="input-group">
-                  <label>Número de Sedes</label>
-                  <input type="number" inputmode="numeric" v-model="selectedGym.sedes" min="1" required />
-                </div>
-              </div>
-
-              <div class="management-actions-box">
-                <label class="section-label">Estatus de Mensualidad y Acceso</label>
-                <div class="status-action-buttons">
-                  <button type="button" class="status-ctrl-btn active-ctrl" :class="{ selected: selectedGym.status === 'activo' }" @click="updateStatus('activo')">
-                    Activo (Pagado)
-                  </button>
-                  <button type="button" class="status-ctrl-btn pending-ctrl" :class="{ selected: selectedGym.status === 'pendiente' }" @click="updateStatus('pendiente')">
-                    Pendiente
-                  </button>
-                  <button type="button" class="status-ctrl-btn block-ctrl" :class="{ selected: selectedGym.status === 'bloqueado' }" @click="updateStatus('bloqueado')">
-                    Bloquear
-                  </button>
-                  <button type="button" class="status-ctrl-btn baja-ctrl" :class="{ selected: selectedGym.status === 'baja' }" @click="updateStatus('baja')">
-                    Dar de Baja
-                  </button>
-                </div>
-              </div>
-
-              <div class="modal-footer-actions">
-                <button type="button" class="btn-delete" :disabled="guardando" @click="pedirEliminarGym(selectedGym)">Eliminar</button>
-                <div class="right-actions">
-                  <button type="button" class="btn-secondary" :disabled="guardando" @click="showEditModal = false">Cancelar</button>
-                  <button type="submit" class="btn-primary" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div></Teleport>
-
-      <FfDialogo
-        v-if="gymAEliminar"
-        titulo="Eliminar gimnasio"
-        :subtitulo="gymAEliminar.name"
-        ancho="sm"
-        :ocupado="guardando"
-        @cerrar="gymAEliminar = null"
-      >
-        <p style="margin: 0;">¿Estás seguro de eliminar permanentemente este gimnasio? Esta acción no se puede deshacer.</p>
-        <template #pie>
-          <FfButton variante="secundario" :disabled="guardando" @click="gymAEliminar = null">Cancelar</FfButton>
-          <FfButton variante="peligro" :cargando="guardando" texto-cargando="Eliminando…" @click="confirmarEliminarGym">Eliminar</FfButton>
-        </template>
-      </FfDialogo>
-
-      <!-- MODAL CIERRE DE SESIÓN -->
-      <Teleport to="body"><div v-if="showLogoutModal" class="modal-overlay ff-layer" @click.self="showLogoutModal = false">
-        <div class="modal-container logout-modal-container animate-modal" role="dialog" aria-modal="true" aria-label="Cerrar sesión">
-          <div class="logout-modal-body">
-            <div class="logout-icon-wrapper">
-              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
-              </svg>
-            </div>
-            <h3>Cierre de Sesión</h3>
-            <p>¿Estás seguro de que deseas cerrar sesión?</p>
-
-            <div class="logout-modal-actions">
-              <button type="button" class="btn-secondary" @click="showLogoutModal = false">Cancelar</button>
-              <button type="button" class="btn-danger-solid" @click="confirmLogout">Cerrar Sesión</button>
-            </div>
-          </div>
-        </div>
-      </div></Teleport>
-
     </div>
-  </div>
+    <EstadoVista v-if="error" estado="error" :detalle="error" @reintentar="cargar" />
+    <EstadoVista v-else-if="cargando && !gyms.length" estado="cargando" />
+    <EstadoVista v-else-if="!gyms.length" estado="vacio" :titulo="tx('Ningún gimnasio con esos datos', 'No gyms match')" />
+    <ul v-else class="ad-lista" :aria-busy="cargando">
+      <li v-for="g in gyms" :key="g.id">
+        <button type="button" @click="abrir(g)">
+          <span class="ad-nom"><b>{{ g.nombre }}</b><small>{{ [g.propietario, g.correo].filter(Boolean).join(' · ') }}</small></span>
+          <span class="ad-dato"><b>{{ nombrePlan(g.plan) }}</b><small>{{ g.vigente_hasta ? `${tx('Hasta', 'Until')} ${fecha(g.vigente_hasta)}` : tx('Sin fecha límite', 'No end date') }}</small></span>
+          <span class="ad-dato"><b>{{ [g.ciudad, pais(g.pais)].filter(Boolean).join(', ') }}</b><small>{{ tx('Sucursales', 'Branches') }}: {{ g.sedes }} · {{ tx('Socios', 'Members') }}: {{ g.socios }}</small></span>
+          <span class="ad-etq" :class="g.estado">{{ nombreEstado(g.estado) }}</span>
+        </button>
+      </li>
+    </ul>
+    <AppPagination v-if="total > POR_PAGINA" v-model:page="pagina" v-model:page-size="tamano" :total="total" :sizes="[POR_PAGINA]" />
+  </DashPanel>
+
+  <div class="ad-2fa"><DosFactoresCard /></div>
+
+  <FfDialogo v-if="elegido" :titulo="elegido.nombre" :subtitulo="[elegido.propietario, elegido.correo, elegido.celular].filter(Boolean).join(' · ')" ancho="lg" :ocupado="f.guardando" @cerrar="elegido = null">
+    <form id="ad-form" class="ad-form" @submit.prevent="guardar">
+      <p class="ad-info">{{ tx('Se registró el', 'Signed up on') }} {{ fecha(elegido.creado_en) }}. {{ elegido.ultimo_uso ? `${tx('Último movimiento', 'Last activity')}: ${fecha(elegido.ultimo_uso)}.` : tx('Todavía no la usa.', 'Not used yet.') }}</p>
+      <FfOpciones v-model="f.estado" :etiqueta="tx('Estado de la cuenta', 'Account status')" :opciones="ESTADOS" :columnas="3" />
+      <div class="ad-dos">
+        <FfSelector v-model="f.plan" :opciones="PLANES" :etiqueta="tx('Plan', 'Plan')" con-etiqueta />
+        <FfField v-model="f.hasta" type="date" :label="tx('Vigente hasta (vacío: sin límite)', 'Valid until (empty: no limit)')" :error="f.campos.vigente_hasta" />
+      </div>
+      <FfField v-model="f.motivo" :maxlength="200" :label="f.estado === 'Suspendido' ? tx('Motivo (lo verá el gimnasio en su bitácora)', 'Reason (the gym will see it in its log)') : tx('Motivo (opcional)', 'Reason (optional)')" :error="f.campos.motivo" />
+      <FfField v-model="f.clave" type="password" autocomplete="current-password" :label="tx('Tu contraseña, para confirmar', 'Your password, to confirm')" :error="f.campos.password_actual" />
+      <p v-if="f.error" class="ad-error" role="alert">{{ f.error }}</p>
+      <section v-if="movimientos.length">
+        <h3>{{ tx('Cambios anteriores', 'Previous changes') }}</h3>
+        <ul class="ad-movs"><li v-for="m in movimientos" :key="m.id"><span>{{ deQueAQue(m) }}</span><small>{{ [fecha(m.creado_en), m.actor, m.motivo].filter(Boolean).join(' · ') }}</small></li></ul>
+      </section>
+    </form>
+    <template #pie><FfButton type="submit" form="ad-form" :variante="f.estado === 'Suspendido' ? 'peligro' : 'primario'" :cargando="f.guardando" :disabled="!f.clave">{{ f.estado === 'Suspendido' ? tx('Suspender gimnasio', 'Suspend gym') : tx('Guardar cambios', 'Save changes') }}</FfButton></template>
+  </FfDialogo>
 </template>
 
 <style scoped>
-
-/* ---------- Tokens (usan tu tema si existe) ---------- */
-.dashboard-wrapper {
-  --bg: var(--bg-custom, #0f0f10);
-  --surface: var(--bg-cards, #171718);
-  --surface-2: rgba(255,255,255,.04);
-  --line: rgba(255,255,255,.09);
-  --line-soft: rgba(255,255,255,.055);
-  --text: var(--color-etiquetas, #f5f5f4);
-  --muted: var(--ff-text-3);
-  --accent: var(--color-highlight, #3b82f6);
-  --btn: var(--color-botones, #1c4fd6);
-  --btn-text: var(--color-texto-botones, #0a0a0a);
-  --r: var(--app-border-radius, 16px);
-  --r-sm: calc(var(--app-border-radius, 16px) * .55);
-  --ok: var(--ff-success);
-  --warn: var(--ff-warning);
-  --bad: var(--ff-danger);
-  --off: var(--ff-text-3);
-
-  min-height: 100vh;
-  padding: 36px 24px 64px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--ff-font-body);
-  -webkit-font-smoothing: antialiased;
-}
-/* Variables para el modal teletransportado a <body> */
-.modal-overlay { --bg: var(--bg-custom, #0f0f10); --surface: var(--bg-cards, #171718); --surface-2: rgba(255,255,255,.04); --line: rgba(255,255,255,.09); --line-soft: rgba(255,255,255,.055); --text: var(--color-etiquetas, #f5f5f4); --muted: var(--ff-text-3); --accent: var(--color-highlight, #3b82f6); --btn: var(--color-botones, #1c4fd6); --btn-text: var(--color-texto-botones, #0a0a0a); --r: var(--app-border-radius, 16px); --r-sm: calc(var(--app-border-radius, 16px) * .55); --ok: var(--ff-success); --warn: var(--ff-warning); --bad: var(--ff-danger); --off: var(--ff-text-3); }
-.dashboard-wrapper *, .dashboard-wrapper *::before, .dashboard-wrapper *::after { box-sizing: border-box; }
-.dashboard-container { width: 100%; max-width: 1360px; margin: 0 auto; }
-
-/* Color por estatus: se reutiliza en badges, tiles, filas y botones */
-.activo, .active-ctrl { --tone: var(--ok); }
-.pendiente, .pending-ctrl { --tone: var(--warn); }
-.bloqueado, .block-ctrl { --tone: var(--bad); }
-.baja, .baja-ctrl { --tone: var(--off); }
-
-/* ---------- Encabezado ---------- */
-.dashboard-header {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 18px;
-  padding: 28px 30px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 55%),
-    var(--surface);
-}
-.header-titles { min-width: 0; }
-.main-title {
-  margin: 0;
-  color: var(--color-titulos, #fff);
-  font-family: var(--ff-font-heading);
-  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: .01em;
-  text-transform: uppercase;
-}
-.text-accent { color: var(--accent); }
-.subtitle { max-width: 56ch; margin: 9px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.55; }
-
-.header-actions-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.stats-pill {
-  height: 42px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: .84rem;
-  white-space: nowrap;
-}
-.stats-pill strong { margin-left: 8px; color: var(--text); font-size: 1rem; font-weight: 700; }
-
-.logout-btn {
-  height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--bad);
-  font: 600 .84rem 'Inter', sans-serif;
-  cursor: pointer;
-  transition: background .15s, border-color .15s;
-}
-.logout-btn:hover { background: color-mix(in srgb, var(--bad) 12%, transparent); border-color: var(--bad); }
-
-/* ---------- Resumen por estatus ---------- */
-.stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.stat-tile {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 16px 18px 16px 22px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .15s, background .15s;
-}
-.stat-tile::before {
-  content: '';
-  position: absolute; left: 0; top: 0; bottom: 0;
-  width: 4px;
-  background: var(--tone);
-}
-.stat-tile:hover { border-color: color-mix(in srgb, var(--tone) 55%, transparent); }
-.stat-tile.active {
-  border-color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 10%, var(--surface));
-}
-.stat-count { font: 400 1.9rem/1 'Anton', sans-serif; color: var(--tone); }
-.stat-label { color: var(--muted); font-size: .86rem; font-weight: 600; }
-.stat-tile.active .stat-label { color: var(--text); }
-
-/* ---------- Filtros ---------- */
-.filters-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.search-box { position: relative; flex: 1; min-width: 260px; }
-.search-icon {
-  position: absolute; top: 50%; left: 15px;
-  width: 17px; height: 17px;
-  color: var(--muted);
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-.search-box input, .select-filter {
-  width: 100%;
-  height: 46px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  outline: none;
-  background: var(--surface);
-  color: var(--text);
-  font: 500 .9rem 'Inter', sans-serif;
-  transition: border-color .15s, box-shadow .15s;
-}
-.search-box input { padding: 0 16px 0 44px; }
-.search-box input::placeholder { color: var(--ff-text-3); }
-.search-box input:hover, .select-filter:hover { border-color: rgba(255,255,255,.18); }
-.search-box input:focus, .select-filter:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.status-filter-group { width: 230px; flex-shrink: 0; }
-.select-filter {
-  padding: 0 40px 0 14px;
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  color-scheme: dark;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9aa3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  background-size: 16px;
-}
-
-/* ---------- Tabla ---------- */
-.desktop-only { display: block; }
-.mobile-only { display: none; }
-.table-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
-.table-responsive { width: 100%; overflow-x: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ff-text-2) 25%, var(--ff-surface)) transparent; }
-.gym-table { width: 100%; min-width: 1000px; border-collapse: collapse; text-align: left; font-size: .88rem; }
-.gym-table thead { background: var(--surface-2); }
-.gym-table th {
-  height: 50px;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-size: .76rem;
-  font-weight: 600;
-  letter-spacing: .02em;
-  white-space: nowrap;
-}
-.gym-table td { padding: 16px 20px; border-bottom: 1px solid var(--line-soft); color: var(--ff-text); vertical-align: middle; }
-.gym-table td:first-child { box-shadow: inset 4px 0 0 var(--tone, transparent); }
-.gym-table tbody tr { transition: background .15s; }
-.gym-table tbody tr:hover { background: color-mix(in srgb, var(--tone, var(--accent)) 6%, transparent); }
-.gym-table tbody tr:last-child td { border-bottom: 0; }
-.num { font-variant-numeric: tabular-nums; }
-
-.gym-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.avatar {
-  width: 40px; height: 40px;
-  flex-shrink: 0;
-  display: grid; place-items: center;
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
-  font: 500 .95rem 'Oswald', sans-serif;
-  letter-spacing: .02em;
-}
-.gym-name { margin-bottom: 2px; color: var(--text); font-size: .94rem; font-weight: 600; white-space: nowrap; }
-.owner-name { margin-bottom: 2px; color: var(--ff-text); font-size: .88rem; font-weight: 500; white-space: nowrap; }
-.gym-email, .owner-phone { color: var(--muted); font-size: .8rem; white-space: nowrap; }
-
-.plan-badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ff-text-2);
-  font-size: .78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 28px;
-  padding: 0 12px;
-  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) 10%, transparent);
-  color: var(--tone);
-  font-size: .78rem;
-  font-weight: 700;
-  text-transform: capitalize;
-  white-space: nowrap;
-}
-.status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
-.text-right { text-align: right; }
-.action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--text);
-  font: 600 .8rem 'Inter', sans-serif;
-  cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s;
-}
-.action-btn svg { width: 15px; height: 15px; }
-.action-btn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
-.empty-state { padding: 60px 24px !important; color: var(--muted) !important; font-size: .9rem; text-align: center !important; }
-
-/* ---------- Tarjetas móvil ---------- */
-.gym-card-mobile {
-  margin-bottom: 12px;
-  padding: 18px 18px 18px 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-  box-shadow: inset 4px 0 0 var(--tone);
-}
-.card-header-mobile {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.card-body-mobile { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-.info-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 26px; }
-.info-label { color: var(--muted); font-size: .82rem; }
-.info-value { color: var(--ff-text); font-size: .86rem; font-weight: 500; text-align: right; }
-.card-footer-mobile { padding-top: 14px; border-top: 1px solid var(--line-soft); }
-.action-btn.full-width { width: 100%; min-height: 42px; }
-
-/* ---------- Modal ---------- */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 5000;
-  display: flex; align-items: center; justify-content: center;
-  padding: 18px;
-  background: rgba(0,0,0,.72);
-  backdrop-filter: blur(3px);
-  animation: fadeIn .2s ease forwards;
-}
-.modal-container {
-  width: 100%;
-  max-width: 720px;
-  max-height: min(90vh, 800px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-  box-shadow: 0 30px 80px rgba(0,0,0,.6);
-  animation: scaleUp .24s cubic-bezier(.16,1,.3,1) forwards;
-}
-.modal-header { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 24px; border-bottom: 1px solid var(--line); }
-.modal-header h3 {
-  overflow: hidden;
-  margin: 0;
-  color: var(--color-titulos, #fff);
-  font-family: var(--ff-font-heading);
-  font-size: 1.15rem;
-  font-weight: 500;
-  letter-spacing: .02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.close-btn {
-  width: 36px; height: 36px;
-  flex-shrink: 0;
-  display: grid; place-items: center;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.6rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.close-btn:hover { background: var(--surface-2); color: #fff; }
-.modal-body { padding: 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ff-text-2) 25%, var(--ff-surface)) transparent; }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
-.input-group { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
-.input-group label { color: var(--muted); font-size: .8rem; font-weight: 600; }
-.input-group input {
-  width: 100%;
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  outline: none;
-  background: var(--surface-2);
-  color: var(--text);
-  font: 500 .9rem 'Inter', sans-serif;
-  transition: border-color .15s, box-shadow .15s;
-}
-.input-group input:hover { border-color: rgba(255,255,255,.18); }
-.input-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-
-.management-actions-box { margin-bottom: 22px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); }
-.section-label { display: block; margin-bottom: 12px; color: var(--text); font-size: .88rem; font-weight: 600; }
-.status-action-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.status-ctrl-btn {
-  min-height: 42px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--muted);
-  font: 600 .8rem 'Inter', sans-serif;
-  cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s;
-}
-.status-ctrl-btn:hover { border-color: rgba(255,255,255,.22); color: var(--text); }
-.status-ctrl-btn.selected { color: var(--tone); border-color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
-
-.modal-footer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
-.right-actions { display: flex; align-items: center; gap: 10px; }
-.btn-delete, .btn-secondary, .btn-primary, .btn-danger-solid {
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 20px;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
-  font: 600 .86rem 'Inter', sans-serif;
-  cursor: pointer;
-  transition: transform .15s, filter .15s, background .15s, border-color .15s;
-}
-.btn-delete { border-color: color-mix(in srgb, var(--bad) 35%, transparent); background: transparent; color: var(--bad); }
-.btn-delete:hover { background: color-mix(in srgb, var(--bad) 12%, transparent); border-color: var(--bad); }
-.btn-secondary { border-color: var(--line); background: transparent; color: var(--ff-text-2); }
-.btn-secondary:hover { background: var(--surface-2); color: #fff; }
-.btn-primary {
-  background: var(--btn);
-  color: var(--btn-text);
-  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 10px 24px -10px color-mix(in srgb, var(--btn) 70%, transparent);
-}
-.btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
-.btn-danger-solid { background: color-mix(in srgb, var(--ff-danger) 70%, #000); color: #fff; }
-.btn-danger-solid:hover { filter: brightness(1.1); }
-
-/* ---------- Cerrar sesión ---------- */
-.logout-modal-container { max-width: 400px; }
-.logout-modal-body { display: flex; flex-direction: column; align-items: center; padding: 34px 28px 28px; text-align: center; }
-.logout-icon-wrapper {
-  width: 58px; height: 58px;
-  display: grid; place-items: center;
-  margin-bottom: 18px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--bad) 12%, transparent);
-  color: var(--bad);
-}
-.logout-icon-wrapper svg { width: 26px; height: 26px; }
-.logout-modal-body h3 { margin: 0 0 8px; color: #fff; font-family: var(--ff-font-heading); font-size: 1.25rem; font-weight: 500; }
-.logout-modal-body p { margin: 0 0 24px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
-.logout-modal-actions { width: 100%; display: flex; gap: 10px; }
-.logout-modal-actions button { flex: 1; }
-
-/* ---------- Foco ---------- */
-.logout-btn:focus-visible, .action-btn:focus-visible, .close-btn:focus-visible, .stat-tile:focus-visible,
-.status-ctrl-btn:focus-visible, .btn-delete:focus-visible, .btn-secondary:focus-visible,
-.btn-primary:focus-visible, .btn-danger-solid:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes scaleUp { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
-
-/* ---------- Responsive ---------- */
-@media (max-width: 900px) {
-  .desktop-only { display: none; }
-  .mobile-only { display: block; }
-  .dashboard-wrapper { padding: 22px 14px 44px; }
-  .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filters-bar { flex-direction: column; align-items: stretch; }
-  .search-box, .status-filter-group { width: 100%; min-width: 0; }
-}
-@media (max-width: 650px) {
-  .dashboard-wrapper { padding: 14px 10px 32px; }
-  .dashboard-header { flex-direction: column; align-items: stretch; gap: 18px; padding: 22px 18px; }
-  .header-actions-right { width: 100%; }
-  .stats-pill, .logout-btn { flex: 1; justify-content: center; }
-  .form-grid { grid-template-columns: 1fr; gap: 14px; }
-  .modal-overlay { padding: 16px; align-items: center; }
-  .modal-container { max-height: 92vh; }
-  .modal-header { padding: 0 18px; }
-  .modal-body { padding: 18px; }
-  .status-action-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .modal-footer-actions { flex-direction: column-reverse; align-items: stretch; }
-  .right-actions { width: 100%; }
-  .right-actions button, .btn-delete { flex: 1; width: 100%; }
-}
-@media (max-width: 430px) {
-  .header-actions-right { flex-direction: column; }
-  .stats-pill, .logout-btn { width: 100%; }
-  .card-header-mobile { flex-direction: column; }
-  .logout-modal-actions { flex-direction: column; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-wrapper * { transition: none !important; }
-  .modal-overlay, .modal-container { animation: none; }
+.ad-t { margin: 0; color: var(--ui-title); font-family: var(--ff-font-heading); font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem); font-weight: 600; line-height: 1.1; }
+.ad-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--db-line); }
+.ad-cifras p { display: grid; align-content: start; gap: 2px; margin: 0; padding: 18px 20px; }
+.ad-cifras p + p { border-left: 1px solid var(--db-line); }
+.ad-cifras strong { color: var(--db-title); font-family: var(--ff-font-heading); font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.ad-cifras span { color: var(--db-title); font-size: 0.95rem; font-weight: 600; }
+.ad-cifras small { color: var(--db-muted); font-size: 0.82rem; }
+.ad-filtros { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: end; gap: 14px 20px; margin-bottom: 14px; }
+.ad-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-chips button { min-height: 44px; padding: 6px 16px; border: 1px solid transparent; border-radius: 999px; background: var(--db-hover); color: var(--db-text); font: inherit; font-size: 0.92rem; cursor: pointer; }
+.ad-chips button b { opacity: 0.7; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ad-chips button[aria-pressed='true'] { background: var(--ui-primary); color: var(--ui-on-primary, var(--db-btn-ink)); }
+.ad-chips button:focus-visible, .ad-lista button:focus-visible { outline: 2px solid var(--db-accent); outline-offset: 2px; }
+.ad-lista, .ad-movs { display: grid; margin: 0; padding: 0; list-style: none; }
+.ad-lista li + li { border-top: 1px solid var(--db-line); }
+.ad-lista button { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: 6px 20px; width: 100%; min-height: 70px; padding: 12px 10px; border: 0; border-radius: var(--db-radius-sm); background: transparent; color: var(--db-text); font: inherit; text-align: left; cursor: pointer; }
+.ad-lista button:hover { background: var(--db-hover); }
+.ad-lista span:not(.ad-etq) { display: grid; gap: 2px; min-width: 0; }
+.ad-lista b { color: var(--db-title); font-weight: 600; overflow-wrap: anywhere; }
+.ad-lista small { color: var(--db-muted); font-size: 0.84rem; overflow-wrap: anywhere; }
+.ad-etq { --tono: var(--db-muted); justify-self: end; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--tono) 16%, transparent); color: var(--db-title); font-size: 0.84rem; font-weight: 600; }
+.ad-etq::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--tono); }
+.ad-etq.Activo { --tono: var(--db-success); } .ad-etq.Pendiente { --tono: var(--db-info); } .ad-etq.Vencido { --tono: var(--db-warning); } .ad-etq.Suspendido { --tono: var(--db-danger); }
+.ad-2fa { padding: clamp(16px, 1.9vw, 24px); border: 1px solid var(--db-line); border-radius: var(--db-radius); background: var(--db-card); }
+.ad-form { display: grid; gap: 18px; }
+.ad-form h3 { margin: 0 0 8px; color: var(--ui-title); font-size: 1rem; font-weight: 600; }
+.ad-info { margin: 0; color: var(--ui-muted); line-height: 1.45; }
+.ad-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px; }
+.ad-error { margin: 0; color: var(--ui-danger); }
+.ad-movs li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--ui-border); overflow-wrap: anywhere; }
+.ad-movs small { color: var(--ui-muted); }
+@media (max-width: 860px) {
+  .ad-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-cifras p { padding: 14px 12px; } .ad-cifras p:nth-child(3) { border-left: 0; } .ad-cifras p:nth-child(n + 3) { border-top: 1px solid var(--db-line); }
+  .ad-filtros, .ad-dos { grid-template-columns: minmax(0, 1fr); }
+  .ad-lista button { grid-template-columns: minmax(0, 1fr) auto; } .ad-nom { grid-column: 1; } .ad-etq { grid-column: 2; grid-row: 1; } .ad-dato { grid-column: 1 / -1; }
 }
 </style>

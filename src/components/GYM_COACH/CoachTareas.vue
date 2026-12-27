@@ -72,7 +72,7 @@ const ICON = { lista: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1
       <CoachIcono :d="ICON.lista" :tam="18" caja />
       <div class="grow"><h2 id="tr-t">{{ tx('Tus pendientes', 'Your to-dos') }}</h2><small>{{ pendientesHoy ? `${pendientesHoy} ${tx('para hoy', 'for today')}` : tx('Nada urgente por hoy', 'Nothing urgent today') }}</small></div>
     </div>
-    <p v-if="!disponible" class="tr-nada">{{ tx('Las tareas estarán disponibles cuando se actualice la base de datos del servidor.', 'Tasks will be available once the server database is updated.') }}</p>
+    <p v-if="!disponible" class="tr-nada">{{ tx('Las tareas estarán disponibles pronto.', 'Tasks will be available soon.') }}</p>
     <template v-else>
       <form class="tr-form" @submit.prevent="agregar">
         <input v-model="texto" class="c-input" maxlength="240" :placeholder="tx('Ej. Revisar técnica de Laura', 'E.g. Review Laura’s technique')" :aria-label="tx('Nueva tarea', 'New task')" />

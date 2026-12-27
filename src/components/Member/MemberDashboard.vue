@@ -199,6 +199,8 @@
       <!-- COMPETENCIA DE MASCOTAS DE LA SEDE -->
       <section v-if="!loadingDashboard" id="mtut-ranking" class="card panel reveal" style="--i:8"><RankingMascotas :key="selectedInscripcionId ?? 0" titulo :cargar="cargarRanking" /></section>
 
+      <MiOpinion v-if="!loadingDashboard" :key="`op-${selectedInscripcionId ?? 0}`" :gimnasio="opcionesInscripcion.find((o) => o.valor === selectedInscripcionId)?.texto || ''" />
+
       <!-- 4. CUENTA + RUTINA -->
       <section class="grid">
         <article id="mtut-account" class="card panel c5 reveal" style="--i:8">
@@ -340,6 +342,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import MascotaViva from '@/components/mascota/MascotaViva.vue';
 import RankingMascotas from '@/components/mascota/RankingMascotas.vue';
+import MiOpinion from './MiOpinion.vue';
 import { generoDe } from '@/components/mascota/catalogo';
 import { useGuardarApariencia } from '@/components/mascota/guardarApariencia';
 import FfResumen from '@/components/ui/FfResumen.vue';

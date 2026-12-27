@@ -1,39 +1,45 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
-import { useRoute, useRouter, RouterView } from 'vue-router';
+// Marco del panel de administración de SAHWA. El acceso real lo decide el servidor en cada petición;
+// aquí solo se evita mostrar una pantalla vacía a quien no es administración.
+import { onMounted, ref } from 'vue';
+import { RouterView, useRouter } from 'vue-router';
+import FfButton from '@/components/ui/FfButton.vue';
+import LangSwitch from '@/components/ui/LangSwitch.vue';
+import { tx } from '@/composables/useUiLang';
+import { getGymToken, logoutGymSession } from '@/utils/gymSession';
+import { invalidarCompartido } from '@/utils/peticionCompartida';
+import '@/components/GYM/Dashboard/dashboard.css';
 
-const route = useRoute();
 const router = useRouter();
-const REQUIRED_ROLE = 'Admin';
-
-const verifySecurityAccess = () => {
-  const token = sessionStorage.getItem('auth_token');
-  const userRole = sessionStorage.getItem('user_role')?.trim();
-
-  if (!token || !userRole) {
-    sessionStorage.removeItem('auth_token');
-    sessionStorage.removeItem('user_role');
-    sessionStorage.removeItem('gym_account');
-    localStorage.removeItem('user_role');
-    void router.replace({ name: 'login' });
-    return;
-  }
-
-  if (userRole !== REQUIRED_ROLE) {
-    void router.replace({ name: 'login' });
-  }
-};
-
-onMounted(verifySecurityAccess);
-watch(() => route.fullPath, verifySecurityAccess);
+const saliendo = ref(false);
+onMounted(() => {
+  if (!getGymToken() || sessionStorage.getItem('user_role')?.trim() !== 'Admin') void router.replace({ name: 'login' });
+});
+async function salir() {
+  if (saliendo.value) return;
+  saliendo.value = true;
+  try { invalidarCompartido(); await logoutGymSession(); await router.replace({ name: 'login' }); } finally { saliendo.value = false; }
+}
 </script>
 
 <template>
-  <div class="Admin-layout">
-    <div class="main-wrapper">
-      <main class="content-area">
-        <RouterView />
-      </main>
-    </div>
+  <div class="adm db">
+    <header class="adm-cab">
+      <img src="@/assets/logo-sahwa.svg" alt="" /><b>SAHWA</b>
+      <span>{{ tx('Administración', 'Administration') }}</span>
+      <div><LangSwitch compact /><FfButton variante="secundario" tamano="sm" :cargando="saliendo" @click="salir">{{ tx('Salir', 'Sign out') }}</FfButton></div>
+    </header>
+    <main class="db-main"><RouterView /></main>
   </div>
 </template>
+
+<style scoped>
+.adm { min-height: 100dvh; background: var(--ui-bg); }
+.adm-cab { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px clamp(12px, 2.5vw, 32px); border-bottom: 1px solid var(--db-line); background: var(--ui-bg); }
+.adm-cab img { height: 30px; width: auto; }
+.adm-cab b { margin-left: -6px; color: var(--db-title); font-family: var(--ff-font-heading); font-size: 1.35rem; font-weight: 600; letter-spacing: 0.02em; }
+.adm-cab span { color: var(--db-muted); font-size: 0.95rem; }
+.adm-cab div { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+@media (max-width: 480px) { .adm-cab b { margin-left: -6px; color: var(--db-title); font-family: var(--ff-font-heading); font-size: 1.35rem; font-weight: 600; letter-spacing: 0.02em; }
+.adm-cab span { display: none; } }
+</style>

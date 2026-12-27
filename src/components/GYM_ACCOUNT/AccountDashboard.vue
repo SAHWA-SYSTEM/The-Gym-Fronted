@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import DashLibreta from '@/components/GYM/Dashboard/DashLibreta.vue';
+import DashMeta from '@/components/GYM/Dashboard/DashMeta.vue';
+import DashOpiniones from '@/components/GYM/Dashboard/DashOpiniones.vue';
 import { BIOMETRIA } from '@/config/funciones';
 // Dashboard del Propietario: finanzas, asistencia, alertas, herramientas y sucursales.
 import { computed, ref } from 'vue';
@@ -163,6 +166,12 @@ const statusTitle = computed(() => {
             <DashPeopleList :items="activityItems" :empty-text="tx('Sin actividad registrada.', 'No activity recorded.')" />
           </DashPanel>
         </section>
+
+        <section class="db-grid-2">
+          <DashMeta :role="ROLE" :sede-id="dash.sedeId()" />
+          <DashOpiniones :role="ROLE" :sede-id="dash.sedeId()" />
+        </section>
+        <DashLibreta :role="ROLE" :sede-id="dash.sedeId()" />
 
         <DashRankingMascotas :role="ROLE" :sede-id="dash.sedeId()" />
 

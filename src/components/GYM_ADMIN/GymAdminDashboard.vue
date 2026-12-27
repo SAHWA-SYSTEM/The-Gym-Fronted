@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import DashLibreta from '@/components/GYM/Dashboard/DashLibreta.vue';
+import DashMeta from '@/components/GYM/Dashboard/DashMeta.vue';
+import DashOpiniones from '@/components/GYM/Dashboard/DashOpiniones.vue';
 import { usarRegion } from '@/utils/region';
 import { BIOMETRIA } from '@/config/funciones';
 // Dashboard del Administrador: finanzas, asistencia, alertas, ubicación y herramientas.
@@ -162,6 +165,12 @@ const mapRows = computed(() => [
         </section>
 
         <!-- Con varias sedes: resumen de todas las que este rol puede ver (backend: SedesPermitidasGym). -->
+        <section class="db-grid-2">
+          <DashMeta :role="ROLE" :sede-id="dash.sedeId()" />
+          <DashOpiniones :role="ROLE" :sede-id="dash.sedeId()" />
+        </section>
+        <DashLibreta :role="ROLE" :sede-id="dash.sedeId()" />
+
         <DashConsolidado :role="ROLE" :lang="lang" />
 
         <DashMapPanel

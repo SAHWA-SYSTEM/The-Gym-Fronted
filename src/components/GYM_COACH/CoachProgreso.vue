@@ -249,7 +249,7 @@ const eliminar = async () => {
         <CoachIcono :d="ICON.trofeo" :tam="18" caja />
         <div class="grow"><h3>{{ tr('Récords por ejercicio') }}</h3><small>{{ tr('Carga y repeticiones de sus mejores series') }}</small></div>
       </div>
-      <p v-if="!recordsDisponible" class="c-error">{{ tr('Los récords estarán disponibles cuando se actualice la base de datos del servidor.') }}</p>
+      <p v-if="!recordsDisponible" class="c-error">{{ tr('Los récords estarán disponibles pronto.') }}</p>
       <template v-else>
         <form class="pg-rec-form" @submit.prevent="guardarRecord">
           <label class="c-label pg-ej">{{ tr('Ejercicio') }}

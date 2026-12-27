@@ -107,7 +107,7 @@ const eliminar = async () => {
 
 <template>
   <div class="mt">
-    <p v-if="logros && !logros.disponible" class="c-error">{{ tr('Las metas estarán disponibles cuando se actualice la base de datos del servidor.') }}</p>
+    <p v-if="logros && !logros.disponible" class="c-error">{{ tr('Las metas estarán disponibles pronto.') }}</p>
 
     <!-- Rachas -->
     <div class="mt-rachas">

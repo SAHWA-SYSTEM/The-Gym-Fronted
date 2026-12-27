@@ -1,6 +1,8 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -10,18 +12,45 @@ import { VitePWA } from 'vite-plugin-pwa'
 // splash que Android/Chrome genera desde el manifest se funda sin saltos con el de Vue.
 const THEME_COLOR = '#080808'
 
-// Servidor propio de SAHWA. Sin VITE_API_URL las llamadas quedan relativas al sitio: nunca van a otro proyecto.
+// Servidor propio de SAHWA. Sin VITE_API_URL la página usa su misma dirección (CARPETA_SITIO del servidor): nunca otro proyecto.
+
+/**
+ * Escribe en dist/_headers la dirección del servidor (y Stripe o Sentry solo si se usan): la página no puede
+ * hablar con ningún otro sitio. Así no hay que editar el archivo a mano al publicar.
+ */
+function permisosDeRed(env: Record<string, string>): Plugin {
+  let salida = ''
+  return {
+    name: 'sahwa-permisos-de-red',
+    apply: 'build',
+    configResolved(c) { salida = c.build.outDir },
+    closeBundle() {
+      const ruta = join(salida, '_headers')
+      if (!existsSync(ruta)) return
+      const api = env.VITE_API_URL ? new URL(env.VITE_API_URL).origin : ''
+      const stripe = env.VITE_PAGO_EN_LINEA === '1'
+      const poner = (t: string, marca: string, v: string) => t.replaceAll(` ${marca}`, v && ` ${v}`)
+      let t = readFileSync(ruta, 'utf8')
+      t = poner(t, '{servidor}', api)
+      t = poner(t, '{stripe}', stripe ? 'https://js.stripe.com' : '')
+      t = poner(t, '{stripe-marco}', stripe ? 'https://checkout.stripe.com https://js.stripe.com' : '')
+      t = poner(t, '{sentry}', env.VITE_SENTRY_DSN ? new URL(env.VITE_SENTRY_DSN).origin : '')
+      writeFileSync(ruta, t)
+    },
+  }
+}
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => ({
   define: {
-    'import.meta.env.VITE_API_URL': JSON.stringify(
-      loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || '',
-    ),
+    'import.meta.env.VITE_API_URL': loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || command !== 'build'
+      ? JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || '')
+      : 'globalThis.location.origin',
   },
   plugins: [
     vue(),
     vueJsx(),
+    permisosDeRed(loadEnv(mode, process.cwd(), 'VITE_')),
     //vueDevTools(),
     VitePWA({
       // El proyecto ya tenía un Service Worker propio para Web Push (src/sw/push-sw.js).

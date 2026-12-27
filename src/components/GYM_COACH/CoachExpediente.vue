@@ -118,7 +118,7 @@ const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() }
       </button>
     </div>
 
-    <p v-if="exp && !exp.disponible" class="c-error">{{ tr('El expediente estará disponible cuando se actualice la base de datos del servidor.') }}</p>
+    <p v-if="exp && !exp.disponible" class="c-error">{{ tr('El expediente estará disponible pronto.') }}</p>
 
     <!-- Lectura -->
     <template v-else-if="!editando">

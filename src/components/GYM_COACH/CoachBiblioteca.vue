@@ -107,7 +107,7 @@ const ICON = { buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3', m
       </button>
     </div>
 
-    <p v-if="!biblioteca.disponible" class="c-error">{{ tr('La biblioteca estará disponible cuando se actualice la base de datos del servidor.') }}</p>
+    <p v-if="!biblioteca.disponible" class="c-error">{{ tr('La biblioteca estará disponible pronto.') }}</p>
     <div v-if="error" class="c-error">{{ error }}</div>
 
     <div v-if="biblioteca.cargando && !biblioteca.cargada" class="c-grid c-cards"><div v-for="n in 6" :key="n" class="c-skel" style="height: 120px;"></div></div>

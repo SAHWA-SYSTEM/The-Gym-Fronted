@@ -15,6 +15,7 @@ import FfButton from '@/components/ui/FfButton.vue'
 import CoachMiniGrafica from './CoachMiniGrafica.vue'
 import CoachGraficaDias from './CoachGraficaDias.vue'
 import CoachVacio from './CoachVacio.vue'
+import CoachOpiniones from './CoachOpiniones.vue'
 import CoachTareas from './CoachTareas.vue'
 import { useContador } from './useContador'
 import RankingMascotas, { type RankingSede } from '@/components/mascota/RankingMascotas.vue'
@@ -323,6 +324,7 @@ const atencionTotal = computed(() => k.value?.atencion_total ?? datos.value?.ate
 
       <div class="db-lado">
         <CoachTareas class="c-in" style="--i: 8" />
+        <CoachOpiniones class="c-in" style="--i: 8" />
         <section v-if="datos?.por_vencer" class="db-panel c-in" style="--i: 8" aria-labelledby="db-ven-t">
           <header class="db-panel-head">
             <div><h2 id="db-ven-t">{{ tx('Vencen pronto', 'Expiring soon') }}</h2><small>{{ datos.por_vencer.total ? `${plural(datos.por_vencer.total, tx('membresía', 'membership'))} ${tx('en los próximos 7 días', 'in the next 7 days')}` : tx('Membresías de los próximos 7 días', 'Memberships in the next 7 days') }}</small></div>

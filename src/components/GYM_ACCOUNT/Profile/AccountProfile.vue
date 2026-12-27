@@ -15,6 +15,7 @@ import { useLiveValidation, reglaCelular, reglaCorreo } from '@/composables/useL
 import { validateImageFile } from '@/utils/security';
 import GymPhotoCapture from '@/components/GYM/Media/GymPhotoCapture.vue';
 import StripeCuentaCard from './StripeCuentaCard.vue';
+import { FACTURACION } from '@/config/funciones';
 import DatosFiscalesCard from '@/components/GYM/Facturacion/DatosFiscalesCard.vue';
 import DosFactoresCard from '@/components/GYM/Profile/DosFactoresCard.vue';
 import PasskeysPanel from '@/components/biometria/PasskeysPanel.vue';
@@ -558,12 +559,12 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
             </div>
 
             <!-- COBRO CON TARJETA (Stripe Connect) -->
-            <div data-seccion="gym-payments" class="perfil-grupo">
-            <StripeCuentaCard v-if="PAGO_EN_LINEA" :lang="currentLang" :get-token="tokenFromStorage" />
+            <div v-if="PAGO_EN_LINEA" data-seccion="gym-payments" class="perfil-grupo">
+            <StripeCuentaCard :lang="currentLang" :get-token="tokenFromStorage" />
             </div>
 
             <!-- FACTURACIÓN ELECTRÓNICA (CFDI): datos fiscales del emisor, solo el dueño -->
-            <div data-seccion="gym-billing" class="perfil-grupo">
+            <div v-if="FACTURACION" data-seccion="gym-billing" class="perfil-grupo">
             <DatosFiscalesCard :lang="currentLang" :get-token="tokenFromStorage" />
             </div>
 

@@ -32,7 +32,7 @@
 
         <p v-if="!soportaBloques" class="gh-alert warn" role="status">
           <Ico n="server" />
-          <span>{{ tx('El servidor todavía no devuelve «bloques». Podrás armarlos aquí, pero no se conservarán hasta que el endpoint', 'The server does not return “blocks” yet. You can build them here, but they will not be kept until the endpoint') }} <b>horario-funcionamiento</b> {{ tx('los acepte.', 'accepts them.') }}</span>
+          <span>{{ tx('Por ahora solo se guarda la hora de abrir y cerrar; los bloques por clase no.', 'For now only opening and closing times are saved; class blocks are not.') }}</span>
         </p>
 
         <!-- ================= TABS ================= -->
