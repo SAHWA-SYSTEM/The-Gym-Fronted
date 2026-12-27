@@ -11,7 +11,7 @@ const roles = computed<{ de: Captura; nombre: string; frase: string; puntos: str
   { de: 'dueno-movil', nombre: tx('Propietario', 'Owner'), frase: tx('Decide con los números a la vista.', 'Decide with the numbers in sight.'),
     puntos: [tx('Ingresos y deudas al momento', 'Income and debts in real time'), tx('Todas las sucursales juntas', 'All locations together'), tx('Permisos para tu personal', 'Permissions for your staff')] },
   { de: 'pos-movil', nombre: tx('Recepción', 'Front desk'), frase: tx('Atiende sin filas ni libretas.', 'Serve without lines or notebooks.'),
-    puntos: [tx('Entrada con QR o rostro', 'QR or face check-in'), tx('Cobro de membresías', 'Membership payments'), tx('Venta de productos', 'Product sales')] },
+    puntos: [tx('Entrada con QR', 'QR check-in'), tx('Cobro de membresías', 'Membership payments'), tx('Venta de productos', 'Product sales')] },
   { de: 'coach-movil', nombre: tx('Entrenador', 'Trainer'), frase: tx('Más tiempo con tu gente.', 'More time with your people.'),
     puntos: [tx('Rutinas a la medida', 'Tailored routines'), tx('Agenda y pase de lista', 'Schedule and roll call'), tx('Progreso de cada socio', 'Progress of each member')] },
   { de: 'socio-movil', nombre: tx('Socio', 'Member'), frase: tx('El gimnasio en su celular.', 'The gym on their phone.'),

@@ -3,5 +3,5 @@
 import { idioma } from '@/i18n/traducir';
 
 const archivos = import.meta.glob<string>('../assets/portada/*/*.webp', { eager: true, query: '?url', import: 'default' });
-export type Captura = 'dueno' | 'dueno-movil' | 'pos-movil' | 'coach-movil' | 'socio-movil' | 'pagos' | 'avisos' | 'rutinas' | 'estadisticas';
+export type Captura = 'dueno' | 'dueno-movil' | 'pos-movil' | 'coach-movil' | 'socio-movil' | 'pagos' | 'asistencia' | 'agenda' | 'pos' | 'ingresos' | 'avisos' | 'rutinas' | 'estadisticas';
 export const captura = (n: Captura) => archivos[`../assets/portada/${idioma.value === 'es' ? 'es' : 'en'}/${n}.webp`] ?? '';

@@ -20,7 +20,7 @@ const barras = [38, 56, 44, 70, 52, 84, 100]
       <div class="ben">
         <article class="ben__c claro ld-in" style="--d: 1">
           <div>
-            <h3>{{ tx('Entran con su QR o su rostro', 'They walk in with a QR or their face') }}</h3>
+            <h3>{{ tx('Entran con su QR', 'They walk in with their QR') }}</h3>
             <p>{{ tx('La asistencia se registra sola y sabes quién tiene la membresía al corriente antes de que pase.', 'Attendance records itself, and you know whose membership is up to date before they come in.') }}</p>
           </div>
           <svg class="ben__qr" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">

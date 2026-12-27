@@ -807,11 +807,11 @@ watch(monthValue, () => { page.value = 1; void loadUsers(); });
 .day-dot.today { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
 .cell-days .day-dot:hover { transform: scale(1.18); }
 
-.total-cell { display: flex; flex-direction: column; gap: 7px; }
+.total-cell { min-width: 86px; white-space: nowrap; display: flex; flex-direction: column; gap: 7px; }
 .total-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .total-num { color: var(--color-titulos, #ffffff); font-family: var(--ff-font-heading); font-size: 1.2rem; font-weight: 600; line-height: 1; }
 .total-num small { color: var(--muted); font-family: var(--ff-font-body); font-size: 0.7rem; font-weight: 600; }
-.progress-pct { color: var(--ok); font-size: 0.72rem; font-weight: 700; }
+.progress-pct { white-space: nowrap; color: var(--ok); font-size: 0.72rem; font-weight: 700; }
 .progress-pct.lvl-mid { color: var(--ui-warning); }
 .progress-pct.lvl-low { color: var(--ui-danger); }
 .total-bar { display: block; width: 100%; height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--color-texto-general, #ffffff) 8%, transparent); }

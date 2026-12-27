@@ -3,9 +3,15 @@ import '@/assets/design/landing.css'
 import FondoVivo from './components/FondoVivo.vue'
 import Heading from './components/Heading.vue'
 import AboutUs from './components/About-Us.vue'
+import QueEs from './components/QueEs.vue'
+import VideoSucursales from './components/VideoSucursales.vue'
 import Benefits from './components/Benefits.vue'
 import FitStatsSection from './components/FitStatsSection.vue'
 import Roles from './components/Roles.vue'
+import UnDia from './components/UnDia.vue'
+import Seguridad from './components/Seguridad.vue'
+import Empezar from './components/Empezar.vue'
+import Preguntas from './components/Preguntas.vue'
 import Operation from './components/Operation.vue'
 import MonthlyPayments from './components/Monthly-payments.vue'
 import Footer from './components/Footer.vue'
@@ -13,23 +19,23 @@ import Footer from './components/Footer.vue'
 
 <template>
   <div class="ld">
-    <FondoVivo />
+    <FondoVivo atenuar />
     <Heading />
     <main>
       <AboutUs />
-      <div class="ld-cuerpo">
-        <Benefits />
-        <FitStatsSection />
-        <Roles />
-        <Operation />
-        <MonthlyPayments />
-      </div>
+      <QueEs />
+      <VideoSucursales />
+      <Benefits />
+      <Operation />
+      <FitStatsSection />
+      <Roles />
+      <UnDia />
+      <Seguridad />
+      <Empezar />
+      <MonthlyPayments />
+      <Preguntas />
     </main>
     <Footer />
   </div>
 </template>
 
-<style scoped>
-/* La luz animada solo se ve en la entrada; después el fondo es negro liso para leer sin esfuerzo. */
-.ld-cuerpo { background: var(--ff-bg); }
-</style>

@@ -45,7 +45,7 @@ r('GET', /\/api\/gym\/ingresos/, { inscripciones,
   pagos_confirmados: [0, 0, 1, 2].map((d, i) => ({ id_pago: 900 + i, id_inscripto: 900 + i, monto: 650 + i * 50, fecha_pago: `${iso(new Date(Date.now() - d * 864e5))} 1${i}:20:00` })),
   resumen: { ingresos: 148350, ingresos_dia: 3850, ingresos_semana: 21940.5, ingresos_mes: 148350, clientes: 12, inscripciones: 12, pagos: 212 } });
 r('GET', /\/api\/gym\/reactivaciones/, { inscripciones });
-r('GET', /\/api\/gym\/asistencias-mes/, () => ({ asistencias: inscripciones.flatMap((x, i) => [1, 3, 5, 8, 10].slice(0, 1 + (i % 5)).map((d) => ({ ID_Inscripto: x.ID_Inscripto, fecha: `${diaMes(d)} 07:30:00` }))) }));
+r('GET', /\/api\/gym\/asistencias-mes/, () => ({ asistencias: inscripciones.flatMap((x, i) => Array.from({ length: hoy.getDate() }, (_, d) => d + 1).filter((d) => (d * (i + 3) + i) % 7 < 5 - (i % 3)).map((d) => ({ ID_Inscripto: x.ID_Inscripto, fecha: `${diaMes(d)} 07:30:00` }))) }));
 r('GET', /\/api\/gym\/eventos-reservas\/ingresos/, { ingresos_eventos: NOMBRES.map((n, i) => ({
   ID_Ingreso_Evento: 50 + i, ID_Sede: 1, ID_Actividad: 3, ID_Cliente: 700 + i, Nombre: n, Correo_Electronico: correoDe(i),
   Nombre_Evento: i % 2 ? 'Clase especial de yoga al aire libre' : 'Spinning', Fecha_Clase: diaMes(3 + i), Fecha_Pago: `${diaMes(1 + i)} 09:00:00`,

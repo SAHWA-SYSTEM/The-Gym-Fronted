@@ -97,7 +97,35 @@
 .ff-auth :is(.feature, .step) div > span { display: block; font-size: 0.92rem; line-height: 1.4; color: var(--ff-text-2); }
 .ff-auth .feature-icon { flex: none; color: var(--ff-primary-ink); }
 .ff-auth .feature-icon svg { display: block; width: 28px; height: 28px; }
-.ff-auth .step-number { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; font-weight: 700; background: var(--ff-primary); }
+.ff-auth .step-number { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; font-weight: 700; color: var(--ff-on-primary); background: var(--ff-primary); }
+
+/* ---------- Con imagen: arriba del formulario en celular y a su lado en computadora ---------- */
+.ff-auth .con-foto .form-header { justify-items: center; text-align: center; text-wrap: balance; }
+.ff-auth .con-foto .auth-aside {
+  --velo: linear-gradient(0deg, var(--ff-bg) 6%, color-mix(in srgb, var(--ff-bg) 86%, transparent) 34%, transparent 74%);
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; padding: 22px 24px; overflow: hidden;
+  border: 1px solid var(--ff-border); border-bottom: 0; border-radius: 28px 28px 0 0; background: var(--ff-bg); text-align: center;
+}
+.ff-auth .con-foto .auth-foto { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; animation: ff-auth-foto 1.6s var(--ff-ease-out) both; }
+.ff-auth .con-foto .auth-aside::after { content: ''; position: absolute; inset: 0; background: var(--velo); }
+.ff-auth .con-foto .aside-content { position: relative; z-index: 1; }
+.ff-auth .con-foto .auth-aside h1 { color: #fff; font-size: clamp(2rem, 9vw, 2.6rem); text-wrap: balance; }
+.ff-auth .con-foto .auth-aside h1 span { color: color-mix(in srgb, #fff 82%, var(--ff-bg)); }
+.ff-auth .con-foto :is(.aside-description, .features, .steps) { display: none; }
+.ff-auth .con-foto .auth-panel { border-radius: 0 0 28px 28px; }
+@keyframes ff-auth-foto { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+.foto-cambio-enter-active, .foto-cambio-leave-active { transition: opacity 0.6s ease; }
+.foto-cambio-enter-from, .foto-cambio-leave-to { opacity: 0; }
+@media (min-width: 960px) {
+  .ff-auth .auth-layout.con-foto { max-width: 1160px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ff-auth .con-foto .auth-aside { min-height: 700px; padding: clamp(30px, 3.2vw, 48px); border-bottom: 1px solid var(--ff-border); border-right: 0; border-radius: 28px 0 0 28px; }
+  .ff-auth .con-foto .auth-foto { height: 78%; object-position: 50% 24%; }
+  .ff-auth .con-foto .auth-aside { --velo: linear-gradient(0deg, var(--ff-bg) 24%, color-mix(in srgb, var(--ff-bg) 86%, transparent) 38%, transparent 58%); }
+  .ff-auth .con-foto .auth-aside h1 { font-size: clamp(2.3rem, 3.3vw, 2.95rem); }
+  .ff-auth .con-foto :is(.features, .steps) { display: grid; text-align: left; }
+  .ff-auth .con-foto :is(.feature, .step) div > span { color: color-mix(in srgb, #fff 72%, var(--ff-bg)); }
+  .ff-auth .con-foto .auth-panel { border-radius: 0 28px 28px 0; }
+}
 
 /* ---------- Formulario ---------- */
 .ff-auth .auth-panel {

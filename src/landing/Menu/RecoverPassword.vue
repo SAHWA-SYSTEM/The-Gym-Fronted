@@ -16,13 +16,14 @@
 </router-link>
 </header>
 <main class="auth-main">
-<div class="auth-layout">
+<div class="auth-layout con-foto">
 <!-- PANEL IZQUIERDO -->
 <section class="auth-aside">
+<Transition name="foto-cambio"><img :key="String(isResetMode)" class="auth-foto" :src="isResetMode ? fotoCodigo : fotoCandado" alt="" width="1240" height="1560" fetchpriority="high"></Transition>
 <div class="aside-content">
 <h1>
-{{ tx('Vuelve a entrenar', 'Get back to training') }}
-<span>{{ tx('sin contratiempos.', 'without setbacks.') }}</span>
+{{ isResetMode ? tx('Seis dígitos', 'Six digits') : tx('Vuelve a entrenar', 'Get back to training') }}
+<span>{{ isResetMode ? tx('y estás dentro.', 'and you are in.') : tx('sin contratiempos.', 'without setbacks.') }}</span>
 </h1>
 <p class="aside-description">
 {{ isResetMode ? tx('Elige una nueva contraseña segura para tu cuenta de SAHWA. Todas tus sesiones anteriores se cerrarán automáticamente.', 'Choose a new secure password for your SAHWA account. All your previous sessions will be closed automatically.') : tx('Introduce el correo de tu cuenta de SAHWA. Si está registrado, enviaremos un código de un solo uso para restablecer tu contraseña.', 'Enter your SAHWA account email. If it is registered, we will send a one-time code to reset your password.') }}
@@ -246,6 +247,8 @@ required
 </div>
 </template>
 <script setup lang="ts">
+import fotoCandado from '@/assets/portada/acceso/candado.webp';
+import fotoCodigo from '@/assets/portada/acceso/codigo.webp';
 import FondoVivo from '@/landing/components/FondoVivo.vue';
 import { textoSeguro } from '@/utils/erroresApi';
 import {ref,onUnmounted} from 'vue';

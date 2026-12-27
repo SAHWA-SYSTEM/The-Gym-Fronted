@@ -1,177 +1,60 @@
+<script setup lang="ts">
+// 404: los números dejan ver una cordillera y la misma cordillera cierra la página por abajo.
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { tx } from '@/composables/useUiLang'
+import cumbre from '@/assets/portada/acceso/cumbre.webp'
+import cumbreTexto from '@/assets/portada/acceso/cumbre-texto.webp'
+
+const el = ref<HTMLElement | null>(null)
+let raf = 0
+const mover = (e: PointerEvent) => {
+  if (e.pointerType !== 'mouse' || raf) return
+  raf = requestAnimationFrame(() => {
+    raf = 0
+    el.value?.style.setProperty('--x', (e.clientX / window.innerWidth * 2 - 1).toFixed(3))
+    el.value?.style.setProperty('--y', (e.clientY / window.innerHeight * 2 - 1).toFixed(3))
+  })
+}
+onMounted(() => { if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) window.addEventListener('pointermove', mover, { passive: true }) })
+onBeforeUnmount(() => { window.removeEventListener('pointermove', mover); cancelAnimationFrame(raf) })
+</script>
+
 <template>
-  <main class="not-found">
-    <div class="glow" aria-hidden="true"></div>
-
-    <div class="code" aria-hidden="true">
-      <span>4</span>
-      <span class="ring">
-        <i class="dot"></i>
-      </span>
-      <span>4</span>
-    </div>
-
-    <h1>{{ $tx('Esta página se perdió en el camino', 'This page got lost along the way') }}</h1>
-    <p>
-      {{ $tx('La dirección que buscas no existe o fue movida. Revisa que esté bien escrita o regresa al inicio.', 'The address you are looking for does not exist or was moved. Check the spelling or go back home.') }}
-    </p>
-
-    <div class="actions">
-      <router-link to="/" class="btn primary">{{ $tx('Volver al inicio', 'Back to home') }}</router-link>
-      <a href="#" class="btn ghost" @click.prevent="$router.back()">{{ $tx('Página anterior', 'Previous page') }}</a>
+  <main ref="el" class="nf">
+    <img class="nf__monte" :src="cumbre" alt="" width="2000" height="1120" fetchpriority="high">
+    <router-link to="/" class="nf__marca"><img src="@/assets/logo-sahwa.svg" alt="" width="42" height="42">SAHWA</router-link>
+    <div class="nf__centro">
+      <p class="nf__num" aria-hidden="true" :style="{ backgroundImage: `url(${cumbreTexto})` }">404</p>
+      <h1>{{ tx('Página no encontrada', 'Page not found') }}</h1>
+      <p class="nf__texto">{{ tx('La dirección que buscas no existe o cambió de lugar. Revisa que esté bien escrita o regresa al inicio.', 'The address you are looking for does not exist or has moved. Check the spelling or go back home.') }}</p>
+      <div class="nf__acc">
+        <router-link to="/" class="nf__btn">{{ tx('Volver al inicio', 'Back to home') }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></router-link>
+        <button type="button" class="nf__btn linea" @click="$router.back()">{{ tx('Página anterior', 'Previous page') }}</button>
+      </div>
     </div>
   </main>
 </template>
 
 <style scoped>
-.not-found {
-  position: relative;
-  overflow: hidden;
-  min-height: 100vh;
-  padding: 2rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: var(--ff-text);
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-    color-mix(in srgb, var(--ff-bg) 55%, #000);
-  font-family: var(--ff-font-body);
-}
-
-/* Resplandor azul detrás del número */
-.glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(80vw, 560px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -62%);
-  background: radial-gradient(circle, color-mix(in srgb, var(--ff-primary) 28%, transparent), transparent 65%);
-  filter: blur(30px);
-  pointer-events: none;
-}
-
-.not-found > * {
-  position: relative;
-}
-.not-found > .glow {
-  position: absolute;
-}
-
-/* 404 con el cero convertido en órbita */
-.code {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.25rem, 2vw, 1rem);
-  font-size: clamp(5.5rem, 22vw, 11rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--ff-primary) 60%, #fff) 55%, var(--ff-primary) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  user-select: none;
-}
-
-.ring {
-  position: relative;
-  display: inline-block;
-  width: 0.72em;
-  height: 0.72em;
-  border: 0.09em solid var(--ff-primary);
-  border-radius: 50%;
-  box-shadow:
-    0 0 28px color-mix(in srgb, var(--ff-primary) 55%, transparent),
-    inset 0 0 22px color-mix(in srgb, var(--ff-primary) 35%, transparent);
-  -webkit-text-fill-color: initial;
-  animation: spin 6s linear infinite;
-}
-
-.dot {
-  position: absolute;
-  top: -0.1em;
-  left: 50%;
-  width: 0.13em;
-  height: 0.13em;
-  margin-left: -0.065em;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 14px 3px rgba(255, 255, 255, 0.85);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-h1 {
-  margin: 1.5rem 0 0.75rem;
-  font-size: clamp(1.4rem, 4vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-p {
-  max-width: 44ch;
-  margin: 0 0 2rem;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--ff-text-2);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-.btn {
-  padding: 0.85rem 1.6rem;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-
-.btn.primary {
-  color: var(--ui-on-primary, var(--color-texto-botones, #0a0a0a));
-  background: var(--ff-primary);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--ff-primary) 40%, transparent);
-}
-.btn.primary:hover {
-  background: var(--ff-primary);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--ff-primary) 55%, transparent);
-}
-
-.btn.ghost {
-  color: color-mix(in srgb, var(--ff-primary) 35%, #fff);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-.btn.ghost:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.btn:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--ff-marca-facebook) 45%, #fff);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ring {
-    animation: none;
-  }
-  .btn {
-    transition: none;
-  }
-}
+.nf { --x: 0; --y: 0; position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 20px clamp(20px, 4vw, 56px) clamp(150px, 26vh, 300px); overflow: hidden; color: #fff; background: var(--ff-bg); font-family: var(--ff-font-body); }
+.nf__monte { position: absolute; z-index: -1; left: -3%; bottom: -3%; width: 106%; max-width: none; height: min(54vh, 62vw); min-height: 340px; object-fit: cover; object-position: 50% 70%; -webkit-mask-image: linear-gradient(0deg, #000 52%, transparent 96%); mask-image: linear-gradient(0deg, #000 52%, transparent 96%); transform: translate3d(calc(var(--x) * -12px), calc(var(--y) * -7px), 0); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); animation: nf-luz 1.6s ease both; }
+.nf__marca { display: inline-flex; align-items: center; gap: 11px; width: max-content; min-height: 48px; color: #fff; font: 400 1.4rem/1 var(--ff-font-display); letter-spacing: 0.03em; text-decoration: none; }
+.nf__marca img { border-radius: 12px; box-shadow: 0 0 0 1px var(--ff-border); }
+.nf__centro { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.nf__num { margin: 0; padding: 0 0.04em; font: 400 clamp(9rem, min(38vw, 38vh), 25rem) / 1.12 var(--ff-font-display); letter-spacing: 0.01em; color: transparent; background-color: color-mix(in srgb, #fff 32%, var(--ff-bg)); background-size: 128% auto; background-position: calc(50% + var(--x) * 14px) calc(46% + var(--y) * 8px); -webkit-background-clip: text; background-clip: text; filter: brightness(1.5) contrast(1.08); user-select: none; transition: background-position 0.5s cubic-bezier(0.22, 1, 0.36, 1); animation: nf-sube 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+h1 { margin: 4px 0 12px; font: 700 clamp(1.7rem, 1.2rem + 1.9vw, 2.7rem) / 1.15 var(--ff-font-body); letter-spacing: -0.035em; text-wrap: balance; }
+.nf__texto { max-width: 46ch; margin: 0 0 28px; color: color-mix(in srgb, #fff 85%, var(--ff-bg)); font-size: 1.05rem; line-height: 1.6; text-wrap: balance; }
+.nf__centro::before { content: ''; position: absolute; z-index: -1; left: 50%; bottom: -40px; width: min(860px, 100vw); height: 340px; background: radial-gradient(closest-side, color-mix(in srgb, var(--ff-bg) 88%, transparent) 30%, transparent); transform: translateX(-50%); }
+.nf__acc { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.nf__btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 16px; color: var(--ff-on-primary); background: #fff; font: 700 1rem/1 var(--ff-font-body); text-decoration: none; cursor: pointer; transition: background-color 0.2s ease; }
+.nf__btn svg { width: 18px; height: 18px; transition: transform 0.3s ease; }
+.nf__btn:hover { background: color-mix(in srgb, #fff 86%, var(--ff-bg)); }
+.nf__btn:hover svg { transform: translateX(3px); }
+.nf__btn.linea { color: #fff; background: color-mix(in srgb, var(--ff-bg) 78%, transparent); box-shadow: inset 0 0 0 1px var(--ff-border-strong); }
+.nf__btn.linea:hover { background: var(--ff-surface-3); }
+:is(.nf__btn, .nf__marca):focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@keyframes nf-sube { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes nf-luz { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 480px) { .nf__acc { width: 100%; } .nf__btn { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .nf * { animation: none; transition: none; } }
 </style>

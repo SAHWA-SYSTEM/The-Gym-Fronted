@@ -2787,5 +2787,45 @@
     "ancho": 1280,
     "alto": 860,
     "esperar": 3500
+  },
+  {
+    "nombre": "web-asistencia",
+    "ruta": "/GYM_ACCOUNT/attendance",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500,
+    "accion": "(()=>{document.querySelectorAll('td *').forEach(e=>{if(!e.children.length&&/^(Sin vigencia|Expired)$/.test(e.textContent.trim()))e.remove()});const M=[['Socio Con Nombre Muy Largo Para Probar','Diego Salas Mora'],['socio.demo.con.correo.muy.largo@ejemplo-gimnasio.com','diego@ejemplo.test'],['Coach Demo Dos','Laura Vega'],['Coach Demo','Andrés Luna'],['socio1@','ana@'],['socio3@','luis@'],['socio4@','maria@'],['Vencida','Vigente'],['Expired','Active'],['02/12/2026','27/01/2027'],['04/12/2026','27/01/2027'],['06/12/2026','26/01/2027'],['08/12/2026','25/01/2027']];const w=document.createTreeWalker(document.body,4);while(w.nextNode())for(const[a,b]of M)if(w.currentNode.data.includes(a))w.currentNode.data=w.currentNode.data.replaceAll(a,b);document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&e.textContent.trim()==='CD')e.textContent='AL'})})()",
+    "esperarAccion": 500
+  },
+  {
+    "nombre": "web-agenda",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500,
+    "accion": "(()=>{const M=[['Socio Con Nombre Muy Largo Para Probar','Diego Salas Mora'],['socio.demo.con.correo.muy.largo@ejemplo-gimnasio.com','diego@ejemplo.test'],['Coach Demo Dos','Laura Vega'],['Coach Demo','Andrés Luna'],['socio1@','ana@'],['socio3@','luis@'],['socio4@','maria@'],['Vencida','Vigente'],['Expired','Active'],['02/12/2026','27/01/2027'],['04/12/2026','27/01/2027'],['06/12/2026','26/01/2027'],['08/12/2026','25/01/2027']];const w=document.createTreeWalker(document.body,4);while(w.nextNode())for(const[a,b]of M)if(w.currentNode.data.includes(a))w.currentNode.data=w.currentNode.data.replaceAll(a,b);document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&e.textContent.trim()==='CD')e.textContent='AL'})})()",
+    "esperarAccion": 500
+  },
+  {
+    "nombre": "web-pos",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500,
+    "accion": "[...document.querySelectorAll('.pos__prod button')].filter(b=>/Agregar|Add/.test(b.textContent)).slice(0,4).forEach((b,i)=>setTimeout(()=>b.click(),i*250))",
+    "esperarAccion": 2000
+  },
+  {
+    "nombre": "web-ingresos",
+    "ruta": "/GYM_ACCOUNT/revenue",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500,
+    "accion": "(()=>{const M=[['Socio Con Nombre Muy Largo Para Probar','Diego Salas Mora'],['socio.demo.con.correo.muy.largo@ejemplo-gimnasio.com','diego@ejemplo.test'],['Coach Demo Dos','Laura Vega'],['Coach Demo','Andrés Luna'],['socio1@','ana@'],['socio3@','luis@'],['socio4@','maria@'],['Vencida','Vigente'],['Expired','Active'],['Expired','Active'],['02/12/2026','27/01/2027'],['04/12/2026','27/01/2027'],['06/12/2026','26/01/2027'],['08/12/2026','25/01/2027']];const w=document.createTreeWalker(document.body,4);while(w.nextNode())for(const[a,b]of M)if(w.currentNode.data.includes(a))w.currentNode.data=w.currentNode.data.replaceAll(a,b);document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&e.textContent.trim()==='CD')e.textContent='AL'})})()",
+    "esperarAccion": 500
   }
 ]
