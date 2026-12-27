@@ -63,5 +63,12 @@ export function hoyActual(): string {
   return `${de('year')}-${de('month')}-${de('day')}`;
 }
 
+/** La hora de pared del gimnasio como fecha del equipo: sirve para calendarios y para saber qué día es allá. */
+export function ahoraLocal(): Date {
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: region.zona, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date());
+  const de = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
+  return new Date(de('year'), de('month') - 1, de('day'), de('hour'), de('minute'), de('second'));
+}
+
 /** Ejemplo dentro de un campo de teléfono. */
 export const ejemploTelefono = (): string => (enMexico() ? '+52 481 111 1231' : tx('Con o sin clave de país', 'With or without country code'));

@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Pase QR de una reserva (modal de ClassesBooking.vue). El QR y el PNG descargable se generan en el
- * navegador (sin subir nada a R2). Se monta con :key por reserva.
+ * navegador (no se sube nada). Se monta con :key por reserva.
  */
 import { ref, toRef, watch } from 'vue';
 import QRCode from 'qrcode';

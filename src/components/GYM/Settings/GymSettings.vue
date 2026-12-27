@@ -143,7 +143,7 @@
 
 <script setup>
 import { IDIOMAS, esIdioma, idioma, idiomaBase } from '@/i18n/traducir';
-import { cambiarIdioma as usarIdiomaApp } from '@/composables/useUiLang';
+import { cambiarIdioma as usarIdiomaApp, tx } from '@/composables/useUiLang';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
 import FfMenuSecciones from '@/components/ui/FfMenuSecciones.vue';
 import FfOpciones from '@/components/ui/FfOpciones.vue';
@@ -485,7 +485,7 @@ const cargarAparienciaRemota = async () => {
     }
   } catch (error) {
     console.warn('No se pudo consultar la apariencia guardada:', error);
-    showToast(error?.message || 'No se pudo cargar la configuración de Railway.');
+    showToast(error?.message || tx('No se pudo cargar tu configuración.', 'Could not load your settings.'));
   } finally {
     cargandoConfig.value = false;
   }
@@ -527,7 +527,7 @@ const guardarCambios = async () => {
     window.dispatchEvent(new CustomEvent('idioma-changed', { detail: { idioma: settings.idioma } }));
     showToast(settings.idioma === 'en' ? 'Your personal appearance was saved.' : 'Tu apariencia personal se guardó correctamente.');
   } catch (error) {
-    console.error('Error al guardar apariencia en Railway:', error);
+    console.error('Error al guardar apariencia :', error);
     showToast(error?.message || t('toastSaveError'));
   } finally {
     guardandoConfig.value = false;

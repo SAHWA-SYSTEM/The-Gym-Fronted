@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { monedaActual, regionActual, simboloMoneda, zonaActual } from '@/utils/region';
+import { monedaActual, regionActual, simboloMoneda, hoyActual } from '@/utils/region';
 /**
  * Modal propio de Corte de caja del Punto de venta (sucursal activa).
  * Muestra desglose por método de pago (Efectivo, Tarjeta, Transferencia), cancelaciones,
@@ -47,15 +47,8 @@ interface CortePosRespuesta {
 const props = defineProps<{ sedeId: number }>();
 const emit = defineEmits<{ cerrar: [] }>();
 
-const hoyIso = () => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(new Date());
-  const g = (t: string) => parts.find((p) => p.type === t)?.value || '';
-  return `${g('year')}-${g('month')}-${g('day')}`;
-};
 
-const fecha = ref(hoyIso());
+const fecha = ref(hoyActual());
 const datos = ref<CortePosRespuesta | null>(null);
 const cargando = shallowRef(false);
 const descargando = shallowRef(false);
@@ -170,7 +163,7 @@ async function descargarPng() {
   >
     <div class="cp">
       <div class="cp__barra">
-        <FfField v-model="fecha" type="date" :label="tx('Fecha del corte', 'Cut date')" :max="hoyIso()" />
+        <FfField v-model="fecha" type="date" :label="tx('Fecha del corte', 'Cut date')" :max="hoyActual()" />
         <FfButton tamano="sm" variante="secundario" :cargando="cargando" @click="cargar">
           {{ tx('Actualizar', 'Refresh') }}
         </FfButton>

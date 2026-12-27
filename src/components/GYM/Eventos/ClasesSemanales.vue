@@ -13,9 +13,7 @@
           :detalle="tx('Cada clase se repite cada semana; solo los lugares fijos se conservan.', 'Each class repeats weekly; only fixed seats are kept.')"
         >
           <div class="top-controls">
-            <select v-if="sedes.length" v-model="sede" class="branch-select" :aria-label="tx('Sucursal', 'Branch')">
-              <option v-for="s in sedes" :key="s.id" :value="s.id">{{ s.nombre }}</option>
-            </select>
+            <FfSelector v-if="sedes.length > 1" v-model="sede" class="branch-select" :opciones="sedes.map((s) => ({ valor: s.id, texto: s.nombre }))" :etiqueta="tx('Sucursal', 'Branch')" />
             <div class="week-nav">
               <button type="button" :aria-label="tx('Semana anterior', 'Previous week')" @click="moverSemana(-1)"><i class="bi bi-chevron-left"></i></button>
               <button type="button" class="today" @click="irHoy">{{ rangoTexto || tx('Esta semana', 'This week') }}</button>
@@ -268,7 +266,7 @@
               <h2>{{ tx('Anotar en clase', 'Add to class') }}</h2>
               <p>{{ modalReserva.clase.nombre }} · {{ hora12(modalReserva.clase.inicio) }} · {{ corta(modalReserva.fecha) }}</p>
             </div>
-            <button type="button" class="dialog-x" aria-label="Cerrar" @click="cerrarModales"><i class="bi bi-x-lg"></i></button>
+            <button type="button" class="dialog-x" :aria-label="tx('Cerrar', 'Close')" @click="cerrarModales"><i class="bi bi-x-lg"></i></button>
           </header>
 
           <div class="dialog-body">
@@ -385,7 +383,7 @@
               <h2>{{ detalle.reserva.nombre }}</h2>
               <p>{{ hora12(detalle.clase.inicio) }} · {{ corta(detalle.fecha) }} · {{ tx('lugar', 'seat') }} {{ detalle.reserva.posicion ?? '—' }}</p>
             </div>
-            <button type="button" class="dialog-x" aria-label="Cerrar" @click="cerrarModales"><i class="bi bi-x-lg"></i></button>
+            <button type="button" class="dialog-x" :aria-label="tx('Cerrar', 'Close')" @click="cerrarModales"><i class="bi bi-x-lg"></i></button>
           </header>
           <div class="dialog-body">
             <p v-if="etiqueta(detalle.reserva)">{{ tx('Paquete', 'Package') }}: <span class="badge">{{ etiqueta(detalle.reserva) }}</span><span v-if="detalle.reserva.fija"> · {{ tx('lugar fijo', 'fixed seat') }}</span></p>
@@ -412,7 +410,7 @@
               <h2>{{ modalClase.id ? tx('Editar clase', 'Edit class') : tx('Nueva clase', 'New class') }}</h2>
               <p>{{ tx('Se repite cada semana', 'Repeats every week') }}</p>
             </div>
-            <button type="button" class="dialog-x" aria-label="Cerrar" @click="cerrarModales"><i class="bi bi-x-lg"></i></button>
+            <button type="button" class="dialog-x" :aria-label="tx('Cerrar', 'Close')" @click="cerrarModales"><i class="bi bi-x-lg"></i></button>
           </header>
 
           <div class="dialog-body">
@@ -473,7 +471,7 @@
             <div class="field"><label for="fc-ubic">{{ tx('Ubicación / sala', 'Location / room') }} <span class="opt">{{ tx('(opcional)', '(optional)') }}</span></label><div class="control"><i class="bi bi-geo-alt"></i><input id="fc-ubic" v-model="fc.ubicacion" maxlength="180" :placeholder="tx('Salón 2', 'Room 2')" /></div></div>
             <div class="field"><label for="fc-desc">{{ tx('Descripción', 'Description') }} <span class="opt">{{ tx('(opcional)', '(optional)') }}</span></label><textarea id="fc-desc" v-model="fc.descripcion" maxlength="1000" rows="2" :placeholder="tx('Qué se trabaja, qué traer, nivel recomendado…', 'What you train, what to bring, recommended level…')"></textarea></div>
 
-            <!-- Medios: mismo flujo y límites que Eventos (R2 vía /gym/agenda/media) -->
+            <!-- Medios: mismo flujo y límites que Eventos (/gym/agenda/media) -->
             <div class="field">
               <span class="label">{{ tx('Imágenes y video', 'Images and video') }} <span class="opt">{{ tx('(hasta 3 imágenes de 3 MB y 1 video de 15 MB)', '(up to 3 images of 3 MB and 1 video of 15 MB)') }}</span></span>
               <div class="media-grid">
@@ -528,7 +526,8 @@
 </template>
 
 <script setup lang="ts">
-import { monedaActual, regionActual } from '@/utils/region';
+import FfSelector from '@/components/ui/FfSelector.vue';
+import { ahoraLocal, monedaActual, regionActual } from '@/utils/region';
 import FfResumen from '@/components/ui/FfResumen.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import SelectorInstructor from '@/components/GYM/Eventos/SelectorInstructor.vue';
@@ -925,7 +924,7 @@ const marcarAsistencia = async (v: boolean) => {
   try {
     await api('PATCH', `clases-semanales/reservas/${detalle.value.reserva.id}/asistencia`, { sede_id: sede.value, asistio: v });
     if (detalle.value) detalle.value.reserva.asistio = v;
-    avisar(v ? 'Asistencia marcada.' : 'Asistencia quitada.');
+    avisar(v ? tx('Asistencia marcada.', 'Attendance marked.') : tx('Asistencia quitada.', 'Attendance removed.'));
     await recargar();
   } catch (e: any) { avisar(textoSeguro(e), 'error'); } finally { guardando.value = false; }
 };
@@ -935,8 +934,8 @@ const modalClase = ref<{ id: number | null } | null>(null);
 const fc = reactive({ nombre: '', instructor: '', instructor_id: null as number | null, capacidad: 14, inicio: '08:00', fin: '09:00', repetir: 'uno', varios: [] as string[], dia: 'monday',
   ubicacion: '', descripcion: '', imagenes: [] as Medio[], video: null as Medio | null });
 const subiendo = ref<'' | 'image' | 'video'>('');
-const LIMITE_MEDIO = { image: { bytes: 3 * 1024 * 1024, tipos: ['image/jpeg', 'image/png', 'image/webp'], txt: 'JPG, PNG o WEBP de hasta 3 MB' },
-  video: { bytes: 15 * 1024 * 1024, tipos: ['video/mp4', 'video/webm'], txt: 'MP4 o WEBM de hasta 15 MB' } } as const;
+const LIMITE_MEDIO = { image: { bytes: 3 * 1024 * 1024, tipos: ['image/jpeg', 'image/png', 'image/webp'], get txt() { return tx('JPG, PNG o WEBP de hasta 3 MB', 'JPG, PNG or WEBP up to 3 MB'); } },
+  video: { bytes: 15 * 1024 * 1024, tipos: ['video/mp4', 'video/webm'], get txt() { return tx('MP4 o WEBM de hasta 15 MB', 'MP4 or WEBM up to 15 MB'); } } } as const;
 const subirMedio = async (file: File, tipo: 'image' | 'video'): Promise<Medio> => {
   const t = token();
   if (!t) throw new Error(tx('Inicia sesión nuevamente.', 'Please sign in again.'));
@@ -945,10 +944,10 @@ const subirMedio = async (file: File, tipo: 'image' | 'video'): Promise<Medio> =
   const res = await fetch(`${API}/api/gym/agenda/media`, { method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${t}` }, body });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 413) throw new Error('El archivo supera el límite permitido.');
+    if (res.status === 413) throw new Error(tx('El archivo supera el límite permitido.', 'The file is over the size limit.'));
     throw new Error(String(data?.errors?.archivo?.[0] || data?.message || `Error HTTP ${res.status}`));
   }
-  if (!data.url) throw new Error('No se recibió la ruta del archivo.');
+  if (!data.url) throw new Error(tx('No se pudo guardar el archivo.', 'The file could not be saved.'));
   return { url: String(data.url), vista: String(data.url_vista || data.url) };
 };
 const elegirArchivo = async (e: Event, tipo: 'image' | 'video') => {
@@ -1070,7 +1069,7 @@ const alPresionarTecla = (e: KeyboardEvent) => {
 watch(sede, () => { semana.value = ''; corte.value = null; dias.value = []; cerrarModales(); void recargar(); });
 onMounted(async () => {
   window.addEventListener('keydown', alPresionarTecla);
-  diaSel.value = ['sunday', ...SEMANA.slice(0, 6)][new Date().getDay()]!;
+  diaSel.value = ['sunday', ...SEMANA.slice(0, 6)][ahoraLocal().getDay()]!;
   await cargarSedes();
 });
 onUnmounted(() => { window.removeEventListener('keydown', alPresionarTecla); clearTimeout(timer); });

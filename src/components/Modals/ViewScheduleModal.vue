@@ -326,7 +326,7 @@
 </template>
 
 <script setup lang="ts">
-import { dinero, regionActual } from '@/utils/region';
+import { ahoraLocal, dinero, regionActual } from '@/utils/region';
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -376,10 +376,10 @@ const formData = ref<Record<string, any> | null>(null);
 const cargando = ref(false);
 const guardando = ref(false);
 const errorApi = ref('');
-const currentDate = ref(new Date());
+const currentDate = ref(ahoraLocal());
 const pendingDelete = ref<Activity | null>(null);
 const activities = ref<Activity[]>([]);
-const now = ref(new Date());
+const now = ref(ahoraLocal());
 
 const toastRef = ref<any>(null);
 
@@ -542,7 +542,7 @@ const consultar = async (path: string, init: RequestInit = {}) => {
   if (!response.ok) {
     const detail = data?.errors ? Object.values(data.errors).flat().join(' ') : '';
     const message = data?.message && data.message !== 'Server Error' ? data.message : '';
-    throw new Error(detail || message || `Error HTTP ${response.status}. Revisa los logs de Railway.`);
+    throw new Error(detail || message || t('noConnection'));
   }
   return data;
 };
@@ -633,7 +633,7 @@ const getMonday = (date: Date) => {
 
 const weekDays = computed(() => {
   const monday = getMonday(currentDate.value);
-  const today = new Date();
+  const today = ahoraLocal();
 
   return dayData.map((day, index) => {
     const date = new Date(monday);
@@ -707,7 +707,7 @@ const showsOnDay = (a: Activity, day: string) => {
   return !!date && a.fecha === isoDate(date);
 };
 
-const locked = (a: Activity) => Boolean(a.fecha && a.fecha < isoDate(new Date()));
+const locked = (a: Activity) => Boolean(a.fecha && a.fecha < isoDate(ahoraLocal()));
 
 const activitiesForDay = (day: string) =>
   activities.value.filter(activity => showsOnDay(activity, day));
@@ -746,9 +746,9 @@ const dayKeyFromLabel = (label: string) =>
 const formatHour = (time: string) => {
   if (!time) return '';
   const [hoursValue, minutes] = time.split(':');
-  const date = new Date();
+  const date = ahoraLocal();
   date.setHours(Number(hoursValue), Number(minutes), 0, 0);
-  return date.toLocaleTimeString(locale.value, { hour: 'numeric', minute: '2-digit', hour12: true });
+  return date.toLocaleTimeString(locale.value, { hour: 'numeric', minute: '2-digit' });
 };
 
 /* ============================================================
@@ -822,7 +822,7 @@ const closeForm = () => {
 /* Clic en un espacio libre */
 const selectSlot = (day: string, hour: string) => {
   const date = dateForDay(day);
-  if (!date || isoDate(date) < isoDate(new Date())) {
+  if (!date || isoDate(date) < isoDate(ahoraLocal())) {
     showToast(t('pastCreate'), 'error');
     return;
   }
@@ -986,8 +986,8 @@ const previousWeek = () => shiftWeek(-7);
 const nextWeek = () => shiftWeek(7);
 
 const goToday = () => {
-  currentDate.value = new Date();
-  const jsDay = new Date().getDay();
+  currentDate.value = ahoraLocal();
+  const jsDay = ahoraLocal().getDay();
   activeDay.value = jsDay === 0 ? 6 : jsDay - 1;
 };
 
@@ -1007,7 +1007,7 @@ onMounted(() => {
   window.addEventListener('sahwa:branch-changed', cambiarSede);
   window.addEventListener('keydown', handleKeydown);
   clockTimer = setInterval(() => {
-    now.value = new Date();
+    now.value = ahoraLocal();
   }, 60000);
   void cargarActividades();
   // Sincroniza aforo con reservas de Member mientras la agenda está abierta.

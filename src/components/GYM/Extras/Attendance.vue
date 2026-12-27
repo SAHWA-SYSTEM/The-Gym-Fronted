@@ -174,6 +174,7 @@
 
 <script setup lang="ts">
 import { textoSeguro } from '@/utils/erroresApi';
+import { tx } from '@/composables/useUiLang';
 import { ref, computed, reactive, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -324,7 +325,7 @@ const cargarAsistencias = async (): Promise<void> => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const detail = data?.errors ? Object.values(data.errors).flat().join(' ') : '';
-      throw new Error(detail || ((data?.message && data.message !== 'Server Error') ? data.message : `Error HTTP ${response.status}. Revisa los logs de Railway.`));
+      throw new Error(detail || ((data?.message && data.message !== 'Server Error') ? data.message : tx('No se pudo completar. Intenta de nuevo.', 'Could not complete. Try again.')));
     }
     if (!Array.isArray(data.asistencias_actual) || !Array.isArray(data.asistencias_anterior)) {
       throw new Error('La respuesta mensual no tiene el formato esperado.');

@@ -8,13 +8,14 @@ import { computed, ref } from 'vue';
 import { tx } from '@/composables/useUiLang';
 import { dayKeys, jsDayToKey } from './fechasClases.js';
 import { useClaseHelpers } from './useClaseHelpers.js';
+import { ahoraLocal } from '@/utils/region';
 
 const props = defineProps({ grupos: { type: Array, required: true } });
 const emit = defineEmits(['abrir']);
 const { t, spotsLeft, occupancyPct } = useClaseHelpers();
 
 const TONOS = ['--ui-accent', '--ui-info', '--ui-success', '--ui-warning', '--ui-primary'];
-const hoy = jsDayToKey(new Date().getDay());
+const hoy = jsDayToKey(ahoraLocal().getDay());
 const elegido = ref(null);
 const soloDe = ref(null);
 

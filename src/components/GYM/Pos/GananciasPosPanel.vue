@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { regionActual, zonaActual } from '@/utils/region';
+import { regionActual, hoyActual } from '@/utils/region';
 /**
  * Reporte / Ticket de ganancias del Punto de venta por Día, Semana, Mes o rango personalizado.
  * Muestra KPIs (Ventas totales, Costo total, Ganancia neta, Margen promedio), desglose por producto
@@ -57,17 +57,10 @@ interface RespuestaGanancias {
 
 const props = defineProps<{ sedeId: number }>();
 
-const hoyIso = () => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(new Date());
-  const g = (t: string) => parts.find((p) => p.type === t)?.value || '';
-  return `${g('year')}-${g('month')}-${g('day')}`;
-};
 
 const periodo = ref<Periodo>('dia');
-const desde = ref(hoyIso());
-const hasta = ref(hoyIso());
+const desde = ref(hoyActual());
+const hasta = ref(hoyActual());
 const datos = ref<RespuestaGanancias | null>(null);
 const categoriaFiltro = ref('');
 const busqueda = ref('');
@@ -216,8 +209,8 @@ async function descargarPng() {
     </div>
 
     <div v-if="periodo === 'personalizado'" class="gp__rango">
-      <FfField v-model="desde" type="date" :label="tx('Desde', 'From')" :max="hoyIso()" />
-      <FfField v-model="hasta" type="date" :label="tx('Hasta', 'To')" :max="hoyIso()" />
+      <FfField v-model="desde" type="date" :label="tx('Desde', 'From')" :max="hoyActual()" />
+      <FfField v-model="hasta" type="date" :label="tx('Hasta', 'To')" :max="hoyActual()" />
       <FfButton :cargando="cargando" @click="cargar">{{ tx('Aplicar', 'Apply') }}</FfButton>
     </div>
 

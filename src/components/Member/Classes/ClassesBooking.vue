@@ -219,7 +219,7 @@ const ICO = {
 };
 const bookedClassesSorted = computed(() => classesList.value.filter(c => c.myBooking).sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime)));
 /* =========================================================
-   PASE QR (el PNG lo genera ClassQrModal en el navegador, cero R2)
+   PASE QR (el PNG lo genera ClassQrModal en el navegador)
 ========================================================= */
 const openQrModal = cls => {
   if (!cls?.bookingQr) return;
@@ -252,8 +252,8 @@ async function cargarClases(silent = false) {
       category: String(c.category || 'general').toLowerCase(),
       day: serverDay[String(c.day).toLowerCase()] || 'mon',
       image: c.image || emptyImage,
-      images: Array.isArray(c.images) ? c.images.filter(u => typeof u === 'string' && u.startsWith('https://')) : [],
-      video: typeof c.video === 'string' && c.video.startsWith('https://') ? c.video : null,
+      images: Array.isArray(c.images) ? c.images.filter(u => typeof u === 'string' && /^https?:\/\//.test(u)) : [],
+      video: typeof c.video === 'string' && /^https?:\/\//.test(c.video) ? c.video : null,
       instructorAvatar: c.instructorAvatar || emptyImage,
       myBooking: Boolean(c.myBooking),
       bookingQr: c.bookingQr || null,

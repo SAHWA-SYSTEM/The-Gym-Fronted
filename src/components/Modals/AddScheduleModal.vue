@@ -593,7 +593,7 @@
 </template>
 
 <script setup>
-import { dinero, regionActual } from '@/utils/region';
+import { ahoraLocal, dinero, regionActual } from '@/utils/region';
 import SelectorInstructor from '@/components/GYM/Eventos/SelectorInstructor.vue';
 import { reactive, ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { categoryGroups, categoryColor, categoryLabel } from './scheduleCategories.ts';
@@ -820,7 +820,7 @@ const form = reactive(emptyForm());
 
 const pad = (n) => String(n).padStart(2, '0');
 const dateToIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const todayLocal = dateToIso(new Date());
+const todayLocal = dateToIso(ahoraLocal());
 
 const customCategory = ref('');
 const pendingImages = ref([]);
@@ -838,7 +838,7 @@ const onSavedImageError = (event) => {
     const span = document.createElement('span');
     span.className = 'image-unavailable';
     span.textContent =
-      settings.idioma === 'en' ? 'Image unavailable: check public R2 URL' : 'Imagen no disponible: revisa URL pública de R2';
+      settings.idioma === 'en' ? 'Image unavailable' : 'Imagen no disponible';
     parent.appendChild(span);
   }
 };
@@ -851,7 +851,7 @@ const replacing = computed(
 const selectDay = (index) => {
   if (isPastEvent.value) return;
   form.dia = daysEs[index];
-  const d = new Date();
+  const d = ahoraLocal();
   const todayIndex = (d.getDay() + 6) % 7;
   const diff = (index - todayIndex + 7) % 7;
   d.setDate(d.getDate() + diff);
@@ -1172,12 +1172,11 @@ const shortDay = (day) => day.substring(0, 3).toUpperCase();
 const formatTime = (time) => {
   if (!time) return '';
   const [hours = '0', minutes = '0'] = time.split(':');
-  const date = new Date();
+  const date = ahoraLocal();
   date.setHours(Number(hours), Number(minutes), 0);
   return date.toLocaleTimeString(regionActual(), {
     hour: 'numeric',
-    minute: '2-digit',
-    hour12: true
+    minute: '2-digit'
   });
 };
 
