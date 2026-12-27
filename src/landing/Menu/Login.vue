@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { esTelefono } from '@/utils/paises';
 import FondoVivo from '@/landing/components/FondoVivo.vue';
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -32,9 +33,8 @@ const email = ref('')
 const onIdentifierInput = () => {
   const value = email.value.trim()
   if (!value.includes('@') && /^[0-9+()\s-]+$/.test(value)) {
-    let digits = value.replace(/\D/g, '')
-    if (value.startsWith('+52') && digits.startsWith('52')) digits = digits.slice(2)
-    email.value = digits.slice(0, 10)
+    // Teléfono de cualquier país: dígitos con «+» opcional al inicio.
+    email.value = (value.startsWith('+') ? '+' : '') + value.replace(/\D/g, '').slice(0, 15)
   }
 }
 
@@ -75,8 +75,8 @@ const handleSubmit = async () => {
   clearMessages()
 
   const identifier = email.value.trim()
-  if (!identifier.includes('@') && !/^[0-9]{10}$/.test(identifier)) {
-    errorMessage.value = tx('Escribe los 10 dígitos de tu celular, sin +52.', 'Enter your 10-digit phone number, without +52.')
+  if (!identifier.includes('@') && !esTelefono(identifier)) {
+    errorMessage.value = tx('Ingresa el celular con la clave de tu país, sin letras.', 'Enter the phone number with your country code, no letters.')
     return
   }
   if (identifier.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
@@ -299,7 +299,7 @@ const handleSubmit = async () => {
                     v-model="email"
                     type="text"
                     autocomplete="username"
-                    :placeholder="tx('tu@correo.com o 10 dígitos', 'you@email.com or 10 digits')"
+                    :placeholder="tx('tu@correo.com o tu celular', 'you@email.com or your phone')"
                     required
                     @input="onIdentifierInput(); olvidarCuentas(); clearMessages()"
                   >
@@ -393,8 +393,9 @@ const handleSubmit = async () => {
                 </svg>
               </button>
               <div class="auth-alt">
-                <span>{{ tx('¿Aún no eres parte?', 'Not a member yet?') }}</span>
-                <router-link to="/Record">{{ tx('Registrarse', 'Sign up') }}</router-link>
+                <span class="alt-pregunta">{{ tx('¿Aún no tienes cuenta?', 'No account yet?') }}</span>
+                <router-link :to="{ name: 'record' }">{{ tx('Soy socio', 'I am a member') }}</router-link>
+                <router-link :to="{ name: 'registrar-gimnasio' }">{{ tx('Tengo un gimnasio', 'I have a gym') }}</router-link>
               </div>
             </form>
             <div class="pwa-install-slot">

@@ -2712,5 +2712,80 @@
     "listo": ".sh-main > *",
     "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
     "esperarAccion": 1600
+  },
+  {
+    "nombre": "web-dueno",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 900,
+    "esperar": 3500
+  },
+  {
+    "nombre": "web-dueno-movil",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "esperar": 3500
+  },
+  {
+    "nombre": "web-pos-movil",
+    "ruta": "/GYM_RECEPCIONIST/pos",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 390,
+    "alto": 844,
+    "esperar": 3500
+  },
+  {
+    "nombre": "web-coach-movil",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "esperar": 3500
+  },
+  {
+    "nombre": "web-socio-movil",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "esperar": 3500,
+    "listo": ".st-racha",
+    "accion": "document.querySelector('.st-racha')?.scrollIntoView({block:'start'});scrollBy(0,-70)",
+    "esperarAccion": 1800
+  },
+  {
+    "nombre": "web-pagos",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500
+  },
+  {
+    "nombre": "web-avisos",
+    "ruta": "/GYM_COACH/avisos",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500
+  },
+  {
+    "nombre": "web-rutinas",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500
+  },
+  {
+    "nombre": "web-estadisticas",
+    "ruta": "/GYM_ACCOUNT/statistics/77",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "esperar": 3500
   }
 ]

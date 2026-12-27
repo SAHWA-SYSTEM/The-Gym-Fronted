@@ -1,42 +1,35 @@
 <script setup lang="ts">
-// Importamos los componentes de la carpeta landing según image_e73485.png
-import Heading from '../landing/components/Heading.vue'
-import AboutUs from '../landing/components/About-Us.vue'
-import Benefits from '../landing/components/Benefits.vue'
-import Roles from '../landing/components/Roles.vue'
-import MonthlyPayments from '../landing/components/Monthly-payments.vue'
-import FitDevicesSection from './components/FitDevicesSection.vue'
+import '@/assets/design/landing.css'
+import FondoVivo from './components/FondoVivo.vue'
+import Heading from './components/Heading.vue'
+import AboutUs from './components/About-Us.vue'
+import Benefits from './components/Benefits.vue'
 import FitStatsSection from './components/FitStatsSection.vue'
-import Footer from '../landing/components/Footer.vue'
+import Roles from './components/Roles.vue'
 import Operation from './components/Operation.vue'
-const scrollToSection = (id: string) => {
-  const element = document.getElementById(id);
-  if (element) {
-    element.scrollIntoView({ behavior: 'smooth' });
-  }
-};
+import MonthlyPayments from './components/Monthly-payments.vue'
+import Footer from './components/Footer.vue'
 </script>
 
 <template>
-  <div class="flex flex-col min-h-screen">
-    <Heading @navigate="scrollToSection" />
-
-    <main class="flex-grow">
-      <!--Sobres Nosotros-->
+  <div class="ld">
+    <FondoVivo />
+    <Heading />
+    <main>
       <AboutUs />
-      <!--Beneficios-->
-      <Benefits />
-      <!--Resultados-->
-      <FitStatsSection/>
-      <!--APP-->
-      <FitDevicesSection/>
-      <Roles />
-      <Operation/>
-      <!--Precios-->
-      <MonthlyPayments />
-
+      <div class="ld-cuerpo">
+        <Benefits />
+        <FitStatsSection />
+        <Roles />
+        <Operation />
+        <MonthlyPayments />
+      </div>
     </main>
-    <!--Pie de Pagina-->
     <Footer />
   </div>
 </template>
+
+<style scoped>
+/* La luz animada solo se ve en la entrada; después el fondo es negro liso para leer sin esfuerzo. */
+.ld-cuerpo { background: var(--ff-bg); }
+</style>

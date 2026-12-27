@@ -1,390 +1,86 @@
 <script setup lang="ts">
-import { useReveal } from '../useReveal';
+import { ref } from 'vue'
+import { tx } from '@/composables/useUiLang'
+import { useAparecer } from './useAparecer'
 
-const { el, revealed } = useReveal();
+const el = ref<HTMLElement | null>(null)
+const { visto } = useAparecer(el, 0.1)
 
-const BENEFITS = [
-  {
-    title: 'Gestión Financiera e Ingresos',
-    text: 'Control total de ingresos, saldos pendientes y deudores de forma automatizada, optimizando tu flujo de caja con alertas inteligentes.',
-    tag: 'Control Financiero',
-    highlighted: false,
-    colSpan: 'col-span-1',
-  },
-  {
-    title: 'Acceso Biomédico y QR',
-    text: 'Tecnología de reconocimiento facial y códigos QR en tiempo real para garantizar un flujo de entrada rápido, seguro y libre de suplantaciones.',
-    tag: 'Seguridad Avanzada',
-    highlighted: true,
-    colSpan: 'col-span-2',
-  },
-  {
-    title: 'Asistente IA Integrado',
-    text: 'Consulta métricas clave, reportes de asistencia y proyecciones de negocio conversando de manera natural, sin complejos paneles de control.',
-    tag: 'Inteligencia Artificial',
-    highlighted: false,
-    colSpan: 'col-span-1',
-  },
-  {
-    title: 'Experiencia y Fidelización',
-    text: 'Herramientas diseñadas para elevar la retención de tus clientes mediante notificaciones personalizadas, rutinas y un seguimiento impecable.',
-    tag: 'Retención Activa',
-    highlighted: false,
-    colSpan: 'col-span-2',
-  },
-];
+// Dibujo con aspecto de QR (decorativo: no se puede leer).
+const esquina = (x: number, y: number) => (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13)
+const puntos = Array.from({ length: 441 }, (_, i) => [i % 21, Math.floor(i / 21)] as const)
+  .filter(([x, y]) => !esquina(x, y) && (x * 7 + y * 11 + x * y * 3) % 5 < 2)
+const barras = [38, 56, 44, 70, 52, 84, 100]
 </script>
 
 <template>
-  <section id="beneficios" ref="el" class="benefits-wrapper">
-    <!-- Fondo animado con formas geométricas (cuadros) flotantes y blobs de luz -->
-    <div class="background-animation">
-      <div class="mesh-blob blob-1"></div>
-      <div class="mesh-blob blob-2"></div>
-      <!-- Cuadros / Elementos geométricos flotantes en el fondo fondo -->
-      <div class="floating-box box-1"></div>
-      <div class="floating-box box-2"></div>
-      <div class="floating-box box-3"></div>
-      <div class="floating-box box-4"></div>
-    </div>
-
-    <div class="container">
-      <div class="header" :class="{ revealed }">
-        <span class="section-badge">Ventajas Competitivas</span>
-        <h2 class="main-title">
-          DISEÑADO PARA LLEVAR TU GYM<br />
-          <span class="text-accent">AL SIGUIENTE NIVEL</span>
-        </h2>
-        <p class="subtitle">
-          Una arquitectura tecnológica robusta pensada para automatizar operaciones y maximizar la rentabilidad de tu negocio fitness.
-        </p>
-      </div>
-
-      <div class="benefits-grid">
-        <div
-          v-for="(item, i) in BENEFITS"
-          :key="item.title"
-          :class="['benefit-card', item.colSpan, { highlighted: item.highlighted, revealed }]"
-          :style="{ transitionDelay: `${i * 0.12}s` }"
-        >
-          <!-- Efecto de brillo interior -->
-          <div class="card-glow-effect"></div>
-
-          <div class="card-content">
-            <span class="card-tag">{{ item.tag }}</span>
-            <h3 class="card-title">{{ item.title }}</h3>
-            <p class="card-text">{{ item.text }}</p>
+  <section id="beneficios" ref="el" class="ld-sec" :class="{ visto }">
+    <div class="ld-wrap">
+      <h2 class="ld-titulo ld-in">{{ tx('Diseñado para llevar tu gym al siguiente nivel', 'Built to take your gym to the next level') }}</h2>
+      <div class="ben">
+        <article class="ben__c claro ld-in" style="--d: 1">
+          <div>
+            <h3>{{ tx('Entran con su QR o su rostro', 'They walk in with a QR or their face') }}</h3>
+            <p>{{ tx('La asistencia se registra sola y sabes quién tiene la membresía al corriente antes de que pase.', 'Attendance records itself, and you know whose membership is up to date before they come in.') }}</p>
           </div>
-
-          <div class="card-footer-icon" v-if="item.highlighted">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M5 12h14m-7-7 7 7-7 7"/>
-            </svg>
+          <svg class="ben__qr" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">
+            <rect v-for="([x, y]) in puntos" :key="`${x}-${y}`" :x="x" :y="y" width="1" height="1" />
+            <g v-for="[x, y] in [[0, 0], [14, 0], [0, 14]]" :key="`e${x}${y}`" fill="none" stroke="currentColor"><rect :x="x! + 0.5" :y="y! + 0.5" width="6" height="6" /><rect :x="x! + 2" :y="y! + 2" width="3" height="3" fill="currentColor" stroke="none" /></g>
+          </svg>
+        </article>
+        <article class="ben__c ld-in" style="--d: 2">
+          <div class="ben__barras" aria-hidden="true"><i v-for="(b, i) in barras" :key="i" :style="{ height: `${b}%` }" /></div>
+          <div>
+            <h3>{{ tx('Tus cuentas, claras', 'Your numbers, clear') }}</h3>
+            <p>{{ tx('Ingresos, deudores y cortes calculados al momento, con avisos antes de que alguien se atrase.', 'Income, overdue members and due dates worked out on the spot, with alerts before anyone falls behind.') }}</p>
           </div>
-        </div>
+        </article>
+        <article class="ben__c ld-in" style="--d: 1">
+          <div class="ben__chat" aria-hidden="true">
+            <span>{{ tx('¿Quién vence esta semana?', 'Who expires this week?') }}</span>
+            <span class="es-ia">{{ tx('4 socios. ¿Les aviso?', '4 members. Shall I let them know?') }}</span>
+          </div>
+          <div>
+            <h3>{{ tx('Un asistente que responde', 'An assistant that answers') }}</h3>
+            <p>{{ tx('Pregúntale por socios, pagos o ventas con tus palabras, o háblale.', 'Ask about members, payments or sales in your own words, or just talk to it.') }}</p>
+          </div>
+        </article>
+        <article class="ben__c ld-in" style="--d: 2">
+          <div class="ben__racha" aria-hidden="true"><i v-for="n in 7" :key="n" :class="{ no: n === 3 }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path v-if="n !== 3" d="m6 12.5 4 4 8-9" /></svg></i></div>
+          <div>
+            <h3>{{ tx('Socios que regresan', 'Members who come back') }}</h3>
+            <p>{{ tx('Rachas, una mascota que crece con cada visita, rutinas y avisos personales.', 'Streaks, a pet that grows with every visit, routines and personal alerts.') }}</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.benefits-wrapper {
-  position: relative;
-  scroll-margin-top: 84px;
-  padding: clamp(80px, 10vw, 140px) clamp(20px, 5vw, 60px);
-  background: #09090b;
-  font-family: 'Inter', sans-serif;
-  overflow: hidden;
-  color: #f5f5f4;
+#beneficios { padding-top: clamp(84px, 10vw, 150px); }
+.ld-titulo { max-width: 17ch; }
+.ben { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: clamp(32px, 4vw, 56px); }
+.ben__c { grid-column: span 5; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; min-height: 340px; padding: clamp(24px, 2.6vw, 38px); border-radius: 24px; background: var(--ff-surface); box-shadow: inset 0 0 0 1px var(--ff-border); }
+.ben__c:nth-child(1), .ben__c:nth-child(4) { grid-column: span 7; }
+.ben h3 { margin: 0 0 10px; color: #fff; font: 700 clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) / 1.15 var(--ff-font-body); letter-spacing: -0.025em; }
+.ben p { margin: 0; max-width: 44ch; color: var(--ff-text-2); line-height: 1.6; }
+.ben__c.claro { flex-direction: row; align-items: center; background: var(--ff-primary); }
+.claro h3 { color: var(--ff-on-primary); }
+.claro p { color: var(--ff-tinta-2); }
+.ben__qr { flex: none; width: clamp(150px, 17vw, 236px); color: var(--ff-on-primary); fill: currentColor; }
+.ben__barras { display: flex; align-items: flex-end; gap: 9px; height: 130px; }
+.ben__barras i { flex: 1; border-radius: 7px; background: var(--ff-surface-3); transform-origin: bottom; }
+.ben__barras i:last-child { background: var(--ff-primary); }
+.ben__chat { display: grid; gap: 10px; }
+.ben__chat span { justify-self: end; max-width: 88%; padding: 13px 17px; border-radius: 18px 18px 5px 18px; color: var(--ff-text); font-weight: 500; background: var(--ff-surface-3); }
+.ben__chat .es-ia { justify-self: start; border-radius: 18px 18px 18px 5px; color: var(--ff-on-primary); background: var(--ff-primary); }
+.ben__racha { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); }
+.ben__racha i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: var(--ff-on-primary); background: var(--ff-primary); }
+.ben__racha i.no { background: transparent; box-shadow: inset 0 0 0 2px var(--ff-surface-3); }
+.ben__racha svg { width: 46%; }
+@media (max-width: 900px) {
+  .ben__c, .ben__c:nth-child(n) { grid-column: 1 / -1; min-height: 0; }
 }
-
-/* Fondo animado profundo con cuadros y blobs */
-.background-animation {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Efectos de luz difusa (blobs) */
-.mesh-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.35;
-  will-change: transform;
-}
-
-.blob-1 {
-  width: 550px;
-  height: 550px;
-  background: rgba(28, 79, 214, 0.45);
-  top: -10%;
-  left: 5%;
-  animation: moveBlob1 16s ease-in-out infinite alternate;
-}
-
-.blob-2 {
-  width: 650px;
-  height: 650px;
-  background: rgba(14, 116, 144, 0.3);
-  bottom: -20%;
-  right: 5%;
-  animation: moveBlob2 20s ease-in-out infinite alternate;
-}
-
-@keyframes moveBlob1 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(80px, 100px) scale(1.15); }
-}
-
-@keyframes moveBlob2 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-90px, -70px) scale(1.2); }
-}
-
-/* Cuadros flotantes animados en el fondo fondo */
-.floating-box {
-  position: absolute;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  background: rgba(255, 255, 255, 0.01);
-  border-radius: 16px;
-  backdrop-filter: blur(2px);
-  will-change: transform;
-}
-
-.box-1 {
-  width: 140px;
-  height: 140px;
-  top: 15%;
-  left: 8%;
-  animation: floatBox1 12s ease-in-out infinite;
-}
-
-.box-2 {
-  width: 200px;
-  height: 200px;
-  top: 60%;
-  left: 3%;
-  animation: floatBox2 16s ease-in-out infinite;
-}
-
-.box-3 {
-  width: 160px;
-  height: 160px;
-  top: 10%;
-  right: 10%;
-  animation: floatBox3 14s ease-in-out infinite;
-}
-
-.box-4 {
-  width: 110px;
-  height: 110px;
-  bottom: 12%;
-  right: 15%;
-  animation: floatBox1 10s ease-in-out infinite reverse;
-}
-
-@keyframes floatBox1 {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-30px) rotate(8deg); }
-}
-
-@keyframes floatBox2 {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-45px) rotate(-10deg); }
-}
-
-@keyframes floatBox3 {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(35px) rotate(12deg); }
-}
-
-.container {
-  max-width: 1280px;
-  margin: 0 auto;
-  position: relative;
-  z-index: 1;
-}
-
-/* Cabecera */
-.header {
-  text-align: center;
-  margin-bottom: 60px;
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.header.revealed { opacity: 1; transform: translateY(0); }
-
-.section-badge {
-  display: inline-block;
-  padding: 6px 14px;
-  background: rgba(28, 79, 214, 0.12);
-  border: 1px solid rgba(28, 79, 214, 0.3);
-  border-radius: 20px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  color: #4a7cf0;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-}
-
-.main-title {
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(2.2rem, 5vw, 4rem);
-  line-height: 1.05;
-  text-transform: uppercase;
-  margin: 0 0 18px;
-  letter-spacing: -0.5px;
-}
-
-.text-accent {
-  background: linear-gradient(135deg, #3a6bd6 0%, #60a5fa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.subtitle {
-  font-size: 16px;
-  line-height: 1.6;
-  color: rgba(245, 245, 244, 0.65);
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-/* Grid Bento */
-.benefits-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.col-span-1 { grid-column: span 1; }
-.col-span-2 { grid-column: span 2; }
-
-@media (max-width: 1024px) {
-  .benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .col-span-1, .col-span-2 { grid-column: span 1; }
-}
-
-@media (max-width: 640px) {
-  .benefits-grid { grid-template-columns: 1fr; }
-}
-
-/* Tarjetas */
-.benefit-card {
-  position: relative;
-  background: rgba(18, 18, 22, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 24px;
-  padding: clamp(32px, 3.5vw, 44px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(30px);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.benefit-card.revealed { opacity: 1; transform: translateY(0); }
-
-.benefit-card:hover {
-  transform: translateY(-8px);
-  border-color: rgba(58, 107, 214, 0.45);
-  box-shadow: 0 22px 45px -15px rgba(0, 0, 0, 0.7), 0 0 30px rgba(28, 79, 214, 0.18);
-}
-
-.card-glow-effect {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(700px circle at 50% 0%, rgba(58, 107, 214, 0.1), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.benefit-card:hover .card-glow-effect { opacity: 1; }
-
-/* Tarjeta Destacada principal */
-.benefit-card.highlighted {
-  background: linear-gradient(135deg, #1c4fd6 0%, #11369c 100%);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 15px 35px rgba(28, 79, 214, 0.35);
-}
-
-.benefit-card.highlighted:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 25px 50px rgba(28, 79, 214, 0.55);
-}
-
-.card-content {
-  position: relative;
-  z-index: 2;
-}
-
-.card-tag {
-  display: inline-block;
-  font-family: 'Oswald', sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #60a5fa;
-  margin-bottom: 16px;
-  background: rgba(96, 165, 250, 0.1);
-  padding: 4px 10px;
-  border-radius: 6px;
-}
-
-.benefit-card.highlighted .card-tag {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.card-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: clamp(1.35rem, 1.8vw, 1.6rem);
-  font-weight: 700;
-  margin: 0 0 14px;
-  letter-spacing: 0.2px;
-  color: #f5f5f4;
-}
-
-.benefit-card.highlighted .card-title { color: #ffffff; }
-
-.card-text {
-  font-size: 15px;
-  line-height: 1.65;
-  color: rgba(245, 245, 244, 0.65);
-  margin: 0;
-}
-
-.benefit-card.highlighted .card-text { color: rgba(255, 255, 255, 0.88); }
-
-.card-footer-icon {
-  margin-top: 24px;
-  display: flex;
-  justify-content: flex-end;
-  color: rgba(255, 255, 255, 0.9);
-  transition: transform 0.3s ease;
-  position: relative;
-  z-index: 2;
-}
-
-.benefit-card.highlighted:hover .card-footer-icon {
-  transform: translateX(6px);
-}
+@media (max-width: 560px) { .ben__c.claro { flex-direction: column-reverse; align-items: flex-start; } }
 </style>

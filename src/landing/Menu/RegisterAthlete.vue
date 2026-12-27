@@ -7,6 +7,7 @@ import NoGymModal from './NoGymModal.vue';
 import { defineAsyncComponent } from 'vue';
 const EnrolamientoPublico = defineAsyncComponent(() => import('@/components/biometria/EnrolamientoPublico.vue'));
 import { tx, uiLang } from '@/composables/useUiLang';
+import RegistroCambio from './RegistroCambio.vue';
 import PasswordRules from '@/components/ui/PasswordRules.vue';
 import LangSwitch from '@/components/ui/LangSwitch.vue';
 import NotificationSystem from '../../components/Modals/NotificationSystem.vue';
@@ -93,9 +94,9 @@ const esEdadReal = (fecha: string) => {
 
 const esCelularReal = (valor: string) => {
   const digits = soloNumeros(valor);
-  if (digits.length !== 10) return false;
+  if (digits.length < 7 || digits.length > 15) return false;
   if (TELEFONOS_FALSOS.has(digits)) return false;
-  if (/^(\d)\1{9}$/.test(digits)) return false;
+  if (/^(\d)\1+$/.test(digits)) return false;
   if (digits.endsWith('0000000')) return false;
   return true;
 };
@@ -142,27 +143,12 @@ watch(() => form.email, () => { delete erroresServidor.email; });
 watch(() => form.curp, () => { delete erroresServidor.curp; });
 
 const soloNumeros = (v: string) => String(v || '').replace(/\D/g, '');
-const formatearCelular = (v: string) => {
-  const n = soloNumeros(v).slice(0, 10);
-  return n.length <= 3 ? n : n.length <= 6 ? `${n.slice(0, 3)} ${n.slice(3)}` : `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`;
-};
+/** Cualquier país: dígitos con «+» opcional al inicio. */
 function actualizarCelular(event: Event) {
   const input = event.target as HTMLInputElement;
-  const raw = input.value;
-  if (raw.includes('+') || soloNumeros(raw).length > 10) {
-    notify(tx('El celular debe tener 10 dígitos, sin +52.', 'The phone number must have 10 digits, without +52.'), 'warning');
-    input.value = form.celular;
-    return;
-  }
-  form.celular = formatearCelular(raw);
+  const n = soloNumeros(input.value).slice(0, 15);
+  form.celular = input.value.trim().startsWith('+') ? `+${n}` : n;
   input.value = form.celular;
-}
-function pegarCelular(event: ClipboardEvent) {
-  const valor = event.clipboardData?.getData('text') || '';
-  if (valor.includes('+') || soloNumeros(valor).length > 10) {
-    event.preventDefault();
-    notify(tx('Ingresa solamente 10 dígitos, sin +52.', 'Enter only 10 digits, without +52.'), 'warning');
-  }
 }
 const limitarMedida = (value: string, decimal = false) => {
   const partes = String(value || '').replace(',', '.').replace(/[^0-9.]/g, '').split('.');
@@ -176,7 +162,7 @@ function normalizarAltura(event: Event) { form.altura = limitarMedida((event.tar
 const esDesarrollo = import.meta.env.DEV;
 function rellenarEjemplo() {
   // Datos ilustrativos. No son identidad ni contacto de una persona real.
-  Object.assign(form, { nombres: 'Luis', apellidoP: 'Posada', apellidoM: 'Lopez', curp: 'LOPL010515HSLPRS09', fechaNac: '2001-05-15', celular: '481 000 0000', email: 'luis.posada@ejemplo.test', password: 'DemoSAHWA2026!', confirmPassword: 'DemoSAHWA2026!', peso: '72.5', altura: '175' });
+  Object.assign(form, { nombres: 'Luis', apellidoP: 'Posada', apellidoM: 'Lopez', curp: 'LOPL010515HSLPRS09', fechaNac: '2001-05-15', celular: '4810000000', email: 'luis.posada@ejemplo.test', password: 'DemoSAHWA2026!', confirmPassword: 'DemoSAHWA2026!', peso: '72.5', altura: '175' });
   notify(tx('Datos de ejemplo cargados solo como guía; sustitúyelos por tus datos reales para registrarte.', 'Sample data loaded as a guide only; replace it with your real data to sign up.'), 'warning');
 }
 
@@ -277,13 +263,12 @@ async function handleRegisterClick() {
   ) {
     return notify(tx('Sustituye los datos de ejemplo por tu nombre real para registrarte.', 'Replace the sample data with your real name to sign up.'));
   }
-  if (validarCurp(form.curp)) return notify(validarCurp(form.curp));
+  if (form.curp && validarCurp(form.curp)) return notify(validarCurp(form.curp));
   if (!esEdadReal(form.fechaNac)) return notify(tx('Ingresa una fecha de nacimiento real.', 'Enter a real date of birth.'));
 
   // Comprobar que los 6 dígitos AAMMDD de la CURP coincidan con la fecha de nacimiento
-  // Comprobar que los 6 dígitos AAMMDD de la CURP coincidan con la fecha de nacimiento
   const matchFecha = form.fechaNac.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (matchFecha?.[1] && matchFecha[2] && matchFecha[3]) {
+  if (form.curp && matchFecha?.[1] && matchFecha[2] && matchFecha[3]) {
     const esperado = matchFecha[1].slice(2) + matchFecha[2] + matchFecha[3];
     if (form.curp.slice(4, 10) !== esperado) {
       return notify(tx('La fecha de tu CURP no coincide con tu fecha de nacimiento.', 'Your CURP date does not match your date of birth.'));
@@ -291,7 +276,7 @@ async function handleRegisterClick() {
   }
 
   if (!esCelularReal(form.celular)) {
-    return notify(tx('Ingresa un número celular real de 10 dígitos, sin +52 (no se permiten números de ejemplo).', 'Enter a real 10-digit phone number, without +52 (sample numbers are not allowed).'));
+    return notify(tx('Ingresa un número celular real, con la clave de tu país si no es de México.', 'Enter a real phone number, with your country code.'));
   }
   if (!esCorreoReal(form.email)) {
     return notify(tx('Ingresa un correo electrónico real y válido (no se permiten correos de ejemplo).', 'Enter a real, valid email (sample emails are not allowed).'));
@@ -331,7 +316,7 @@ async function crearCuenta() {
       apellidoM: form.apellidoM,
       curp: form.curp,
       fechaNacimiento: form.fechaNac,
-      celular: soloNumeros(form.celular),
+      celular: form.celular,
       email: form.email,
       codigo: codigo.value,
       password: form.password,
@@ -456,6 +441,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => (validarCurp(form.cur
       <div class="auth-panel register-card">
         <!-- ===== Encabezado ===== -->
         <div class="header-section">
+          <RegistroCambio v-if="!registroExitoso" />
           <button v-if="esDesarrollo" type="button" class="demo-fill" @click="rellenarEjemplo" :title="tx('Carga datos ficticios solo como guía visual', 'Loads fake data as a visual guide only')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20l-.8-1.9-1.9-.8 1.9-.8L19 15z"/></svg>
             <span>{{ tx('Datos de ejemplo', 'Sample data') }}</span>
@@ -535,12 +521,12 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => (validarCurp(form.cur
                   </div>
                 </div>
                 <div class="field">
-                  <label>CURP</label>
-                  <input v-model="form.curp" @input="limpiarCurp()" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" :placeholder="tx('18 caracteres', '18 characters')" required />
+                  <label>CURP <small>{{ tx('Solo México, opcional', 'Mexico only, optional') }}</small></label>
+                  <input v-model="form.curp" @input="limpiarCurp()" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" :placeholder="tx('18 caracteres', '18 characters')" />
                   <div class="field-foot">
                     <small v-if="errorCurp" class="field-note invalid">{{ errorCurp }}</small>
                     <small v-else-if="erroresServidor.curp" class="field-note invalid" role="alert">{{ erroresServidor.curp }}</small>
-                    <small v-else-if="form.curp.length === 18" class="field-note">CURP con formato válido (sin consulta oficial).</small>
+                    <small v-else-if="form.curp.length === 18" class="field-note">{{ tx('Formato válido.', 'Valid format.') }}</small>
                     <a class="curp-link" href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">{{ tx('Consultar mi CURP', 'Look up my CURP') }}</a>
                   </div>
                 </div>
@@ -552,7 +538,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => (validarCurp(form.cur
                   </div>
                   <div class="field">
                     <label>{{ tx('Teléfono celular', 'Mobile phone') }}</label>
-                    <input :value="form.celular" @input="actualizarCelular" @paste="pegarCelular" @keydown.plus.prevent type="tel" inputmode="numeric" autocomplete="tel-national" :placeholder="tx('10 dígitos sin +52', '10 digits without +52')" required maxlength="12" />
+                    <input :value="form.celular" @input="actualizarCelular" type="tel" inputmode="tel" autocomplete="tel" :placeholder="tx('Ej. +52 481 000 0000', 'E.g. +1 555 000 0000')" required maxlength="20" />
                   </div>
                 </div>
                 <div class="field-row corta">
@@ -698,11 +684,12 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => (validarCurp(form.cur
 
 /* ---------- Encabezado ---------- */
 .header-section { position: relative; display: grid; gap: var(--ff-space-2); margin-bottom: clamp(24px, 3vw, 40px); }
+.header-section :deep(.cambio) { margin-bottom: 14px; }
 .title { margin: 0; font: 400 clamp(2.4rem, 5vw, 3.8rem) / 1.04 var(--ff-font-display); text-transform: uppercase; }
 .title span { color: var(--ff-primary-ink); }
 .subtitle { margin: 0; color: var(--ff-text-2); }
 .demo-fill {
-  position: absolute; right: 0; top: 0;
+  position: absolute; right: 0; bottom: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--ff-space-2);

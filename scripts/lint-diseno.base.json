@@ -1,16 +1,5 @@
 {
   "src/assets/Admin/Dashoard.css": 38,
   "src/assets/Admin/HeadingAdmin.css": 8,
-  "src/landing/components/About-Us.vue": 29,
-  "src/landing/components/Benefits.vue": 22,
-  "src/landing/components/FitDevicesSection.vue": 34,
-  "src/landing/components/FitStatsSection.vue": 40,
-  "src/landing/components/Footer.vue": 19,
-  "src/landing/components/Heading.vue": 19,
-  "src/landing/components/Monthly-payments.vue": 31,
-  "src/landing/components/Operation.vue": 78,
-  "src/landing/components/Roles.vue": 15,
-  "src/landing/Menu/MembershipModal.vue": 134,
-  "src/landing/Menu/RegisterGym.vue": 50,
   "src/landing/Menu/RegisterTrainer.vue": 56
 }

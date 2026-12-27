@@ -28,7 +28,6 @@
     "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",
     "leaflet": "^1.9.4",
-    "lucide-vue-next": "^1.0.0",
     "pinia": "^3.0.4",
     "qrcode": "^1.5.4",
     "three": "^0.172.0",

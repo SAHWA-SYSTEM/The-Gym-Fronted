@@ -24,7 +24,7 @@
 
 .ld-titulo {
   margin: 0;
-  font: 400 clamp(2.7rem, 5.6vw, 5rem) / 1.02 var(--ff-font-display);
+  font: 400 clamp(2.7rem, 5.6vw, 5rem) / 1.14 var(--ff-font-display);
   letter-spacing: 0.004em;
   text-transform: uppercase;
   text-wrap: balance;

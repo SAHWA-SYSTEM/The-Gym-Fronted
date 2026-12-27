@@ -19,10 +19,10 @@ const clases = [
 r('GET', /\/api\/gym\/sedes$/, [{ ID_Sede: 1, Sede_Colonia: 'Centro' }, { ID_Sede: 2, Sede_Colonia: 'Norte' }]);
 // Auditoría del sistema: roles largos y acciones para revisar que nada se parta ni se recorte.
 r('GET', /\/api\/gym\/historiales\/auditoria/, { registros: [
-  { id: 1, fecha: '2026-12-18 10:31', usuario: 'Silvestre Gutiérrez', rol: 'GYM_ACCOUNT', sede: 'Centro', modulo: 'clientes', accion: 'Actualizar', descripcion: 'Actualizó los datos del cliente Ana Pérez López y su método de contacto preferido' },
+  { id: 1, fecha: '2026-12-18 10:31', usuario: 'Andrea Gutiérrez', rol: 'GYM_ACCOUNT', sede: 'Centro', modulo: 'clientes', accion: 'Actualizar', descripcion: 'Actualizó los datos del cliente Ana Pérez López y su método de contacto preferido' },
   { id: 2, fecha: '2026-12-18 09:05', usuario: 'Recepción Norte', rol: 'GYM_RECEPTIONIST', sede: 'Norte', modulo: 'pagos', accion: 'Crear', descripcion: 'Registró un pago en efectivo' },
   { id: 3, fecha: '2026-12-17 18:40', usuario: 'Gerente General', rol: 'GYM_MANAGER', sede: 'Centro', modulo: 'membresías', accion: 'Eliminar', descripcion: 'Eliminó una tarifa' },
-  ...Array.from({ length: 9 }, (_, i) => ({ id: 4 + i, fecha: `2026-12-1${6 - (i % 6)} 1${i % 10}:15`, usuario: i % 2 ? 'Recepción Norte' : 'Silvestre Gutiérrez', rol: i % 2 ? 'GYM_RECEPTIONIST' : 'GYM_ACCOUNT', sede: i % 2 ? 'Norte' : 'Centro', modulo: ['pagos', 'clientes', 'pos', 'horario'][i % 4], accion: ['Crear', 'Actualizar', 'Eliminar'][i % 3], descripcion: `Movimiento de ejemplo número ${4 + i} para revisar la lista` })),
+  ...Array.from({ length: 9 }, (_, i) => ({ id: 4 + i, fecha: `2026-12-1${6 - (i % 6)} 1${i % 10}:15`, usuario: i % 2 ? 'Recepción Norte' : 'Andrea Gutiérrez', rol: i % 2 ? 'GYM_RECEPTIONIST' : 'GYM_ACCOUNT', sede: i % 2 ? 'Norte' : 'Centro', modulo: ['pagos', 'clientes', 'pos', 'horario'][i % 4], accion: ['Crear', 'Actualizar', 'Eliminar'][i % 3], descripcion: `Movimiento de ejemplo número ${4 + i} para revisar la lista` })),
 ] });
 // Cambio de membresía: correo largo y teléfono para revisar que el contacto parta limpio (sin cortes a media palabra).
 r('GET', /\/api\/gym\/cambios-membresia/, { resumen: { cambios: 1, pausadas: 1, recuperadas: 0, eliminadas: 0 }, registros: [
@@ -55,7 +55,7 @@ r('GET', /\/api\/gym\/historiales\/membresias/, { registros: NOMBRES.map((client
   tipo: ['Inscripción', 'Renovación', 'Cambio', 'Cancelación'][i % 4], anterior: i % 4 === 2 ? 'Mensual' : '', paquete: 'Mensual todas las sedes',
   inicio: diaMes(1 + i), fin: diaMes(28), importe: 650, responsable: i % 2 ? 'Recepción Centro' : 'Gerente General', nota: i === 3 ? 'Cancelación solicitada por cambio de ciudad' : '' })) });
 // Ganancias del POS: un producto sin costo (aviso) y uno con margen negativo.
-r('GET', /\/api\/gym\/pos\/ganancias/, () => ({ periodo: 'dia', desde: iso(hoy), hasta: iso(hoy), sucursal: 'Centro', gimnasio: 'Gimnasio Demo',
+r('GET', /\/api\/gym\/pos\/ganancias/, () => ({ periodo: 'dia', desde: iso(hoy), hasta: iso(hoy), sucursal: 'Centro', gimnasio: 'Atlas Gym',
   kpis: { ventas_totales: 1210, costo_total: 640, ganancia_neta: 570, margen_promedio: 47.1, unidades_vendidas: 14, tickets: 6, productos_sin_costo: 1 },
   productos: [
     { id_producto: 1, nombre: 'Agua 1L', sku: 'AG-1', categoria: 'Hidratación', unidades: 8, ingresos: 160, costo_unitario: 9, costo_total: 72, ganancia: 88, margen_pct: 55 },
@@ -63,7 +63,7 @@ r('GET', /\/api\/gym\/pos\/ganancias/, () => ({ periodo: 'dia', desde: iso(hoy),
     { id_producto: 3, nombre: 'Toalla', sku: null, categoria: 'Accesorios', unidades: 2, ingresos: 300, costo_unitario: null, costo_total: 0, ganancia: 300, margen_pct: 100, sin_costo: true },
     { id_producto: 4, nombre: 'Gel energético', sku: 'GE-4', categoria: 'Energía', unidades: 3, ingresos: 0, costo_unitario: 16, costo_total: 48, ganancia: -48, margen_pct: -100 },
   ] }));
-r('GET', /\/api\/public\/sucursales$/, [{ ID_Sede: 1, Sede_Colonia: 'Centro', Nombre_Sede: 'Centro', Nombre_Gym: 'Iron Temple Gym', Ciudad: 'Monterrey', Estado: 'Nuevo León', Direccion: 'Calle Ejemplo 100' }, { ID_Sede: 2, Sede_Colonia: 'Norte' }]);
+r('GET', /\/api\/public\/sucursales$/, [{ ID_Sede: 1, Sede_Colonia: 'Centro', Nombre_Sede: 'Centro', Nombre_Gym: 'Atlas Gym', Ciudad: 'Monterrey', Estado: 'Nuevo León', Direccion: 'Calle Ejemplo 100' }, { ID_Sede: 2, Sede_Colonia: 'Norte' }]);
 r('GET', /\/api\/gym\/clases-semanales$/, () => ({
   dias: DIAS.map((d, i) => { const f = new Date(lunes); f.setDate(lunes.getDate() + i); return { dia: d, fecha: iso(f), clases: clases }; }),
   paquetes: [{ ID_Precio: 1, Nombre_Paquete: 'Mensual', Precio: 500, Periodo: 'Mensual', Codigo_Paquete: null, Reserva_Fija: true }],
@@ -108,9 +108,9 @@ r('POST', /\/api\/gym\/pos\/ventas$/, { ID_Venta: 129, Total: 30, Metodo_Pago: '
   detalle: [{ Nombre: 'Agua 1L', Cantidad: 1, Subtotal: 20 }] });
 const apariencia = { ropa: { cabeza: 'flor', cuerpo: 'playera' }, escenario: 'playa', etapa: null };
 r('GET', /\/api\/member\/dashboard$/, () => ({
-  inscripcion_id: 5, inscripciones: [{ id: 5, gimnasio: 'Gimnasio Demo', sede: 'Centro' }, { id: 6, gimnasio: 'Gimnasio Demo', sede: 'Norte' }],
+  inscripcion_id: 5, inscripciones: [{ id: 5, gimnasio: 'Atlas Gym', sede: 'Centro' }, { id: 6, gimnasio: 'Atlas Gym', sede: 'Norte' }],
   cliente: { id: 5, nombre: 'Socio Demo' },
-  gimnasio: { nombre: 'Gimnasio Demo', sede: 'Centro', abierto: true, horario_hoy: '06:00 - 22:00', direccion: 'Calle Demo 100', municipio: 'Monterrey' },
+  gimnasio: { nombre: 'Atlas Gym', sede: 'Centro', abierto: true, horario_hoy: '06:00 - 22:00', direccion: 'Calle Demo 100', municipio: 'Monterrey' },
   membresia: { plan: 'Mensual', vencimiento: iso(new Date(hoy.getTime() - 3 * 864e5)), saldo_pendiente: 500, estado: 'Pendiente', fecha_inscripcion: '2026-10-01' },
   mascota: { tipo: 'pinguino', genero: 'F', nombre: 'Pingu', nivel: 'Nivel 2', apariencia },
   asistencia: { fechas_mes: fechasAsistidas(), fechas_sin_apertura_mes: fechasSinApertura(), dias_acumulados: 22, asistio_hoy: true, mejor_racha: 22 }, clases_reservadas: 1,
@@ -123,7 +123,7 @@ const ranking = { sede: 'Centro', total: 24, lista: [
 r('GET', /\/api\/member\/mascota\/ranking$/, { ...ranking, mi_lugar: ranking.lista[3] });
 r('PUT', /\/api\/member\/mascota\/apariencia$/, { ok: true, apariencia });
 r('GET', /\/api\/(gym|coach)\/mascotas\/ranking$/, { ...ranking, mi_lugar: null, lista: ranking.lista.map((l, i) => ({ ...l, soy_yo: false, cliente_id: 70 + i })) });
-r('GET', /\/api\/gym\/stripe\/cuenta$/, { conectada: true, charges_enabled: true, payouts_enabled: false, nombre: 'Gimnasio Demo', cuenta: 'acct_••••1234', conectada_desde: '2026-11-01' });
+r('GET', /\/api\/gym\/stripe\/cuenta$/, { conectada: true, charges_enabled: true, payouts_enabled: false, nombre: 'Atlas Gym', cuenta: 'acct_••••1234', conectada_desde: '2026-11-01' });
 r('GET', /\/api\/gym\/facturacion\/estado$/, { configurado: true, proveedor: 'facturama', sandbox: true, datos_fiscales: false });
 r('GET', /\/api\/gym\/facturacion\/datos-fiscales$/, { datos: null });
 
@@ -132,15 +132,15 @@ const inscripcion = { ID_Inscripto: 5, ID_Cliente: 77, ID_Precio: 1, Nombre: 'So
   proyeccion: { origen: 'corte', dia_corte: 1, cortes: ['2027-01-01', '2027-02-01', '2027-03-01'], corte_tras_pendientes: '2027-01-01' } };
 r('GET', /\/api\/gym\/clientes\/5\/pagos$/, inscripcion);
 // Cobro de ejemplo (recibo): folio largo a propósito para comprobar que no se corta.
-r('POST', /\/api\/gym\/clientes\/5\/pagos$/, { folio: 'EF-20261218-000123-DEMO-REF', monto: 500, fecha: iso(hoy), plan: 'Mensual', gimnasio: { nombre: 'Gimnasio Demo' } });
+r('POST', /\/api\/gym\/clientes\/5\/pagos$/, { folio: 'EF-20261218-000123-DEMO-REF', monto: 500, fecha: iso(hoy), plan: 'Mensual', gimnasio: { nombre: 'Atlas Gym' } });
 r('GET', /\/api\/gym\/clientes\/tarifas$/, [{ ID_Precio: 1, Nombre_Paquete: 'Mensual', Precio: 500, Periodo: 'Mensual', Cantidad_Meses: 1 }]);
 r('GET', /\/api\/gym\/clientes\/5\/cobro-automatico$/, { disponible: true, estado: 'activo', tarjeta: 'visa •••• 4242', autorizado_en: '2026-12-01', ultimo_periodo: null, intentos: 0, ultimo_error: null, cargos: [] });
 r('GET', /\/api\/gym\/clientes\/5\/congelamiento$/, { disponible: true, activo: null, max_dias: 90 });
 // Listado de clientes y pagos: un socio en cada estado, nombres largos, sin teléfono y primer pago pendiente.
 r('GET', /\/api\/gym\/clientes$/, () => [
-  ['Silvestre Demo', 'Gutiérrez', '', 'Activo', 22, 'SAHWA Emiliano Quincenal'], ['María Fernanda de la Cruz', 'Villarreal', 'Montemayor', 'En tolerancia', -2, 'Mensual todas las sedes con clases'],
+  ['Andrea Demo', 'Gutiérrez', '', 'Activo', 22, 'Quincenal con clases'], ['María Fernanda de la Cruz', 'Villarreal', 'Montemayor', 'En tolerancia', -2, 'Mensual todas las sedes con clases'],
   ['Tomás', 'Ávila', 'Quintero', 'Activo', 262, 'Anual'], ['Camila', 'Vargas', '', 'Próximo a vencer', 3, 'Mensual'], ['Beto', 'Ruiz', '', 'Pendiente', 31, 'Mensual', true],
-  ['Diego', 'Flores', 'Morales', 'Pendiente', -6, 'Mensual'], ['Alejandra', 'Ponce', 'Lara', 'Inactivo', -17, 'Mensual'], ['Iván', 'Delgado', 'Rosales', 'Inactivo', -116, 'SAHWA Emiliano Quincenal'],
+  ['Diego', 'Flores', 'Morales', 'Pendiente', -6, 'Mensual'], ['Alejandra', 'Ponce', 'Lara', 'Inactivo', -17, 'Mensual'], ['Iván', 'Delgado', 'Rosales', 'Inactivo', -116, 'Quincenal con clases'],
   ['Regina', 'Mejía', 'Cabrera', 'Activo', 40, 'Mensual'], ['Elena', 'Tapia', 'Villarreal', 'Activo', 12, 'Trimestral'], ['Luis', 'Hernández', '', 'Congelado', 15, 'Mensual'], ['Sofía', 'Elizondo', '', 'Próximo a vencer', 1, 'Mensual'],
 ].map(([Nombre, Apellido_P, Apellido_M, Estatus, dias, Nombre_Paquete, primero], i) => ({
   ID_Inscripto: i ? 60 + i : 5, ID_Cliente: 77 + i, ID_Precio: 1, ID_Sede: 1, Nombre, Apellido_P, Apellido_M, Estatus, Nombre_Paquete, Precio: 500, Periodo: 'Mensual', Nombre_Sede: 'Centro',
@@ -156,7 +156,7 @@ const credencial = (tipo, extra) => ({
   detalle: tipo === 'personal' ? 'Recepción' : 'Mensual', folio: tipo === 'personal' ? 'P-000103' : 'S-001001',
   vigencia: tipo === 'personal' ? null : iso(new Date(hoy.getTime() + 30 * 864e5)),
   codigo_qr: tipo === 'personal' ? 'FFP-103-000000000000000000000000' : 'f'.repeat(64),
-  gimnasio: { nombre: 'Gimnasio Demo Centro de Alto Rendimiento', logo: null }, sede: { id: 1, nombre: 'Centro' }, ...extra,
+  gimnasio: { nombre: 'Atlas Gym Centro de Alto Rendimiento', logo: null }, sede: { id: 1, nombre: 'Centro' }, ...extra,
 });
 r('GET', /\/api\/(personal|coach)\/mi-credencial$/, credencial('personal'));
 r('GET', /\/api\/gym\/mi-credencial$/, credencial('personal', { rol_clave: 'GYM_ACCOUNT', nombre: 'Dueño Demo', detalle: 'Dueño', folio: 'D-000001', codigo_qr: 'FFD-1-000000000000000000000000' }));
@@ -167,7 +167,7 @@ r('GET', /\/api\/gym\/dashboard\/consolidado$/, { fecha: iso(hoy), sedes: [
   { sede_id: 2, sede: 'Norte · Plaza Las Palmas', clientes_vigentes: 96, por_vencer_7_dias: 0, vencidos: 12, altas_mes: 8, ingresos_hoy: 1200, ingresos_mes: 61200, asistencias_hoy: 18 }],
   totales: { clientes_vigentes: 308, por_vencer_7_dias: 14, vencidos: 21, altas_mes: 29, ingresos_hoy: 5050, ingresos_mes: 209550, asistencias_hoy: 55 } });
 // Inicio de cada rol
-const demoGym = { nombre: 'Iron Temple Gym', logo_url: null, portada_url: null };
+const demoGym = { nombre: 'Atlas Gym', logo_url: null, portada_url: null };
 r('GET', /\/api\/gym\/identidad-visual$/, { gimnasio: demoGym, sede: { nombre: 'Centro', descripcion: 'Fuerza, clases y box en el centro de la ciudad.', calle: 'Av. Juárez', numero_ext: '1204', colonia: 'Centro', municipio: 'Monterrey', entidad: 'Nuevo León', codigo_postal: '64000', latitud: null, longitud: null } });
 r('GET', /\/api\/gym\/perfil$/, { perfil: { nombreGimnasio: demoGym.nombre, descripcionGimnasio: 'Fuerza, clases y box en el centro de la ciudad.', calle: 'Av. Juárez', numExt: '1204', colonia: 'Centro', municipio: 'Monterrey', entidad: 'Nuevo León' }, sede_nombre: 'Centro', logo_url: null, portada_url: null });
 r('GET', /\/api\/gym\/estado$/, { estado: { abierto: true, motivo: 'Horario regular', apertura: '06:00', cierre: '22:00' } });
@@ -240,12 +240,12 @@ const coachFoto = dibujo(200, 200, '<rect width="200" height="200" fill="#3f6f8f
 const coachPortada = dibujo(1200, 400, '<rect width="1200" height="400" fill="#24455c"/><circle cx="960" cy="120" r="190" fill="#e08a3c"/><path d="M0 400 340 150l220 160 200-120 440 210z" fill="#13222f"/>');
 const gymPortada = dibujo(1200, 600, '<rect width="1200" height="600" fill="#5a4634"/><path d="M0 420h1200v180H0z" fill="#2a2019"/><path d="M100 380h260M480 380h260M860 380h260" stroke="#d9d2c8" stroke-width="26"/>');
 r('GET', /\/api\/coach\/resumen$/, () => ({
-  sede_info: { nombre: 'SAHWA', sede: 'Emiliano Zapata Norte', logo_url: coachFoto, portada_url: gymPortada, direccion: 'Av. Principal 120', ciudad: 'Centro, Monterrey', abierto: true, horario_hoy: '06:00 - 22:00' },
+  sede_info: { nombre: 'Atlas Gym', sede: 'Norte', logo_url: coachFoto, portada_url: gymPortada, direccion: 'Av. Principal 120', ciudad: 'Centro, Monterrey', abierto: true, horario_hoy: '06:00 - 22:00' },
   entradas_hoy: [['Laura Méndez Garza', '18:42'], ['Jorge Salas', '18:30'], ['María Fernanda Domínguez de la Garza', '18:05'], ['Beto Ruiz', '17:51'], ['Ana Torres', '17:20']].map(([nombre, hora], i) => ({ id: 30 + i, nombre, foto: null, hora })),
   horas: [[6, 34], [7, 58], [8, 41], [9, 22], [10, 12], [12, 9], [13, 14], [16, 20], [17, 47], [18, 73], [19, 66], [20, 38], [21, 11]].map(([hora, total]) => ({ hora, total })),
   por_vencer: { total: 3, socios: [['Ana Torres', 0], ['Beto Ruiz', 1], ['Laura Méndez Garza', 5]].map(([nombre, d], i) => ({ id: 40 + i, nombre, foto: null, vencimiento: iso(new Date(Date.now() + d * 864e5)) })) },
-  entrenador: { id: 201, nombre: 'Carlos Ruiz Medina', foto: coachFoto, portada: coachPortada }, gimnasio: 'SAHWA Emiliano Zapata', sede_id: 1,
-  sedes: [{ id: 1, nombre: 'SAHWA Emiliano Zapata Norte' }, { id: 2, nombre: 'Centro' }],
+  entrenador: { id: 201, nombre: 'Carlos Ruiz Medina', foto: coachFoto, portada: coachPortada }, gimnasio: 'Atlas Centro', sede_id: 1,
+  sedes: [{ id: 1, nombre: 'Atlas Norte' }, { id: 2, nombre: 'Centro' }],
   series: {
     asistencias: [31, 28, 35, 40, 22, 9, 30, 33, 29, 38, 42, 25, 11, 37].map((total, i) => ({ fecha: iso(new Date(Date.now() - (13 - i) * 864e5)), total })),
     sesiones: [2, 4, 1, 6, 3, 0, 5, 4, 2, 7, 6, 3, 0, 4].map((total, i) => ({ fecha: iso(new Date(Date.now() - (13 - i) * 864e5)), total })),
@@ -280,7 +280,7 @@ r('GET', /\/api\/coach\/clientes\/\d+$/, (ruta) => {
   const id = Number(ruta.split('/').pop()); const lleno = id === 30;
   return {
     cliente: { id, nombre: lleno ? 'Laura Méndez Garza' : 'Jorge Salas', foto: null, celular: '8112345678', correo: 'socio@ejemplo.com', edad: 31, estatus: lleno ? 'Activo' : 'Próximo a vencer',
-      vencimiento: iso(new Date(Date.now() + 20 * 864e5)), membresia: lleno ? 'Mensual Centro' : 'Trimestral', sede_origen: lleno ? 'SAHWA Emiliano Zapata Norte' : null },
+      vencimiento: iso(new Date(Date.now() + 20 * 864e5)), membresia: lleno ? 'Mensual Centro' : 'Trimestral', sede_origen: lleno ? 'Atlas Norte' : null },
     resumen_asistencia: { ultima: iso(new Date(Date.now() - (lleno ? 2 : 12) * 864e5)), dias_30: lleno ? 11 : 1, dias_60: lleno ? 19 : 4 },
     plan_actual: lleno ? { id: 9, nombre: 'Fuerza 4 días', nivel: 'intermedio', inicio: iso(new Date(Date.now() - 18 * 864e5)), fin: null, entrenador: 'Carlos Ruiz' } : null,
     expediente: lleno ? { disponible: true, objetivo: 'bajar_grasa', objetivo_detalle: 'Bajar 5 kg y mejorar postura para su carrera de 10 km', objetivo_fecha: iso(new Date(Date.now() + 90 * 864e5)), nivel: 'intermedio',
@@ -348,7 +348,7 @@ r('GET', /\/api\/coach\/clientes\/\d+\/actividad$/, () => ({ hoy: iso(hoy),
 r('GET', /\/api\/coach\/clientes\/\d+\/planes$/, () => ({ disponible: true, planes: [{ ...planDemo(9, 'Fuerza 4 días', 'intermedio', 1), es_plantilla: false, adherencia: 72, sesiones_semana: 2 }] }));
 // Administración, agenda y perfiles con contenido, para revisar las pantallas llenas y no solo vacías.
 const tarifa = (ID_Precio, Nombre_Paquete, Precio, Periodo, extra = {}) => ({ ID_Precio, Nombre_Paquete, Precio, Periodo, Cantidad_Meses: 1, Cantidad_Personas: 1, Estado_Paquete: 'Activo', ...extra });
-r('GET', /\/api\/gym\/precios$/, [tarifa(1, 'Visita', 60, 'Diario'), tarifa(2, 'Semana libre', 220, 'Semanal'), tarifa(3, 'SAHWA Emiliano Quincenal', 350, 'Quincenal'), tarifa(4, 'Mensual', 500, 'Mensual', { Codigo_Paquete: 'MEN-01' }),
+r('GET', /\/api\/gym\/precios$/, [tarifa(1, 'Visita', 60, 'Diario'), tarifa(2, 'Semana libre', 220, 'Semanal'), tarifa(3, 'Quincenal con clases', 350, 'Quincenal'), tarifa(4, 'Mensual', 500, 'Mensual', { Codigo_Paquete: 'MEN-01' }),
   tarifa(5, 'Mensual todas las sedes con clases', 750, 'Mensual', { Reserva_Fija: true, Sedes_Grupo: [1, 2], Acceso_Multisede: true }), tarifa(6, 'Trimestre en pareja', 2400, 'Promocion', { Cantidad_Meses: 3, Cantidad_Personas: 2 }), tarifa(7, 'Medio año', 2550, 'Promocion', { Cantidad_Meses: 6 })]);
 r('GET', /\/api\/gym\/morosidad$/, { configuracion: { graceDays: 5, inactiveDays: 10, tempLeaveFine: 0, graceFine: 50, graceRecurrence: 'unica', inactiveFine: 100, inactiveRecurrence: 'unica', maxFineLimit: 300 } });
 r('GET', /\/api\/gym\/cortes$/, [{ ID_Corte_Regla: 1, Inicio: 1, Termino: 15, Corte: 15, Dias_Corte: [15], Tipo_Pago: 'Mensual' }, { ID_Corte_Regla: 2, Inicio: 16, Termino: 31, Corte: 30, Dias_Corte: [30], Tipo_Pago: 'Mensual' }]);
@@ -356,22 +356,22 @@ r('GET', /\/api\/gym\/horario-funcionamiento$/, () => ({ sede_id: 1, horarios: D
   excepciones: [{ fecha: '2026-12-25', tipo: 'cerrado', motivo: 'Navidad' }, { fecha: '2026-12-31', tipo: 'especial', motivo: 'Fin de año', apertura: '08:00', cierre: '13:00' }], estado: { abierto: true } }));
 r('GET', /\/api\/gym\/agenda$/, () => ({ actividades: [['Torneo de sentadilla', 'crossfit', 1, '10:00', '12:00', 24, 9, 150], ['Yoga al amanecer', 'yoga', 3, '07:00', '08:30', 15, 15, 0], ['Boxeo: exhibición abierta', 'boxing', 3, '18:00', '20:00', 40, 22, 80], ['Zumba navideña', 'zumba', 5, '09:00', '11:00', 30, 12, 0]]
   .map(([nombre, categoria, d, inicio, fin, capacidad, inscritos, precio], i) => { const f = new Date(lunes); f.setDate(lunes.getDate() + d); return { id: i + 1, dia: DIAS[d], fecha: iso(f), nombre, categoria, nivel: 'Todos', instructor: 'Coach Demo', capacidad, inscritos, precio, inicio, fin, ubicacion: 'Sala principal', descripcion: 'Trae agua y toalla.', reservas_por_fecha: { [iso(f)]: inscritos } }; }) }));
-r('GET', /\/api\/gym\/perfil$/, { perfil: { nombreGimnasio: 'Iron Temple Gym', nombrePropietario: 'Persona Demo', celularPropietario: '8112345600', entidad: 'Nuevo León', municipio: 'Monterrey', cp: '64000', status: 'Activo', colonia: 'Centro', calle: 'Calle Ejemplo', numExt: '100', email: 'gimnasio@ejemplo.test', descripcionGimnasio: 'Fuerza, clases y box en el centro de la ciudad.', latitud: '25.67', longitud: '-100.31',
+r('GET', /\/api\/gym\/perfil$/, { perfil: { nombreGimnasio: 'Atlas Gym', nombrePropietario: 'Persona Demo', celularPropietario: '8112345600', entidad: 'Nuevo León', municipio: 'Monterrey', cp: '64000', status: 'Activo', colonia: 'Centro', calle: 'Calle Ejemplo', numExt: '100', email: 'gimnasio@ejemplo.test', descripcionGimnasio: 'Fuerza, clases y box en el centro de la ciudad.', latitud: '25.67', longitud: '-100.31',
   amenidades: ['Regaderas', 'Estacionamiento', 'Lockers', 'Wifi'].map((nombre) => ({ nombre })), selectedDays: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'], horariosCompletos: {} } });
-r('GET', /\/api\/personal\/mi-perfil(-gerente|-recepcion)?$/, { gimnasio: 'Iron Temple Gym', sucursal_asignada: 'Centro', foto_url: null, personal: { Nombre: 'Rodrigo', Apellido_P: 'Garza', Apellido_M: 'de la Fuente', Curp: 'XXXX000000XXXXXX00', Fecha_Nacimiento: '1990-05-04', Celular: '8112345613', Correo_Electronico: 'equipo4@ejemplo.test' } });
+r('GET', /\/api\/personal\/mi-perfil(-gerente|-recepcion)?$/, { gimnasio: 'Atlas Gym', sucursal_asignada: 'Centro', foto_url: null, personal: { Nombre: 'Rodrigo', Apellido_P: 'Garza', Apellido_M: 'de la Fuente', Curp: 'XXXX000000XXXXXX00', Fecha_Nacimiento: '1990-05-04', Celular: '8112345613', Correo_Electronico: 'equipo4@ejemplo.test' } });
 const equipo = [['Adriana', 'Solís', 'Medrano', 'GYM_ADMIN'], ['Esteban', 'Villegas', 'Rocha', 'GYM_COACH'], ['Mónica', 'Treviño', 'Leal', 'GYM_RECEPCIONIST'], ['Rodrigo', 'Garza', 'de la Fuente', 'GYM_MANAGER']]
   .map(([Nombre, Apellido_P, Apellido_M, Nombre_Rol], i) => ({ ID_Personal: 5 + i, ID_Sede: 1, Nombre_Sede: 'Centro', Nombre, Apellido_P, Apellido_M, Nombre_Rol, Status: 'Activo', Correo_Electronico: `equipo${i + 1}@ejemplo.test`, Celular: `81123456${10 + i}`, foto_url: null, Curp: 'XXXX000000XXXXXX00', Fecha_Nacimiento: '1990-05-04', sedes: [{ ID_Sede: 1, Nombre_Sede: 'Centro' }] }));
-r('GET', /\/api\/gym\/clientes\/\d+$/, { ID_Cliente: 77, ID_Sede: 1, Nombre: 'Silvestre', Apellido_P: 'Demo', Apellido_M: 'Gutiérrez', Curp: 'XXXX000000XXXXXX00', Fecha_Nacimiento: '1998-03-12', Celular: '8112345600', Correo_Electronico: 'socio1@ejemplo.test', Peso: 78, Altura: 175, Nombre_Sede: 'Centro', Estatus: 'Pendiente', foto_url: null });
+r('GET', /\/api\/gym\/clientes\/\d+$/, { ID_Cliente: 77, ID_Sede: 1, Nombre: 'Andrea', Apellido_P: 'Demo', Apellido_M: 'Gutiérrez', Curp: 'XXXX000000XXXXXX00', Fecha_Nacimiento: '1998-03-12', Celular: '8112345600', Correo_Electronico: 'socio1@ejemplo.test', Peso: 78, Altura: 175, Nombre_Sede: 'Centro', Estatus: 'Pendiente', foto_url: null });
 r('GET', /\/api\/personal$/, (_ruta, q) => (q.get('bajas') ? equipo.slice(1).map((p, i) => ({ ...p, Status: 'Inactivo', Correo_Electronico: null, Fecha_Baja: `${diasAtras(20 * (i + 1))[0]} 10:00:00` })) : equipo));
 // Accesos: dos cuentas con la misma contraseña, código de registro y entrada por QR lejos de la sucursal.
-r('POST', /\/api\/auth\/login$/, { __status: 409, body: { message: 'Elige con qué cuenta quieres entrar.', codigo: 'ELEGIR_CUENTA', cuentas: [{ clave: 'personal-5', tipo: 'GYM_COACH', nombre: 'Adriana Solís', gimnasio: 'Iron Temple Gym' }, { clave: 'socio-77', tipo: 'Member', nombre: 'Adriana Solís Medrano', gimnasio: 'Iron Temple Gym' }] } });
+r('POST', /\/api\/auth\/login$/, { __status: 409, body: { message: 'Elige con qué cuenta quieres entrar.', codigo: 'ELEGIR_CUENTA', cuentas: [{ clave: 'personal-5', tipo: 'GYM_COACH', nombre: 'Adriana Solís', gimnasio: 'Atlas Gym' }, { clave: 'socio-77', tipo: 'Member', nombre: 'Adriana Solís Medrano', gimnasio: 'Atlas Gym' }] } });
 r('POST', /\/api\/public\/registro\/codigo$/, { message: 'Si el correo está disponible, te llegará un código.' });
 r('GET', /\/api\/public\/sucursales\/\d+\/tarifas$/, () => [tarifa(1, 'Visita', 60, 'Diario'), tarifa(4, 'Mensual', 500, 'Mensual')]);
 r('POST', /\/api\/member\/asistencia-qr$/, { __status: 403, body: { codigo: 'FUERA_DE_SUCURSAL', message: 'Parece que no estás en la sucursal. Escanea el QR cuando llegues o pide a recepción que registre tu entrada.' } });
 r('GET', /\/api\/personal\/\d+$/, () => equipo[1]);
-const perfilCoach = () => ({ gimnasio: 'SAHWA Emiliano Zapata',
+const perfilCoach = () => ({ gimnasio: 'Atlas Centro',
   personal: { nombre: 'Carlos', apellido_p: 'Ruiz', apellido_m: 'Medina', nombre_completo: 'Carlos Ruiz Medina', curp: 'XXXX000000XXXXXX00', fecha_nacimiento: '1990-05-04', celular: '8112345678', correo: 'entrenador@ejemplo.com', foto: coachFoto, portada: coachPortada, portada_gimnasio: gymPortada, portada_disponible: true },
-  sedes: [{ id: 1, nombre: 'SAHWA Emiliano Zapata Norte', principal: true, horarios: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes'].map((dia) => ({ dia, entrada: '07:00', salida: '15:00' })) }, { id: 2, nombre: 'Centro', principal: false, horarios: [{ dia: 'Sin especificar', entrada: '09:00', salida: '18:00' }] }],
+  sedes: [{ id: 1, nombre: 'Atlas Norte', principal: true, horarios: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes'].map((dia) => ({ dia, entrada: '07:00', salida: '15:00' })) }, { id: 2, nombre: 'Centro', principal: false, horarios: [{ dia: 'Sin especificar', entrada: '09:00', salida: '18:00' }] }],
   publico: { especialidades: ['Fuerza', 'Movilidad'], instagram: '', facebook: '', tiktok: '', otras: '', bio: 'Entreno con técnica primero.', anios_experiencia: 6, mostrar_celular: true, campos_extendidos: true },
   stats: { planes_activos: 18, plantillas: 6, sesiones_30d: 41 } });
 r('GET', /\/api\/coach\/perfil$/, perfilCoach);
@@ -406,11 +406,11 @@ r('GET', /\/api\/member\/entrenadores$/, { mi_sede: entrenadoresDemo.slice(0, 2)
 r('GET', /\/api\/member\/entrenadores\/\d+$/, { entrenador: entrenadoresDemo[0] });
 r('GET', /\/api\/member\/planes$/, () => ({ hoy: iso(hoy), planes: [{ ...planDemo(9, 'Fuerza 4 días', 'intermedio', 1), es_plantilla: false, fecha_inicio: iso(lunes), adherencia: 72, sesiones_semana: 1, entrenador: { nombre: 'Carlos Ruiz', celular: '8112345678' } }] }));
 const horasSede = Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((d, i) => [d, { abierto: i < 6, inicio: i < 6 ? '06:00' : null, fin: i < 6 ? '22:00' : null }]));
-const sedeDemo = (id, name, estado_inscripcion) => ({ id, gym_id: 1, name, gym_name: 'Iron Temple Gym', address: 'Av. Juárez 120, Centro, Monterrey, Nuevo León, México', ciudad: 'Monterrey', estado: 'Nuevo León', lat: null, lng: null, phone: '8112345600', email: null, logo: null, image: null, description: 'Área de pesas, cardio y salón de clases.', amenities: ['Regaderas', 'Estacionamiento', 'Lockers', 'Wifi'],
+const sedeDemo = (id, name, estado_inscripcion) => ({ id, gym_id: 1, name, gym_name: 'Atlas Gym', address: 'Av. Juárez 120, Centro, Monterrey, Nuevo León, México', ciudad: 'Monterrey', estado: 'Nuevo León', lat: null, lng: null, phone: '8112345600', email: null, logo: null, image: null, description: 'Área de pesas, cardio y salón de clases.', amenities: ['Regaderas', 'Estacionamiento', 'Lockers', 'Wifi'],
   hours: horasSede, today_hours: '06:00 - 22:00', isOpen: id === 1, status_known: true, is_home: id === 1, occupancy: null, estado_inscripcion, is_enrolled: estado_inscripcion === 'activa', is_paused: false, membresia_estatus: null, vencimiento: estado_inscripcion === 'activa' ? '2027-01-15' : null, pausa: null });
 const sedesDemo = [sedeDemo(1, 'Centro', 'activa'), sedeDemo(2, 'Norte', 'no_inscrita'), sedeDemo(3, 'San Nicolás de los Garza', 'activa')];
-r('GET', /\/api\/member\/gimnasios$/, { gimnasio: { id: 1, nombre: 'Iron Temple Gym' }, sede_actual_id: 1, sedes: sedesDemo, plan: { tarifa: 'Mensual Centro', alcance: 'sede', sedes_activas: 2, sedes_pausadas: 0, sedes_no_inscritas: 1, sedes_total: 3, vencimiento: '2027-01-15', estatus: 'Activo' } });
-r('GET', /\/api\/member\/gimnasios\/\d+$/, { gimnasio: { id: 1, nombre: 'Iron Temple Gym' }, sede: sedesDemo[0], sedes: sedesDemo });
+r('GET', /\/api\/member\/gimnasios$/, { gimnasio: { id: 1, nombre: 'Atlas Gym' }, sede_actual_id: 1, sedes: sedesDemo, plan: { tarifa: 'Mensual Centro', alcance: 'sede', sedes_activas: 2, sedes_pausadas: 0, sedes_no_inscritas: 1, sedes_total: 3, vencimiento: '2027-01-15', estatus: 'Activo' } });
+r('GET', /\/api\/member\/gimnasios\/\d+$/, { gimnasio: { id: 1, nombre: 'Atlas Gym' }, sede: sedesDemo[0], sedes: sedesDemo });
 r('GET', /\/api\/public\/horario-clases\/\d+$/, { bloques: [['lunes', 'Spinning', '07:00', '08:00'], ['lunes', 'Yoga flow', '09:00', '10:00'], ['jueves', 'Box', '18:00', '19:00'], ['jueves', 'Funcional', '19:00', '20:00'], ['viernes', 'Crossfit', '07:00', '08:00']].map(([dia, titulo, inicio, fin], i) => ({ id: i + 1, dia, titulo, inicio, fin, color: null })) });
 r('GET', /\/api\/member\/comidas$/, () => ({ disponible: true, comidas: [{ id: 1, fecha: iso(hoy), tipo: 'desayuno', descripcion: 'Huevos con avena y fruta', calorias: 420 }, { id: 2, fecha: iso(hoy), tipo: 'comida', descripcion: 'Pollo con arroz y ensalada', calorias: 680 }, { id: 3, fecha: diasAtras(1)[0], tipo: 'cena', descripcion: 'Atún con verduras', calorias: null }] }));
 

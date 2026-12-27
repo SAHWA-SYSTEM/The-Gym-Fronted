@@ -3,6 +3,7 @@
 // Obligatorias: longitud mínima (la misma que valida el backend) y, si hay confirmación, que coincidan.
 // «Letras y números» es una recomendación: se marca, pero no bloquea el envío.
 import { computed } from 'vue'
+import { traducir } from '@/i18n/traducir'
 
 const props = withDefaults(defineProps<{
   password: string
@@ -19,11 +20,11 @@ const pwd = computed(() => props.password || '')
 
 const reglas = computed(() => {
   const lista = [
-    { id: 'len', ok: pwd.value.length >= props.min, txt: en.value ? `At least ${props.min} characters (${Math.min(pwd.value.length, props.min)}/${props.min})` : `Al menos ${props.min} caracteres (${Math.min(pwd.value.length, props.min)}/${props.min})`, rec: false },
-    { id: 'mix', ok: /[A-Za-zÀ-ÿ]/.test(pwd.value) && /\d/.test(pwd.value), txt: en.value ? 'Letters and numbers (recommended)' : 'Letras y números (recomendado)', rec: true },
+    { id: 'len', ok: pwd.value.length >= props.min, txt: `${(en.value ? traducir('Al menos {n} caracteres', 'At least {n} characters') : 'Al menos {n} caracteres').replace('{n}', String(props.min))} (${Math.min(pwd.value.length, props.min)}/${props.min})`, rec: false },
+    { id: 'mix', ok: /[A-Za-zÀ-ÿ]/.test(pwd.value) && /\d/.test(pwd.value), txt: en.value ? traducir('Letras y números (recomendado)', 'Letters and numbers (recommended)') : 'Letras y números (recomendado)', rec: true },
   ]
   if (props.confirm !== null && props.confirm !== undefined) {
-    lista.push({ id: 'eq', ok: !!pwd.value && pwd.value === props.confirm, txt: en.value ? 'Both passwords match' : 'Ambas contraseñas coinciden', rec: false })
+    lista.push({ id: 'eq', ok: !!pwd.value && pwd.value === props.confirm, txt: en.value ? traducir('Ambas contraseñas coinciden', 'Both passwords match') : 'Ambas contraseñas coinciden', rec: false })
   }
   return lista
 })

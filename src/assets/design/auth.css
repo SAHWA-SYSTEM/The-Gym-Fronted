@@ -263,6 +263,8 @@
   color: var(--ff-text-3);
   font-size: var(--ff-text-sm);
 }
+.ff-auth .auth-alt .alt-pregunta { flex-basis: 100%; margin-bottom: -4px; text-align: center; }
+.ff-auth .auth-alt .alt-pregunta ~ a { margin-inline: 10px; }
 .ff-auth .auth-alt a,
 .ff-auth .forgot-link,
 .ff-auth .link-btn {
