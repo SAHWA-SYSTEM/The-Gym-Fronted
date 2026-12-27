@@ -218,8 +218,8 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <div class="ff-auth">
-    <FondoVivo />
+  <div class="ff-auth luz-sol">
+    <FondoVivo :tono="['coral', 'sol']" />
     <header class="topbar">
       <router-link :to="{name:'home'}" class="brand" :aria-label="tx('SAHWA - Inicio', 'SAHWA - Home')">
         <img src="../../assets/logo-sahwa.svg" alt="SAHWA" class="brand-logo">
@@ -236,7 +236,7 @@ const handleSubmit = async () => {
     <main class="auth-main">
       <div class="auth-layout con-foto">
         <section class="auth-aside">
-          <img class="auth-foto" src="@/assets/portada/acceso/login.webp" alt="" width="1500" height="1875" fetchpriority="high">
+          <img class="auth-foto" src="@/assets/portada/acceso/login.webp" alt="" width="1600" height="2000" fetchpriority="high">
           <div class="aside-content">
             <h1>
               {{ tx('Entrena, reserva', 'Train, book') }}
@@ -373,7 +373,7 @@ const handleSubmit = async () => {
                 <input v-model="equipoCompartido" type="checkbox">
                 <span>
                   <strong>{{ tx('Equipo compartido', 'Shared device') }}</strong>
-                  <small>{{ tx('Recepción o computadora de uso común: al cerrar sesión, este equipo deja de recibir tus notificaciones.', 'Front desk or shared computer: when you sign out, this device stops receiving your notifications.') }}</small>
+                  <small v-if="equipoCompartido">{{ tx('Recepción o computadora de uso común: al cerrar sesión, este equipo deja de recibir tus notificaciones.', 'Front desk or shared computer: when you sign out, this device stops receiving your notifications.') }}</small>
                 </span>
               </label>
               <div v-if="errorMessage" class="alert alert-error" role="alert">

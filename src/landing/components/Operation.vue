@@ -1,15 +1,18 @@
 <script setup lang="ts">
 // Todo lo que hace SAHWA: a la izquierda se lee, a la derecha la pantalla cambia sola con lo que se está leyendo.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { tx } from '@/composables/useUiLang'
 import type { Captura } from '../capturas'
 import Marco from './Marco.vue'
 import { useAparecer } from './useAparecer'
+import { tono } from '../tono'
 
 const el = ref<HTMLElement | null>(null)
-const { visto } = useAparecer(el, 0.02)
+const { visto, activo: aLaVista } = useAparecer(el, 0.02)
 const activo = ref(0)
 const COLORES = ['coral', 'menta', 'sol', 'azul', 'rosa', 'lima', 'coral', 'menta']
+// La luz del fondo toma el color de lo que se está leyendo.
+watch(activo, (i) => { if (aLaVista.value) tono.value = [COLORES[i]!, COLORES[(i + 3) % 6]!] })
 const pasos = computed<{ de: Captura; titulo: string; texto: string; puntos: string[] }[]>(() => [
   { de: 'pagos', titulo: tx('Pagos y membresías', 'Payments and memberships'), texto: tx('Abres una pantalla y ves a quién cobrarle hoy, quién va al corriente y quién ya se atrasó.', 'Open one screen and see who to charge today, who is up to date and who is behind.'), puntos: [tx('Planes, promociones y descuentos', 'Plans, promotions and discounts'), tx('Recibo de cada cobro', 'A receipt for every payment'), tx('Fecha de corte calculada sola', 'Due dates worked out for you')] },
   { de: 'asistencia', titulo: tx('Entrada y asistencia', 'Check-in and attendance'), texto: tx('El socio muestra su QR, la cámara lo lee y en un segundo sabes si puede pasar.', 'The member shows their QR, the camera reads it and in a second you know if they can come in.'), puntos: [tx('Sirve la cámara de un celular o una tableta', 'Works with a phone or tablet camera'), tx('Avisa si la membresía venció', 'Warns if the membership has expired'), tx('Historial de visitas por persona', 'Visit history for each person')] },
@@ -62,8 +65,8 @@ h3 { margin: 0 0 14px; color: #fff; font: 400 clamp(2rem, 3.1vw, 3rem) / 1.12 va
 .ope ul li { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; color: var(--ff-text-2); line-height: 1.45; }
 .ope ul svg { flex: none; width: 24px; height: 24px; margin-top: -1px; padding: 5px; border-radius: 50%; color: var(--ld-tinta); background: var(--c); }
 .ope__fijo { position: sticky; top: 72px; display: grid; align-items: center; height: calc(100vh - 72px); }
-.ope__pila { display: grid; margin-right: calc(-1 * clamp(0px, 4vw, 64px)); perspective: 1400px; }
-.ope__pila::before { content: ''; grid-area: 1 / 1; margin: -7% 12% -7% -6%; border-radius: 40px; background: var(--c); transition: background-color 0.7s ease; }
+.ope__pila { --luz: var(--c); transition: --luz 0.8s ease; display: grid; margin-right: calc(-1 * clamp(0px, 4vw, 64px)); perspective: 1400px; }
+.ope__pila::before { content: ''; grid-area: 1 / 1; margin: -7% 12% -7% -6%; border-radius: 40px; background: radial-gradient(90% 100% at 0% 0%, color-mix(in srgb, var(--luz) 82%, transparent), color-mix(in srgb, var(--luz) 26%, transparent) 60%, color-mix(in srgb, var(--luz) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--luz) 45%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 24%, transparent); }
 .ope__pila > * { grid-area: 1 / 1; opacity: 0; transform: translate3d(0, 60px, 0) rotateX(-9deg) scale(0.95); transition: opacity 0.45s ease, transform 0.8s var(--ld-ease); }
 .ope__pila > .paso { transform: translate3d(0, -60px, 0) rotateX(9deg) scale(0.95); }
 .ope__pila > .ver { opacity: 1; transform: none; }
@@ -76,4 +79,9 @@ h3 { margin: 0 0 14px; color: #fff; font: 400 clamp(2rem, 3.1vw, 3rem) / 1.12 va
   .ope__cel { display: block; margin-bottom: 26px; }
 }
 @media (min-width: 640px) and (max-width: 960px) { .ope__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 28px; } .ope__lista > li { justify-content: flex-start; } }
+</style>
+
+<style>
+/* Registrada para que el color pase de uno a otro sin brincos. */
+@property --luz { syntax: '<color>'; inherits: true; initial-value: transparent; }
 </style>

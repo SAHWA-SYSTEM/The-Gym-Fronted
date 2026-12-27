@@ -33,6 +33,18 @@
 .ld-titulo em { font-style: normal; color: var(--ff-primary-ink); }
 .ld-texto { margin: 0; max-width: 52ch; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem); line-height: 1.65; color: var(--ld-texto); text-wrap: pretty; }
 
+/* ---------- Tarjeta con luz: cristal oscuro que recibe el color (--c) por una esquina, igual que el fondo ---------- */
+.ld-luz {
+  --c: var(--ld-azul);
+  position: relative; isolation: isolate; overflow: hidden; border-radius: clamp(22px, 2.4vw, 30px); color: #fff;
+  background:
+    radial-gradient(110% 120% at var(--lx, 100%) var(--ly, 0%), color-mix(in srgb, var(--c) 58%, transparent), color-mix(in srgb, var(--c) 17%, transparent) 46%, transparent 78%),
+    color-mix(in srgb, color-mix(in srgb, var(--c) 9%, var(--ff-bg-raised)) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent), 0 40px 80px -50px #000;
+}
+.ld-luz::after { content: ''; position: absolute; z-index: -1; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 42%, transparent), transparent); opacity: 0; transform: translate3d(var(--mx, 0), var(--my, 0), 0); transition: opacity 0.4s ease; pointer-events: none; }
+@media (hover: hover) { .ld-luz:hover::after { opacity: 1; } }
+
 /* ---------- Separador entre secciones: pasa del color de una (--a) al de la siguiente (--b) ---------- */
 .ld-sep { position: relative; z-index: 1; width: min(1240px, 88%); height: 2px; margin: 0 auto; border: 0; background: linear-gradient(90deg, transparent, var(--a, var(--ff-primary-hover)) 28%, var(--b, var(--ff-accent)) 72%, transparent); }
 

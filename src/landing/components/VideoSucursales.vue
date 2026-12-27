@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Video propio de SAHWA: las sucursales aparecen en la ciudad, se conectan y la cámara sube hasta ver el mundo. El video no lleva texto: los letreros
-// se ponen encima aquí, así salen en el idioma de quien visita. Se descarga solo al acercarse a la sección.
+// Video propio de SAHWA: la ciudad se levanta, caen las sucursales, se conectan y la cámara sube entre nubes hasta ver el mundo. El video no lleva texto:
+// los letreros se ponen encima aquí, así salen en el idioma de quien visita. Se descarga solo al acercarse a la sección. Trae música y efectos propios,
+// pero arranca en silencio porque los navegadores no dejan sonar nada hasta que la persona toca un botón.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { tx } from '@/composables/useUiLang'
 import { useAparecer } from './useAparecer'
@@ -10,7 +11,7 @@ import cartelAncho from '@/assets/portada/video/ciudad-ancho.webp'
 import cartelAlto from '@/assets/portada/video/ciudad-alto.webp'
 
 type Punto = [number, number, number]
-const DURACION = 20, MUNDO = 12.1
+const DURACION = 21.6, MUNDO = 12
 const el = ref<HTMLElement | null>(null)
 const caja = ref<HTMLElement | null>(null)
 const video = ref<HTMLVideoElement | null>(null)
@@ -24,8 +25,8 @@ const puntos = shallowRef<Punto[][]>([])
 
 const capitulos = computed(() => [
   { t: 0, titulo: tx('Empieza con una sucursal', 'Start with one location'), texto: tx('Registras tu gimnasio y quedan listos sus horarios, tarifas y personal.', 'Register your gym and its hours, prices and staff are ready to go.') },
-  { t: 3.4, titulo: tx('Abre las que quieras', 'Open as many as you want'), texto: tx('Cada una lleva sus socios, sus precios y su horario. Las ves por separado o todas juntas.', 'Each has its own members, prices and hours. See them one by one or all together.') },
-  { t: 8.8, titulo: tx('Conectadas al momento', 'Connected in real time'), texto: tx('Un cobro hecho en una sucursal aparece en tu panel sin esperar el corte.', 'A payment taken at one location shows up on your dashboard without waiting for closing.') },
+  { t: 3.3, titulo: tx('Abre las que quieras', 'Open as many as you want'), texto: tx('Cada una lleva sus socios, sus precios y su horario. Las ves por separado o todas juntas.', 'Each has its own members, prices and hours. See them one by one or all together.') },
+  { t: 9.2, titulo: tx('Conectadas al momento', 'Connected in real time'), texto: tx('Un cobro hecho en una sucursal aparece en tu panel sin esperar el corte.', 'A payment taken at one location shows up on your dashboard without waiting for closing.') },
   { t: MUNDO, titulo: tx('De tu ciudad al mundo', 'From your city to the world'), texto: tx('Cuatro idiomas, y la moneda y la hora de cada país. Funciona igual aquí que del otro lado del mar.', 'Four languages, plus each country’s currency and time. It works the same here as across the ocean.') },
 ])
 const actual = computed(() => capitulos.value.reduce((a, c, i) => (tiempo.value >= c.t ? i : a), 0))
@@ -35,10 +36,10 @@ const llenado = (i: number) => {
 }
 // Sucursales de ejemplo: nombre, horario, clases del día y segundo en que cae su marca.
 const sucursales = computed(() => [
-  { nombre: tx('Sucursal Centro', 'Downtown'), horas: '6:00 – 22:00', clases: 12, t: 2.1 },
-  { nombre: tx('Sucursal Norte', 'North Side'), horas: '5:30 – 23:00', clases: 18, t: 5.3 },
-  { nombre: tx('Sucursal Playa', 'Beach'), horas: '6:00 – 21:00', clases: 9, t: 7.5 },
-  { nombre: tx('Sucursal Universidad', 'Campus'), horas: '7:00 – 22:00', clases: 15, t: 9.5 },
+  { nombre: tx('Sucursal Centro', 'Downtown'), horas: '6:00 – 22:00', clases: 12, t: 2.6 },
+  { nombre: tx('Sucursal Norte', 'North Side'), horas: '5:30 – 23:00', clases: 18, t: 5 },
+  { nombre: tx('Sucursal Playa', 'Beach'), horas: '6:00 – 21:00', clases: 9, t: 7.4 },
+  { nombre: tx('Sucursal Universidad', 'Campus'), horas: '7:00 – 22:00', clases: 15, t: 9.2 },
 ])
 
 // Ciudades que se nombran cuando la cámara llega al planeta, con la moneda en que cobraría un gimnasio de ahí.
@@ -66,7 +67,7 @@ const colocar = () => {
     const izq = !vertical.value && x > 80
     m.style.left = `${x}%`; m.style.top = `${y}%`; m.style.setProperty('--x', `${x}%`)
     m.classList.toggle('izq', izq)
-    m.classList.toggle('ver', v.currentTime >= sucursales.value[n]!.t && v.currentTime < 11.4 && x > 2 && x < 97)
+    m.classList.toggle('ver', v.currentTime >= sucursales.value[n]!.t && v.currentTime < 10.9 && x > 2 && x < 97)
   })
 }
 const cuadro = () => { colocar(); raf = video.value?.paused === false ? requestAnimationFrame(cuadro) : 0 }
@@ -75,7 +76,20 @@ const alPausar = () => { detenido.value = true }
 const alternar = () => { const v = video.value; if (!v) return; pausadoPorPersona = !v.paused; if (v.paused) void v.play().catch(() => {}); else v.pause() }
 const irA = (t: number) => { const v = video.value; if (!v) return; v.currentTime = t + 0.02; pausadoPorPersona = false; void v.play().catch(() => {}) }
 
+// Sonido: la primera vez que se activa, el video vuelve a empezar para que la música se oiga completa.
+const sonido = ref(false)
+let yaSono = false
+const alternarSonido = () => {
+  const v = video.value
+  if (!v) return
+  sonido.value = !sonido.value
+  v.muted = !sonido.value
+  v.volume = 0.85
+  if (sonido.value) { if (!yaSono) v.currentTime = 0; yaSono = true; pausadoPorPersona = false; void v.play().catch(() => {}) }
+}
+
 async function preparar() {
+  sonido.value = false
   vertical.value = consulta().matches
   puntos.value = (vertical.value ? await import('@/assets/portada/video/ciudad-alto.json') : await import('@/assets/portada/video/ciudad-ancho.json')).default as unknown as Punto[][]
 }
@@ -90,7 +104,7 @@ onMounted(() => {
     if (e.isIntersecting) cerca.value = true
     const v = video.value
     if (!v || quieto) return
-    if (e.intersectionRatio > 0.25 && !pausadoPorPersona) requestAnimationFrame(() => void v.play().catch(() => {}))
+    if (e.intersectionRatio > 0.25 && !pausadoPorPersona) requestAnimationFrame(() => void v.play().catch(() => { sonido.value = false; v.muted = true; void v.play().catch(() => {}) }))
     else if (!e.isIntersecting) v.pause()
   }, { rootMargin: '300px 0px', threshold: [0, 0.3, 0.6] })
   io.observe(caja.value)
@@ -116,6 +130,9 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); consulta().
           </div>
         </div>
         <div v-for="c in ciudades" :key="c.moneda" ref="marcas" class="suc__marca mundo" aria-hidden="true"><div><strong>{{ c.nombre }}</strong><span>{{ c.moneda }}</span></div></div>
+        <button type="button" class="suc__sonido" :class="{ suena: sonido && !detenido }" :aria-pressed="sonido" @click="alternarSonido">
+          <span aria-hidden="true"><i v-for="n in 4" :key="n" /></span>{{ sonido ? tx('Silenciar', 'Mute') : tx('Activar sonido', 'Turn on sound') }}
+        </button>
         <button type="button" class="suc__pausa" :aria-label="detenido ? tx('Reproducir video', 'Play video') : tx('Pausar video', 'Pause video')" @click="alternar">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path :d="detenido ? 'M8 5.5v13l11-6.5z' : 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z'" /></svg>
         </button>
@@ -136,7 +153,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); consulta().
 <style scoped>
 .suc__ancho { max-width: 1480px; }
 .suc__cab { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); align-items: end; gap: 20px 56px; }
-.suc { position: relative; container-type: inline-size; margin: clamp(32px, 4vw, 56px) 0 0; overflow: hidden; border-radius: clamp(20px, 2.4vw, 32px); background: var(--ff-bg-raised); box-shadow: 0 0 0 1px var(--ff-border), 0 60px 120px -50px #000; }
+.suc { position: relative; container-type: inline-size; margin: clamp(32px, 4vw, 56px) 0 0; overflow: hidden; border-radius: clamp(20px, 2.4vw, 32px); background: var(--ff-bg-raised); box-shadow: 0 0 0 1px var(--ff-border), 0 60px 160px -50px color-mix(in srgb, var(--ld-azul) 70%, transparent); }
 .suc video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .suc__titulo { position: absolute; top: clamp(14px, 3cqw, 34px); left: 50%; display: grid; height: clamp(40px, 5cqw, 56px); overflow: hidden; border-radius: 99px; color: var(--ff-on-primary); background: var(--ff-primary); font-size: clamp(0.95rem, 1.75cqw, 1.25rem); font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; transform: translateX(-50%); }
 .suc__titulo span { display: flex; grid-area: 1 / 1; align-items: center; justify-content: center; padding: 0 clamp(20px, 2.6cqw, 32px); }
@@ -156,6 +173,14 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); consulta().
 .suc__pausa { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: color-mix(in srgb, var(--ff-bg) 72%, transparent); box-shadow: inset 0 0 0 1px var(--ff-border-strong); cursor: pointer; }
 .suc__pausa svg { width: 20px; height: 20px; }
 .suc__pausa:hover { color: var(--ff-on-primary); background: var(--ff-primary); }
+.suc__sonido { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 20px 0 16px; border: 0; border-radius: 99px; color: var(--ff-on-primary); background: var(--ff-primary); font: 700 0.94rem/1 var(--ff-font-body); cursor: pointer; transition: transform 0.3s var(--ld-ease), background-color 0.3s ease; }
+.suc__sonido:hover { transform: scale(1.04); }
+.suc__sonido.suena { color: #fff; background: color-mix(in srgb, var(--ff-bg) 72%, transparent); box-shadow: inset 0 0 0 1px var(--ff-border-strong); }
+.suc__sonido span { display: flex; align-items: center; gap: 3px; height: 18px; }
+.suc__sonido i { width: 3px; height: 100%; border-radius: 3px; background: currentColor; transform: scaleY(0.28); }
+.suc__sonido.suena i { animation: suena 0.9s ease-in-out infinite alternate; }
+.suc__sonido.suena i:nth-child(2) { animation-delay: -0.5s; } .suc__sonido.suena i:nth-child(3) { animation-delay: -0.8s; } .suc__sonido.suena i:nth-child(4) { animation-delay: -0.25s; }
+@keyframes suena { to { transform: scaleY(1); } }
 .suc__pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); margin: 24px 0 0; padding: 0; list-style: none; }
 .suc__pasos button { display: block; width: 100%; padding: 0; border: 0; color: var(--ff-text-2); background: none; font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
 .suc__pasos i { display: block; height: 5px; margin-bottom: 16px; overflow: hidden; border-radius: 3px; background: var(--ff-surface-3); }
@@ -163,8 +188,9 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); consulta().
 .suc__pasos strong { display: block; margin-bottom: 4px; color: #fff; font-size: 1.08rem; }
 .suc__pasos span { transition: color 0.4s ease; }
 .suc__pasos .activo span { color: #fff; }
-:is(.suc__pasos button, .suc__pausa):focus-visible { outline: 3px solid var(--ff-primary); outline-offset: 4px; border-radius: 10px; }
+:is(.suc__pasos button, .suc__pausa, .suc__sonido):focus-visible { outline: 3px solid var(--ff-primary); outline-offset: 4px; border-radius: 10px; }
 .suc__pausa:focus-visible { border-radius: 50%; }
+.suc__sonido:focus-visible { border-radius: 99px; }
 @container (min-width: 600px) and (max-width: 1000px) { .suc__titulo { left: 18px; transform: none; } }
 @container (max-width: 1000px) {
   /* En video angosto solo va el nombre, encima de la marca; se recorre hacia dentro cerca de las orillas. */

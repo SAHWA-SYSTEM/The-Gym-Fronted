@@ -24,7 +24,7 @@ const alta = (id: string) => ({ name: 'registrar-gimnasio', query: { plan: id } 
       </div>
 
       <div class="pre">
-        <article v-for="(p, i) in [...meses, ...unicos]" :key="p.id" class="ld-in" :class="{ claro: p.destacado, ancho: p.tipo === 'unico' }" :style="{ '--d': (i % 4) + 1, '--c': `var(--ld-${['menta', 'azul', 'coral', 'rosa', 'sol', 'lima'][i % 6]})` }">
+        <article v-for="(p, i) in [...meses, ...unicos]" :key="p.id" class="ld-luz ld-in" :class="{ claro: p.destacado, ancho: p.tipo === 'unico' }" :style="{ '--d': (i % 4) + 1, '--c': `var(--ld-${['coral', 'coral', 'coral', 'rosa', 'rosa', 'rosa'][i % 6]})` }">
           <header>
             <h3>{{ p.nombre() }}<small v-if="p.destacado">{{ tx('El más completo', 'Most complete') }}</small></h3>
             <p class="pre__precio">{{ precioTexto(p) }}<span>{{ periodoTexto(p) }}</span></p>
@@ -41,13 +41,12 @@ const alta = (id: string) => ({ name: 'registrar-gimnasio', query: { plan: id } 
 </template>
 
 <style scoped>
-.ld-sec { border-top: 1px solid var(--ff-border); }
 ul { margin: 0; padding: 0; list-style: none; }
 .pre__prueba { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; margin-top: clamp(30px, 4vw, 52px); padding: 20px 24px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--ff-border-strong); }
 .pre__prueba strong { color: #fff; font-size: 1.2rem; }
 .pre__prueba ul { display: flex; flex: 1; flex-wrap: wrap; gap: 6px 28px; color: var(--ff-text-2); }
 .pre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-.pre article { display: flex; flex-direction: column; gap: 24px; padding: clamp(22px, 2vw, 30px); border-radius: 24px; background: var(--ff-surface); box-shadow: inset 0 0 0 1px var(--ff-border); }
+.pre article { display: flex; flex-direction: column; gap: 24px; padding: clamp(22px, 2vw, 30px); }
 .pre .ancho { grid-column: span 2; }
 .pre h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; color: #fff; font: 700 1.15rem/1.2 var(--ff-font-body); }
 .pre h3 small { font-size: 0.8rem; font-weight: 600; }
@@ -56,8 +55,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pre article > ul { display: grid; align-content: start; gap: 11px; flex: 1; color: var(--ff-text); font-size: 0.95rem; line-height: 1.4; }
 .pre .ancho > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 20px; }
 .pre article li { display: flex; align-items: flex-start; gap: 10px; }
-.pre article { position: relative; overflow: hidden; transition: opacity 0.8s var(--ld-ease), transform 1s var(--ld-ease), translate 0.4s var(--ld-ease), box-shadow 0.3s ease; }
-.pre article::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--c); }
+.pre article { transition: opacity 0.8s var(--ld-ease), transform 1s var(--ld-ease), translate 0.4s var(--ld-ease), box-shadow 0.3s ease; }
 @media (hover: hover) { .pre article:hover { translate: 0 -8px; box-shadow: inset 0 0 0 2px var(--c); } }
 .pre article svg { flex: none; width: 20px; height: 20px; margin-top: 0; padding: 4px; border-radius: 50%; color: var(--ld-tinta); background: var(--c); }
 .pre article .no svg { color: inherit; background: none; }
@@ -67,11 +65,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pre__btn:hover, .pre__prueba .pre__btn { color: var(--ff-on-primary); background: var(--ff-primary); }
 .pre__prueba .pre__btn:hover { background: var(--ff-primary-hover); }
 .pre__btn:focus-visible { outline: 3px solid var(--ff-primary); outline-offset: 3px; }
-.pre .claro { background: var(--ff-primary); }
-.claro :is(h3, .pre__precio), .pre .claro > ul { color: var(--ff-on-primary); }
-.claro .pre__precio span { color: var(--ff-tinta-2); }
-.claro .pre__btn { background: var(--ff-on-primary); }
-.claro .pre__btn:hover { color: #fff; background: var(--ff-surface-3); }
+.pre .claro { background: linear-gradient(160deg, color-mix(in srgb, var(--ld-rosa) 62%, var(--ff-bg)), color-mix(in srgb, var(--ld-coral) 50%, var(--ff-bg)) 58%, color-mix(in srgb, var(--ld-coral) 22%, var(--ff-bg))); }
+.claro .pre__precio span, .pre .claro > ul { color: #fff; }
+.claro .pre__btn { color: var(--ff-on-primary); background: var(--ff-primary); }
+.claro .pre__btn:hover { background: var(--ff-primary-hover); }
 @media (max-width: 1020px) { .pre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .pre, .pre .ancho > ul { grid-template-columns: minmax(0, 1fr); } .pre .ancho { grid-column: auto; } .pre__prueba .pre__btn { width: 100%; } .pre__prueba ul { flex: 1 0 100%; flex-direction: column; } }
 </style>

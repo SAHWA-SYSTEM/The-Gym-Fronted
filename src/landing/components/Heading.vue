@@ -40,7 +40,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', medir))
 
 <style scoped>
 .cab { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid transparent; transition: background-color 0.25s ease, border-color 0.25s ease; }
-.cab.bajo { background: var(--ff-bg); border-color: var(--ff-border); }
+.cab.bajo { background: color-mix(in srgb, var(--ff-bg) 96%, transparent); border-color: var(--ff-border); }
 .cab__fila { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1352px; min-height: 72px; margin-inline: auto; padding: 0 clamp(16px, 4vw, 56px); }
 .cab a { color: var(--ff-text); text-decoration: none; }
 .cab__marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 400 1.45rem/1 var(--ff-font-display); letter-spacing: 0.03em; }

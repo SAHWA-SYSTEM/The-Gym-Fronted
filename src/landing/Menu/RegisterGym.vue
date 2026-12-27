@@ -113,7 +113,7 @@ async function enviar() {
 
 <template>
   <div class="ff-auth">
-    <FondoVivo />
+    <FondoVivo :tono="['azul', 'menta']" />
     <header class="topbar">
       <router-link :to="{ name: 'home' }" class="brand" :aria-label="tx('SAHWA - Inicio', 'SAHWA - Home')">
         <img src="@/assets/logo-sahwa.svg" alt="" class="brand-logo"><span>SAHWA</span>

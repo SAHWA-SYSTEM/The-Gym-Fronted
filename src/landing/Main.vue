@@ -16,11 +16,14 @@ import Preguntas from './components/Preguntas.vue'
 import Operation from './components/Operation.vue'
 import MonthlyPayments from './components/Monthly-payments.vue'
 import Footer from './components/Footer.vue'
+import { tono, useTonos } from './tono'
+
+useTonos()
 </script>
 
 <template>
   <div class="ld">
-    <FondoVivo atenuar />
+    <FondoVivo atenuar :tono="tono" />
     <Heading />
     <main>
       <AboutUs />

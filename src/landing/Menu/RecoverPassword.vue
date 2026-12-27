@@ -1,6 +1,6 @@
 <template>
-<div class="ff-auth">
-<FondoVivo />
+<div class="ff-auth" :class="isResetMode ? 'luz-coral' : 'luz-rosa'">
+<FondoVivo :tono="isResetMode ? ['coral', 'sol'] : ['rosa', 'azul']" />
 <!-- HEADER -->
 <header class="topbar">
 <router-link :to="{name:'home'}" class="brand" :aria-label="tx('SAHWA - Inicio', 'SAHWA - Home')">
@@ -19,7 +19,7 @@
 <div class="auth-layout con-foto">
 <!-- PANEL IZQUIERDO -->
 <section class="auth-aside">
-<Transition name="foto-cambio"><img :key="String(isResetMode)" class="auth-foto" :src="isResetMode ? fotoCodigo : fotoCandado" alt="" width="1500" height="1875" fetchpriority="high"></Transition>
+<Transition name="foto-cambio"><img :key="String(isResetMode)" class="auth-foto" :src="isResetMode ? fotoCodigo : fotoCandado" alt="" width="1600" height="2000" fetchpriority="high"></Transition>
 <div class="aside-content">
 <h1>
 {{ isResetMode ? tx('Seis dígitos', 'Six digits') : tx('Vuelve a entrenar', 'Get back to training') }}
@@ -56,6 +56,7 @@
 <!-- FORMULARIO -->
 <section class="auth-panel">
 <div class="form-container">
+<ol class="avance" :aria-label="tx('Paso {n} de 2', 'Step {n} of 2').replace('{n}', isResetMode ? '2' : '1')"><li class="hecho">{{ tx('Correo', 'Email') }}</li><li :class="{ hecho: isResetMode }">{{ tx('Código', 'Code') }}</li></ol>
 <div class="form-header">
 <h2 v-if="isResetMode">{{ tx('Restablecer', 'Reset') }} <span>{{ tx('contraseña', 'password') }}</span></h2>
 <h2 v-else>{{ tx('Recuperar', 'Recover') }} <span>{{ tx('acceso', 'access') }}</span></h2>
@@ -145,10 +146,7 @@ required
 </div>
 <div class="input-group">
 <label for="reset-code">{{ tx('Código de 6 dígitos', '6-digit code') }}</label>
-<div class="input-wrapper">
-<svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-<path d="M9 4 7 20M17 4l-2 16M4 9h17M3 15h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-</svg>
+<div class="codigo" :class="{ lleno: digitos.length === 6 }">
 <input
 id="reset-code"
 v-model="codigo"
@@ -156,11 +154,11 @@ type="text"
 inputmode="numeric"
 autocomplete="one-time-code"
 maxlength="12"
-placeholder="123456"
 :disabled="isLoading || isSuccess"
 required
-@input="clearMessages"
+@input="alEscribirCodigo"
 >
+<span v-for="n in 6" :key="n" aria-hidden="true" :class="{ turno: digitos.length === n - 1 }">{{ digitos[n - 1] }}</span>
 </div>
 </div>
 <div class="input-group">
@@ -248,10 +246,10 @@ required
 </template>
 <script setup lang="ts">
 import fotoCandado from '@/assets/portada/acceso/recuperar.webp';
-import fotoCodigo from '@/assets/portada/acceso/codigo-pista.webp';
+import fotoCodigo from '@/assets/portada/acceso/codigo.webp';
 import FondoVivo from '@/landing/components/FondoVivo.vue';
 import { textoSeguro } from '@/utils/erroresApi';
-import {ref,onUnmounted} from 'vue';
+import {computed,ref,onUnmounted} from 'vue';
 import {useRouter} from 'vue-router';
 import { tx, uiLang } from '@/composables/useUiLang';
 import PasswordRules from '@/components/ui/PasswordRules.vue';
@@ -272,6 +270,8 @@ const countdown=ref(5);
 let timer:number|null=null;
 let intervalTimer:number|null=null;
 const API=String(import.meta.env.VITE_API_URL||'').replace(/\/+$/,'').replace(/\/api$/i,'');
+const digitos=computed(()=>codigo.value.replace(/\D/g,''));
+const alEscribirCodigo=()=>{codigo.value=digitos.value.slice(0,6);clearMessages();};
 const clearMessages=()=>{errorMessage.value='';successMessage.value='';};
 const irAlCodigo=()=>{clearMessages();avisoCodigo.value='';isResetMode.value=true;};
 const exitResetMode=()=>{
@@ -304,8 +304,7 @@ finally{isLoading.value=false;}
 };
 const handleResetPassword=async()=>{
 if(isLoading.value||isSuccess.value)return;
-const digitos=codigo.value.replace(/\D/g,'');
-if(digitos.length!==6){errorMessage.value=tx('Escribe los 6 dígitos del código que te llegó por correo.', 'Enter the 6 digits of the code we emailed you.');return;}
+if(digitos.value.length!==6){errorMessage.value=tx('Escribe los 6 dígitos del código que te llegó por correo.', 'Enter the 6 digits of the code we emailed you.');return;}
 if(newPassword.value.length<8){errorMessage.value=tx('La nueva contraseña debe tener al menos 8 caracteres.', 'The new password must be at least 8 characters.');return;}
 if(newPassword.value!==confirmPassword.value){errorMessage.value=tx('Las contraseñas no coinciden.', 'Passwords do not match.');return;}
 isLoading.value=true;clearMessages();
@@ -315,7 +314,7 @@ method:'POST',
 headers:{'Content-Type':'application/json','Accept':'application/json'},
 body:JSON.stringify({
 email:email.value.trim().toLowerCase(),
-codigo:digitos,
+codigo:digitos.value,
 password:newPassword.value,
 password_confirmation:confirmPassword.value,
 }),

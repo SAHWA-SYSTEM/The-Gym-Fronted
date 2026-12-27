@@ -101,33 +101,72 @@
 .ff-auth .feature-icon svg { display: block; width: 28px; height: 28px; }
 .ff-auth .step-number { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; font-weight: 700; color: var(--ff-on-primary); background: var(--ff-primary); }
 
-/* ---------- Con imagen: arriba del formulario en celular y a su lado en computadora ---------- */
-.ff-auth .con-foto .form-header { justify-items: center; text-align: center; text-wrap: balance; }
+/* ---------- Con imagen: a todo lo ancho detrás de la hoja en celular y a su lado en computadora ----------
+   --luz es el color de la foto: el mismo que ilumina el fondo, la hoja y los detalles del formulario. */
+.ff-auth.luz-sol { --luz: color-mix(in oklab, var(--ld-sol) 34%, var(--ld-coral)); }
+.ff-auth.luz-rosa { --luz: var(--ld-rosa); }
+.ff-auth.luz-coral { --luz: var(--ld-coral); }
+.ff-auth .con-foto { max-width: none; min-height: 100%; grid-template-rows: auto 1fr; }
+.ff-auth:has(.con-foto) .auth-main { padding: 0; place-items: stretch; }
 .ff-auth .con-foto .auth-aside {
-  --velo: linear-gradient(0deg, var(--ff-bg) 6%, color-mix(in srgb, var(--ff-bg) 86%, transparent) 34%, transparent 74%);
-  position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; padding: 22px 24px; overflow: hidden;
-  border: 1px solid var(--ff-border); border-bottom: 0; border-radius: 28px 28px 0 0; background: var(--ff-bg); text-align: center;
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: clamp(270px, 42svh, 420px); padding: 0 24px 52px; overflow: hidden;
+  background: var(--ff-bg);
 }
-.ff-auth .con-foto .auth-foto { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; animation: ff-auth-foto 1.6s var(--ff-ease-out) both, ff-auth-respira 16s 1.6s ease-in-out infinite alternate; }
-.ff-auth .con-foto .auth-aside::after { content: ''; position: absolute; inset: 0; background: var(--velo); }
-.ff-auth .con-foto .aside-content { position: relative; z-index: 1; }
-.ff-auth .con-foto .auth-aside h1 { color: #fff; font-size: clamp(2rem, 9vw, 2.6rem); text-wrap: balance; }
-.ff-auth .con-foto .auth-aside h1 span { color: color-mix(in srgb, #fff 82%, var(--ff-bg)); }
+.ff-auth .con-foto .auth-foto { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--foco, 12%); animation: ff-auth-foto 1.6s var(--ff-ease-out) both, ff-auth-respira 16s 1.6s ease-in-out infinite alternate; }
+.ff-auth.luz-rosa { --foco: 30%; }
+.ff-auth.luz-coral { --foco: 22%; }
+.ff-auth .con-foto .auth-aside::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--ff-bg) 88%, transparent), color-mix(in srgb, var(--ff-bg) 34%, transparent) 46%, transparent 66%, color-mix(in srgb, var(--ff-bg) 58%, transparent)); }
+.ff-auth .con-foto .aside-content { position: relative; z-index: 1; width: 100%; max-width: 480px; margin-inline: auto; }
+.ff-auth .con-foto .auth-aside h1 { color: #fff; font-size: clamp(2.1rem, 9.6vw, 3rem); text-wrap: balance; }
+.ff-auth .con-foto .auth-aside h1 span { color: #fff; }
 .ff-auth .con-foto :is(.aside-description, .features, .steps) { display: none; }
-.ff-auth .con-foto .auth-panel { border-radius: 0 0 28px 28px; }
+.ff-auth .con-foto .auth-panel {
+  position: relative; z-index: 1; margin-top: -30px; padding: 30px 24px 40px; border: 0; border-radius: 30px 30px 0 0;
+  background: radial-gradient(130% 420px at 100% 0%, color-mix(in srgb, var(--luz) 26%, transparent), transparent 80%), color-mix(in srgb, var(--luz) 5%, var(--ff-bg-raised));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--luz) 55%, transparent);
+}
+.ff-auth .con-foto .form-container { width: 100%; max-width: 480px; margin-inline: auto; }
+.ff-auth .con-foto .input-wrapper input { min-height: 58px; border-color: color-mix(in srgb, var(--luz) 20%, var(--ff-border)); border-radius: 16px; background: color-mix(in srgb, var(--ff-bg) 58%, transparent); }
+.ff-auth .con-foto .input-wrapper input:focus { border-color: var(--luz); box-shadow: 0 0 0 4px color-mix(in srgb, var(--luz) 26%, transparent); }
+.ff-auth .con-foto .input-wrapper .input-icon { color: color-mix(in srgb, var(--luz) 68%, #fff); }
+.ff-auth .con-foto .auth-submit { min-height: 58px; }
 @keyframes ff-auth-foto { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: none; } }
 @keyframes ff-auth-respira { to { transform: scale(1.06); } }
 .foto-cambio-enter-active, .foto-cambio-leave-active { transition: opacity 0.6s ease; }
 .foto-cambio-enter-from, .foto-cambio-leave-to { opacity: 0; }
+
+/* Avance de la recuperación: correo y código */
+.ff-auth .avance { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ff-auth .avance li { flex: 1; padding-top: 10px; border-top: 4px solid var(--ff-surface-3); border-radius: 2px; color: var(--ff-text-3); font-size: var(--ff-text-sm); font-weight: 600; transition: border-color 0.4s ease, color 0.4s ease; }
+.ff-auth .avance .hecho { border-color: var(--luz); color: var(--ff-text); }
+
+/* Código de 6 dígitos: un solo campo real encima de seis casillas, para poder pegar y autocompletar */
+.ff-auth .codigo { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(6px, 2vw, 10px); }
+.ff-auth .codigo input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; color: transparent; background: transparent; caret-color: transparent; font-size: 1rem; cursor: text; }
+.ff-auth .codigo input::selection { background: transparent; }
+.ff-auth .codigo input:focus { outline: none; }
+.ff-auth .codigo span { display: grid; place-items: center; height: 64px; border-radius: 16px; color: #fff; background: color-mix(in srgb, var(--ff-bg) 58%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--luz) 24%, var(--ff-border)); font: 400 1.9rem/1 var(--ff-font-display); transition: box-shadow 0.2s ease, background-color 0.3s ease; }
+.ff-auth .codigo input:focus ~ .turno { box-shadow: inset 0 0 0 2px var(--luz), 0 0 0 4px color-mix(in srgb, var(--luz) 24%, transparent); }
+.ff-auth .codigo.lleno span { background: color-mix(in srgb, var(--luz) 24%, var(--ff-bg)); box-shadow: inset 0 0 0 1px var(--luz); }
+
+@media (max-width: 959px) {
+  .ff-auth:has(.con-foto) .topbar { position: absolute; inset: 0 0 auto; padding: 14px 20px; }
+  .ff-auth.luz-coral .con-foto .auth-aside { height: clamp(250px, 34svh, 340px); }
+  .ff-auth:has(.con-foto) .topbar .back-link { background: color-mix(in srgb, var(--ff-bg) 46%, transparent); color: #fff; }
+}
 @media (min-width: 960px) {
-  .ff-auth .auth-layout.con-foto { max-width: 1160px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .ff-auth .con-foto .auth-aside { min-height: 740px; padding: clamp(30px, 3.2vw, 48px); border-bottom: 1px solid var(--ff-border); border-right: 0; border-radius: 28px 0 0 28px; }
-  .ff-auth .con-foto .auth-foto { object-position: 50% 18%; }
-  .ff-auth .con-foto .auth-aside { --velo: linear-gradient(0deg, var(--ff-bg) 4%, color-mix(in srgb, var(--ff-bg) 84%, transparent) 36%, transparent 66%); }
-  .ff-auth .con-foto .auth-aside h1 { font-size: clamp(2.3rem, 3.3vw, 2.95rem); }
-  .ff-auth .con-foto :is(.features, .steps) { display: grid; text-align: left; }
-  .ff-auth .con-foto :is(.feature, .step) div > span { color: color-mix(in srgb, #fff 72%, var(--ff-bg)); }
-  .ff-auth .con-foto .auth-panel { border-radius: 0 28px 28px 0; }
+  .ff-auth:has(.con-foto) .auth-main { padding: var(--ff-space-2) var(--ff-gutter) var(--ff-space-10); place-items: center; }
+  .ff-auth .auth-layout.con-foto { max-width: 1160px; min-height: 0; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); grid-template-rows: auto; overflow: hidden; border-radius: 34px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--luz) 30%, transparent), 0 60px 140px -50px color-mix(in srgb, var(--luz) 60%, transparent); }
+  .ff-auth .con-foto .auth-aside { height: auto; min-height: clamp(600px, 100svh - 124px, 760px); padding: clamp(30px, 3.2vw, 48px); border-radius: 0; }
+  .ff-auth .con-foto .auth-foto { object-position: 50% 30%; }
+  .ff-auth .con-foto .auth-aside::after { background: linear-gradient(0deg, color-mix(in srgb, var(--ff-bg) 94%, transparent) 4%, color-mix(in srgb, var(--ff-bg) 72%, transparent) 34%, transparent 66%); }
+  .ff-auth .con-foto .aside-content { max-width: none; }
+  .ff-auth .con-foto .auth-aside h1 { font-size: clamp(2.6rem, 4vw, 3.7rem); }
+  .ff-auth .con-foto :is(.features, .steps) { display: grid; text-align: left; border-color: color-mix(in srgb, var(--luz) 40%, transparent); }
+  .ff-auth .con-foto .feature-icon { color: var(--luz); }
+  .ff-auth .con-foto .step-number { color: var(--ld-tinta); background: var(--luz); }
+  .ff-auth .con-foto :is(.feature, .step) div > span { color: color-mix(in srgb, #fff 76%, var(--ff-bg)); }
+  .ff-auth .auth-layout.con-foto .auth-panel { margin: 0; padding: clamp(32px, 3.4vw, 52px); border-radius: 0; box-shadow: none; }
 }
 
 /* ---------- Formulario ---------- */
@@ -330,7 +369,7 @@
   .ff-auth .back-link span { display: none; }
   .ff-auth .back-link { width: var(--ff-tap); padding: 0; justify-content: center; }
   .ff-auth .brand span { font-size: 1.15rem; }
-  .ff-auth .auth-panel { border-radius: var(--ff-radius-lg); }
+  .ff-auth .auth-main > .auth-panel { border-radius: var(--ff-radius-lg); }
 }
 
 /* ---------- Entrada suave (una vez, transform/opacity) ---------- */

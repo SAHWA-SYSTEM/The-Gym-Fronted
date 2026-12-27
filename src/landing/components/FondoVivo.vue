@@ -1,19 +1,22 @@
 <script setup lang="ts">
 // Fondo animado de la landing y de las pantallas de acceso: listones de luz que ondulan despacio, con polvo fino
 // en el aire. Se inclinan un poco hacia el puntero y, con `atenuar`, bajan de intensidad al leer la página.
+// Con `tono` (dos colores `--ld-*`) la luz se vuelve de color y pasa despacio de un par al siguiente.
 // - Un solo lienzo fijo detrás de toda la página (antes cada sección animaba sus propias manchas, rejillas y desenfoques).
 // - Se dibuja a baja resolución y a 30 cuadros por segundo: la luz es difusa, así que no se nota y casi no gasta.
 // - Se detiene con la pestaña oculta; con "reducir movimiento" queda un solo cuadro fijo.
 // - Sin WebGL queda el degradado del CSS.
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-const props = defineProps<{ atenuar?: boolean }>()
+const props = defineProps<{ atenuar?: boolean; tono?: readonly [string, string] }>()
 const lienzo = ref<HTMLCanvasElement | null>(null)
 let limpiar: (() => void) | null = null
+let pintar: (() => void) | null = null
+watch(() => props.tono, () => pintar?.())
 
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
 const FRAG = `precision highp float;
-uniform vec2 r,m;uniform float t,s,l;uniform vec3 base,a,b;
+uniform vec2 r,m;uniform float t,s,l,k0;uniform vec3 base,a,b;
 float ruido(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 // Un listón: borde nítido por abajo y luz que se desvanece hacia arriba, con hebras finas.
 float liston(vec2 u,float y0,float f,float amp,float v,float s,float largo){
@@ -38,6 +41,14 @@ void main(){
   c*=.9+.1*sin(t*.3+q.x*2.);
   // Polvo: puntos muy tenues que suben despacio.
   for(int i=0;i<2;i++){float e=float(i)*9.+17.;vec2 g=u*e-vec2(sin(t*.1+float(i))*.6,t*(.12+.08*float(i)))+m*.25*float(i+1);vec2 n=floor(g),f=fract(g)-.5;float z=ruido(n);f+=(vec2(ruido(n+3.1),ruido(n+7.7))-.5)*.7;c+=a*step(.86,z)*.34*smoothstep(.055,.0,length(f))*(.4+.6*sin(t*(.5+z)+z*40.));}
+  // De color: dos luces grandes que se pasean por los lados y dejan el centro tranquilo para leer.
+  if(k0>0.){vec2 p=gl_FragCoord.xy/r-.5;p.x*=min(k,2.1);float an=min(k,2.1)*.5;
+    float o=.09*sin(p.y*5.+t*.21+s)+.06*sin(p.x*4.-t*.17);
+    float g1=exp(-2.5*length((p-vec2(an*.92+.08*sin(t*.13+s*.7),.30+.16*sin(t*.11+s*.9))+o)*vec2(1.,1.15)));
+    float g2=exp(-2.7*length((p-vec2(-an*.95+.07*cos(t*.12+s*.6),-.34+.15*cos(t*.10+s*.8))-o)*vec2(1.,1.1)));
+    float g3=exp(-3.4*length(p-vec2(an*.2*sin(t*.07+s),-.62)));
+    vec3 d=base+a*.62*g1+b*.56*g2+mix(a,b,.5)*.2*g3;
+    d+=(c-base)*.16;c=mix(c,d,k0);}
   c=mix(base,c,l);
   c+=(ruido(gl_FragCoord.xy)-.5)/255.;
   gl_FragColor=vec4(c,1.);
@@ -74,10 +85,12 @@ onMounted(() => {
     return [d[0]! / 255 * f, d[1]! / 255 * f, d[2]! / 255 * f] as const
   }
   const u = (n: string) => gl.getUniformLocation(prog, n)
-  const uR = u('r'), uT = u('t'), uM = u('m'), uS = u('s'), uL = u('l')
+  const uR = u('r'), uT = u('t'), uM = u('m'), uS = u('s'), uL = u('l'), uA = u('a'), uB = u('b')
   gl.uniform3f(u('base'), ...color('--ff-bg', 0.72))
-  gl.uniform3f(u('a'), ...color('--ff-primary'))
-  gl.uniform3f(u('b'), ...color('--ff-accent'))
+  gl.uniform1f(u('k0'), props.tono ? 1 : 0)
+  const par = () => props.tono ? [...color(`--ld-${props.tono[0]}`), ...color(`--ld-${props.tono[1]}`)] : [...color('--ff-primary'), ...color('--ff-accent')]
+  let meta2 = par()
+  const luces = [...meta2]
 
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let raf = 0, previo = -100, reloj = 14
@@ -88,7 +101,9 @@ onMounted(() => {
     mano.x += (meta.x - mano.x) * 0.05; mano.y += (meta.y - mano.y) * 0.05
     const v = window.scrollY / window.innerHeight
     viaje += (v - viaje) * 0.12
-    luz += ((props.atenuar ? Math.max(0.42, 1 - v * 0.7) : 1) - luz) * 0.1
+    luces.forEach((x, i) => { luces[i] = quieto ? meta2[i]! : x + (meta2[i]! - x) * 0.045 })
+    gl.uniform3f(uA, luces[0]!, luces[1]!, luces[2]!); gl.uniform3f(uB, luces[3]!, luces[4]!, luces[5]!)
+    luz += ((props.atenuar ? Math.max(props.tono ? 0.62 : 0.42, 1 - v * 0.7) : 1) - luz) * 0.1
     gl.uniform2f(uM, mano.x, mano.y); gl.uniform1f(uS, viaje); gl.uniform1f(uL, luz)
     gl.uniform1f(uT, reloj); gl.drawArrays(gl.TRIANGLES, 0, 3) }
   const medir = () => {
@@ -98,6 +113,7 @@ onMounted(() => {
     gl.uniform2f(uR, cv.width, cv.height)
     dibujar()
   }
+  pintar = () => { meta2 = par(); if (quieto) dibujar() }
   const cuadro = (ms: number) => {
     raf = requestAnimationFrame(cuadro)
     const dt = ms - previo
@@ -117,7 +133,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', correr)
   cv.addEventListener('webglcontextlost', perdido)
   limpiar = () => {
-    limpiar = null
+    limpiar = pintar = null
     cancelAnimationFrame(raf)
     obs.disconnect()
     window.removeEventListener('pointermove', mover)

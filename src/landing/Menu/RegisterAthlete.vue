@@ -409,7 +409,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => (validarCurp(form.cur
 
 <template>
   <div class="ff-auth">
-    <FondoVivo />
+    <FondoVivo :tono="['azul', 'rosa']" />
     <NotificationSystem ref="toastRef" />
     <NoGymModal v-if="showNoGymModal" rol="atleta" @add="onAddGym" @close="showNoGymModal = false" />
 

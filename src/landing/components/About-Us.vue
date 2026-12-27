@@ -36,9 +36,9 @@ useAvance(vista)
 <style scoped>
 .hero > .ld-wrap { position: relative; z-index: 1; }
 .hero { position: relative; margin-top: -73px; padding: calc(73px + clamp(28px, 6vw, 92px)) clamp(20px, 4vw, 56px) 0; overflow-x: clip; }
-.hero__foto { position: absolute; inset: 0 0 auto; height: min(118vh, 1080px); overflow: hidden; }
+.hero__foto { position: absolute; inset: 0 0 auto; height: min(122vh, 1120px); overflow: hidden; mask-image: linear-gradient(#000 48%, transparent); }
 .hero__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 22%; animation: hero-foto 2.4s var(--ld-ease) both, hero-mece 22s 2.4s ease-in-out infinite alternate; }
-.hero__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--ff-bg) 3%, color-mix(in srgb, var(--ff-bg) 45%, transparent) 46%, color-mix(in srgb, var(--ff-bg) 30%, transparent)), linear-gradient(90deg, color-mix(in srgb, var(--ff-bg) 84%, transparent), color-mix(in srgb, var(--ff-bg) 50%, transparent) 52%, transparent 88%); }
+.hero__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--ff-bg) 40%, transparent), color-mix(in srgb, var(--ff-bg) 24%, transparent)), linear-gradient(90deg, color-mix(in srgb, var(--ff-bg) 84%, transparent), color-mix(in srgb, var(--ff-bg) 50%, transparent) 52%, transparent 88%); }
 @keyframes hero-foto { from { opacity: 0; transform: scale(1.14); } to { opacity: 1; transform: none; } }
 @keyframes hero-mece { to { transform: scale(1.07) translate3d(-1%, 0, 0); } }
 .hero__t { margin: 0; font: 400 clamp(3.7rem, 13.2vw, 11.6rem) / 1.04 var(--ff-font-display); letter-spacing: -0.005em; text-transform: uppercase; color: #fff; }
@@ -57,8 +57,8 @@ useAvance(vista)
 .hero__pc { transform: perspective(1500px) rotateX(calc((1 - var(--p, 1)) * 26deg)) scale(calc(0.94 + var(--p, 1) * 0.06)); transform-origin: 50% 100%; }
 .hero__cel { translate: 0 calc((1 - var(--p, 1)) * 90px); }
 /* Lo que pasa en el gimnasio va saltando alrededor de la pantalla. */
-.hero__av { position: absolute; display: flex; align-items: center; gap: 12px; padding: 11px 18px 11px 11px; border-radius: 18px; color: var(--ld-tinta); background: #fff; box-shadow: 0 24px 50px -16px var(--ld-tinta); font-size: 0.86rem; line-height: 1.3; animation: hero-salta 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both, hero-flota 5s ease-in-out infinite alternate; }
-.hero__av b { display: block; font-size: 0.98rem; }
+.hero__av { position: absolute; display: flex; align-items: center; gap: 12px; padding: 11px 18px 11px 11px; border-radius: 18px; color: var(--ff-text-2); background: linear-gradient(120deg, color-mix(in srgb, var(--c) 30%, var(--ff-bg-raised)), var(--ff-bg-raised) 70%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 46%, transparent), 0 24px 50px -16px #000; font-size: 0.86rem; line-height: 1.3; animation: hero-salta 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both, hero-flota 5s ease-in-out infinite alternate; }
+.hero__av b { display: block; color: #fff; font-size: 0.98rem; }
 .hero__av i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--c); }
 .hero__av svg { width: 22px; fill: none; stroke: var(--ld-tinta); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .hero__av.a { --c: var(--ld-coral); left: -3%; top: 58%; animation-delay: 1.1s, 1.9s; }
@@ -70,7 +70,7 @@ useAvance(vista)
 @media (max-width: 820px) {
   .hero__foto { height: 860px; }
   .hero__foto img { object-position: 50% 0; }
-  .hero__foto::after { background: linear-gradient(0deg, var(--ff-bg) 3%, color-mix(in srgb, var(--ff-bg) 62%, transparent) 60%, color-mix(in srgb, var(--ff-bg) 40%, transparent)); }
+  .hero__foto::after { background: linear-gradient(0deg, color-mix(in srgb, var(--ff-bg) 70%, transparent), color-mix(in srgb, var(--ff-bg) 34%, transparent)); }
   .hero { padding-top: calc(73px + 90px); }
   .hero__fila { grid-template-columns: minmax(0, 1fr); }
   .hero__vista { padding-right: 0; }
