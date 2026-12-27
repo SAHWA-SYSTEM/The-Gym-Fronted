@@ -280,7 +280,7 @@ try {
     errores.length = 0;
     const ancho = p.ancho || 1280;
     const alto = p.alto || 860;
-    await cdp('Emulation.setDeviceMetricsOverride', { width: ancho, height: alto, deviceScaleFactor: 1, mobile: ancho < 600 });
+    await cdp('Emulation.setDeviceMetricsOverride', { width: ancho, height: alto, deviceScaleFactor: Number(process.env.ESCALA) || 1, mobile: ancho < 600 });
     // La sesión se escribe desde un archivo suelto del mismo sitio: así la app no está corriendo y no la borra.
     await cdp('Page.navigate', { url: ORIGEN + '/version.json' });
     for (let i = 0; i < 60; i++) {

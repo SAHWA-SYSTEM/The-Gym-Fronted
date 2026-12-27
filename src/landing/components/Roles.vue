@@ -27,8 +27,8 @@ const roles = computed<{ de: Captura; nombre: string; frase: string; puntos: str
         <p class="ld-texto">{{ tx('Se abre en el navegador o se instala como aplicación en celular, tableta y computadora.', 'Open it in the browser or install it as an app on phone, tablet and computer.') }}</p>
       </div>
       <ul class="rol" tabindex="0" :aria-label="tx('Roles', 'Roles')">
-        <li v-for="(r, i) in roles" :key="r.de" class="ld-in" :style="{ '--d': i + 1 }">
-          <Marco :de="r.de" movil :alt="`${r.nombre}: ${r.frase}`" />
+        <li v-for="(r, i) in roles" :key="r.de" class="ld-in" :style="{ '--d': i + 1, '--c': `var(--ld-${['coral', 'azul', 'rosa', 'menta'][i]})` }">
+          <div class="rol__caja"><Marco :de="r.de" movil :alt="`${r.nombre}: ${r.frase}`" /></div>
           <h3>{{ r.nombre }}</h3>
           <p>{{ r.frase }}</p>
           <ul><li v-for="p in r.puntos" :key="p">{{ p }}</li></ul>
@@ -39,6 +39,12 @@ const roles = computed<{ de: Captura; nombre: string; frase: string; puntos: str
 </template>
 
 <style scoped>
+.rol__caja { position: relative; aspect-ratio: 4 / 5; padding: 26px 13% 0; overflow: hidden; border-radius: 28px; background: var(--c); }
+.rol__caja::before { content: ''; position: absolute; left: 50%; top: 58%; width: 150%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, #fff 22%, transparent); translate: -50% -50%; transition: scale 0.9s var(--ld-ease); scale: 0.6; }
+.rol__caja :deep(.marco) { position: relative; transform: translateY(34px); transition: transform 0.7s var(--ld-ease); }
+.visto .rol__caja::before { scale: 0.86; }
+@media (hover: hover) { .rol > li:hover .rol__caja :deep(.marco) { transform: translateY(0) rotate(-1.6deg); } .rol > li:hover .rol__caja::before { scale: 1.1; } }
+@media (prefers-reduced-motion: reduce) { .rol__caja :deep(.marco) { transition: none; } }
 .rol__cab { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); align-items: end; gap: 20px 56px; }
 ul { margin: 0; padding: 0; list-style: none; }
 .rol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 34px); margin-top: clamp(36px, 4.5vw, 64px); }

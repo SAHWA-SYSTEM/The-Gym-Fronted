@@ -2719,7 +2719,7 @@
     "rol": "GYM_ACCOUNT",
     "ancho": 1440,
     "alto": 900,
-    "esperar": 3500
+    "esperar": 6000
   },
   {
     "nombre": "web-dueno-movil",
@@ -2727,7 +2727,7 @@
     "rol": "GYM_ACCOUNT",
     "ancho": 390,
     "alto": 844,
-    "esperar": 3500
+    "esperar": 8000
   },
   {
     "nombre": "web-pos-movil",

@@ -14,6 +14,7 @@ import PasswordRules from '@/components/ui/PasswordRules.vue';
 import { tx, uiLang } from '@/composables/useUiLang';
 import { idioma } from '@/i18n/traducir';
 import { esTelefono, listaPaises, paisProbable } from '@/utils/paises';
+import { esCorreo, pareceNombre } from '@/utils/escribir';
 import { PLANES, periodoTexto, precioTexto } from '../planes';
 import RegistroCambio from './RegistroCambio.vue';
 
@@ -62,20 +63,25 @@ function usarUbicacion() {
   }, aMano, { enableHighAccuracy: true, timeout: 12000 });
 }
 
-/* Validación: aparece al intentar enviar y se corrige mientras se escribe */
+/* Validación: aparece al salir de cada campo (o al enviar) y se quita al corregirlo */
 const intentado = ref(false);
+const visitado = reactive<Record<string, boolean>>({});
+const salir = (k: keyof typeof form) => { if (form[k]) visitado[k] = true; };
 const del = reactive<Record<string, string>>({}); // errores que devuelve el servidor
 const errores = computed(() => {
   const falta = tx('Completa este dato.', 'Fill in this field.');
   const e: Record<string, string> = {};
-  for (const k of ['gimnasio', 'estado', 'ciudad', 'propietario'] as const) if (!form[k].trim()) e[k] = falta;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = tx('Ingresa un correo válido.', 'Enter a valid email.');
-  if (!esTelefono(form.celular)) e.celular = tx('Ingresa un teléfono válido, con la clave de tu país.', 'Enter a valid phone number, with your country code.');
+  for (const k of ['gimnasio', 'estado', 'ciudad', 'propietario'] as const) {
+    if (!form[k].trim()) e[k] = falta;
+    else if (!pareceNombre(form[k])) e[k] = tx('Escribe un nombre real.', 'Enter a real name.');
+  }
+  if (!esCorreo(form.email)) e.email = tx('Ingresa un correo válido.', 'Enter a valid email.');
+  if (!esTelefono(form.celular) || /^(\d)\1+$/.test(form.celular.replace(/\D/g, ''))) e.celular = tx('Ingresa un teléfono válido, con la clave de tu país.', 'Enter a valid phone number, with your country code.');
   if (form.password.length < 8) e.password = tx('Usa al menos 8 caracteres.', 'Use at least 8 characters.');
   if (form.confirmar !== form.password) e.confirmar = tx('Las contraseñas no coinciden.', 'Passwords do not match.');
   return e;
 });
-const error = (k: string) => (intentado.value && errores.value[k]) || del[k] || '';
+const error = (k: string) => ((intentado.value || visitado[k]) && errores.value[k]) || del[k] || '';
 
 const enviando = ref(false), fallo = ref(''), listo = ref(false);
 const tarjeta = ref<HTMLElement | null>(null);
@@ -145,14 +151,14 @@ async function enviar() {
                   <div><strong>{{ tx('Logotipo', 'Logo') }}</strong><small :class="{ mal: errorLogo }" :role="errorLogo ? 'alert' : undefined">{{ errorLogo || tx('Opcional. JPG, PNG o WebP, máx. 3 MB', 'Optional. JPG, PNG or WebP, max. 3 MB') }}</small></div>
                   <input ref="entrada" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="elegirLogo">
                 </div>
-                <FfField v-model="form.gimnasio" :label="tx('Nombre del gimnasio', 'Gym name')" :placeholder="tx('Ej. Atlas Gym', 'E.g. Atlas Gym')" autocomplete="organization" autocapitalize="words" :maxlength="120" required :error="error('gimnasio')" />
+                <FfField v-model="form.gimnasio" formato="titulo" @focusout="salir('gimnasio')" :label="tx('Nombre del gimnasio', 'Gym name')" :placeholder="tx('Ej. Atlas Gym', 'E.g. Atlas Gym')" autocomplete="organization" autocapitalize="words" :maxlength="120" required :error="error('gimnasio')" />
                 <div class="gim__pais">
                   <span>{{ tx('País', 'Country') }}</span>
                   <FfSelector v-model="form.pais" :opciones="paises" :etiqueta="tx('País', 'Country')" buscador />
                 </div>
                 <div class="gim__dos">
-                  <FfField v-model="form.estado" :label="tx('Estado o provincia', 'State or province')" autocomplete="address-level1" :maxlength="100" required :error="error('estado')" />
-                  <FfField v-model="form.ciudad" :label="tx('Ciudad', 'City')" autocomplete="address-level2" :maxlength="100" required :error="error('ciudad')" />
+                  <FfField v-model="form.estado" formato="lugar" @focusout="salir('estado')" :label="tx('Estado o provincia', 'State or province')" autocomplete="address-level1" autocapitalize="words" :maxlength="100" required :error="error('estado')" />
+                  <FfField v-model="form.ciudad" formato="lugar" @focusout="salir('ciudad')" :label="tx('Ciudad', 'City')" autocomplete="address-level2" autocapitalize="words" :maxlength="100" required :error="error('ciudad')" />
                 </div>
                 <div class="gim__ubi">
                   <FfButton variante="secundario" tamano="sm" :cargando="ubicando" :texto-cargando="tx('Buscando...', 'Finding...')" @click="usarUbicacion">{{ tx('Usar mi ubicación', 'Use my location') }}</FfButton>
@@ -162,12 +168,12 @@ async function enviar() {
 
               <fieldset>
                 <legend>{{ tx('Cuenta del propietario', 'Owner account') }}</legend>
-                <FfField v-model="form.propietario" :label="tx('Nombre completo', 'Full name')" autocomplete="name" autocapitalize="words" :maxlength="150" required :error="error('propietario')" />
+                <FfField v-model="form.propietario" formato="persona" @focusout="salir('propietario')" :label="tx('Nombre completo', 'Full name')" autocomplete="name" autocapitalize="words" :maxlength="150" required :error="error('propietario')" />
                 <div class="gim__dos">
-                  <FfField v-model="form.email" type="email" :label="tx('Correo electrónico', 'Email')" :placeholder="tx('tu@correo.com', 'you@email.com')" autocomplete="email" autocapitalize="none" inputmode="email" :maxlength="150" required :error="error('email')" />
-                  <FfField v-model="form.celular" type="tel" :label="tx('Teléfono celular', 'Mobile phone')" :placeholder="tx('Ej. +52 481 000 0000', 'E.g. +1 555 000 0000')" autocomplete="tel" inputmode="tel" :maxlength="20" required :error="error('celular')" />
-                  <FfField v-model="form.password" type="password" :label="tx('Contraseña', 'Password')" autocomplete="new-password" required :error="error('password')" />
-                  <FfField v-model="form.confirmar" type="password" :label="tx('Confirmar contraseña', 'Confirm password')" autocomplete="new-password" required :error="error('confirmar')" />
+                  <FfField v-model="form.email" formato="correo" @focusout="salir('email')" type="email" :label="tx('Correo electrónico', 'Email')" :placeholder="tx('tu@correo.com', 'you@email.com')" autocomplete="email" autocapitalize="none" inputmode="email" :maxlength="150" required :error="error('email')" />
+                  <FfField v-model="form.celular" formato="telefono" @focusout="salir('celular')" type="tel" :label="tx('Teléfono celular', 'Mobile phone')" :placeholder="tx('Ej. +52 481 000 0000', 'E.g. +1 555 000 0000')" autocomplete="tel" inputmode="tel" :maxlength="20" required :error="error('celular')" />
+                  <FfField v-model="form.password" @focusout="salir('password')" type="password" :label="tx('Contraseña', 'Password')" autocomplete="new-password" required :error="error('password')" />
+                  <FfField v-model="form.confirmar" @focusout="salir('confirmar')" type="password" :label="tx('Confirmar contraseña', 'Confirm password')" autocomplete="new-password" required :error="error('confirmar')" />
                 </div>
                 <PasswordRules :password="form.password" :confirm="form.confirmar" :lang="uiLang" />
               </fieldset>

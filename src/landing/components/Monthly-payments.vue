@@ -24,7 +24,7 @@ const alta = (id: string) => ({ name: 'registrar-gimnasio', query: { plan: id } 
       </div>
 
       <div class="pre">
-        <article v-for="(p, i) in [...meses, ...unicos]" :key="p.id" class="ld-in" :class="{ claro: p.destacado, ancho: p.tipo === 'unico' }" :style="{ '--d': (i % 4) + 1 }">
+        <article v-for="(p, i) in [...meses, ...unicos]" :key="p.id" class="ld-in" :class="{ claro: p.destacado, ancho: p.tipo === 'unico' }" :style="{ '--d': (i % 4) + 1, '--c': `var(--ld-${['menta', 'azul', 'coral', 'rosa', 'sol', 'lima'][i % 6]})` }">
           <header>
             <h3>{{ p.nombre() }}<small v-if="p.destacado">{{ tx('El más completo', 'Most complete') }}</small></h3>
             <p class="pre__precio">{{ precioTexto(p) }}<span>{{ periodoTexto(p) }}</span></p>
@@ -56,7 +56,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pre article > ul { display: grid; align-content: start; gap: 11px; flex: 1; color: var(--ff-text); font-size: 0.95rem; line-height: 1.4; }
 .pre .ancho > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 20px; }
 .pre article li { display: flex; align-items: flex-start; gap: 10px; }
-.pre article svg { flex: none; width: 17px; height: 17px; margin-top: 2px; }
+.pre article { position: relative; overflow: hidden; transition: opacity 0.8s var(--ld-ease), transform 1s var(--ld-ease), translate 0.4s var(--ld-ease), box-shadow 0.3s ease; }
+.pre article::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--c); }
+@media (hover: hover) { .pre article:hover { translate: 0 -8px; box-shadow: inset 0 0 0 2px var(--c); } }
+.pre article svg { flex: none; width: 20px; height: 20px; margin-top: 0; padding: 4px; border-radius: 50%; color: var(--ld-tinta); background: var(--c); }
+.pre article .no svg { color: inherit; background: none; }
 .pre .no { color: var(--ff-text-3); }
 .pre__oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pre__btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 14px; color: #fff; font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 1px var(--ff-border-strong); transition: background-color 0.2s ease, color 0.2s ease; }

@@ -236,7 +236,7 @@ const handleSubmit = async () => {
     <main class="auth-main">
       <div class="auth-layout con-foto">
         <section class="auth-aside">
-          <img class="auth-foto" src="@/assets/portada/acceso/barra.webp" alt="" width="1240" height="1560" fetchpriority="high">
+          <img class="auth-foto" src="@/assets/portada/acceso/login.webp" alt="" width="1500" height="1875" fetchpriority="high">
           <div class="aside-content">
             <h1>
               {{ tx('Entrena, reserva', 'Train, book') }}

@@ -9,6 +9,7 @@ import { useAparecer } from './useAparecer'
 const el = ref<HTMLElement | null>(null)
 const { visto } = useAparecer(el, 0.02)
 const activo = ref(0)
+const COLORES = ['coral', 'menta', 'sol', 'azul', 'rosa', 'lima', 'coral', 'menta']
 const pasos = computed<{ de: Captura; titulo: string; texto: string; puntos: string[] }[]>(() => [
   { de: 'pagos', titulo: tx('Pagos y membresías', 'Payments and memberships'), texto: tx('Abres una pantalla y ves a quién cobrarle hoy, quién va al corriente y quién ya se atrasó.', 'Open one screen and see who to charge today, who is up to date and who is behind.'), puntos: [tx('Planes, promociones y descuentos', 'Plans, promotions and discounts'), tx('Recibo de cada cobro', 'A receipt for every payment'), tx('Fecha de corte calculada sola', 'Due dates worked out for you')] },
   { de: 'asistencia', titulo: tx('Entrada y asistencia', 'Check-in and attendance'), texto: tx('El socio muestra su QR, la cámara lo lee y en un segundo sabes si puede pasar.', 'The member shows their QR, the camera reads it and in a second you know if they can come in.'), puntos: [tx('Sirve la cámara de un celular o una tableta', 'Works with a phone or tablet camera'), tx('Avisa si la membresía venció', 'Warns if the membership has expired'), tx('Historial de visitas por persona', 'Visit history for each person')] },
@@ -36,7 +37,7 @@ onBeforeUnmount(() => io?.disconnect())
       <h2 class="ld-titulo ld-in">{{ tx('Todo lo que hace por ti', 'Everything it does for you') }}</h2>
       <div class="ope">
         <ol class="ope__lista">
-          <li v-for="(p, i) in pasos" :key="p.de" ref="filas" :class="{ activo: activo === i }">
+          <li v-for="(p, i) in pasos" :key="p.de" ref="filas" :class="{ activo: activo === i }" :style="{ '--c': `var(--ld-${COLORES[i]})` }">
             <Marco class="ope__cel" :de="p.de" :alt="p.titulo" />
             <h3>{{ p.titulo }}</h3>
             <p>{{ p.texto }}</p>
@@ -44,7 +45,7 @@ onBeforeUnmount(() => io?.disconnect())
           </li>
         </ol>
         <div class="ope__fijo" aria-hidden="true">
-          <div class="ope__pila"><Marco v-for="(p, i) in pasos" :key="p.de" :de="p.de" alt="" :class="{ ver: activo === i, paso: i < activo }" /></div>
+          <div class="ope__pila" :style="{ '--c': `var(--ld-${COLORES[activo]})` }"><Marco v-for="(p, i) in pasos" :key="p.de" :de="p.de" alt="" :class="{ ver: activo === i, paso: i < activo }" /></div>
         </div>
       </div>
     </div>
@@ -59,9 +60,10 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 h3 { margin: 0 0 14px; color: #fff; font: 400 clamp(2rem, 3.1vw, 3rem) / 1.12 var(--ff-font-display); text-transform: uppercase; text-wrap: balance; }
 .ope p { margin: 0 0 22px; max-width: 44ch; color: var(--ff-text); font-size: 1.08rem; line-height: 1.6; }
 .ope ul li { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; color: var(--ff-text-2); line-height: 1.45; }
-.ope ul svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: #fff; }
+.ope ul svg { flex: none; width: 24px; height: 24px; margin-top: -1px; padding: 5px; border-radius: 50%; color: var(--ld-tinta); background: var(--c); }
 .ope__fijo { position: sticky; top: 72px; display: grid; align-items: center; height: calc(100vh - 72px); }
 .ope__pila { display: grid; margin-right: calc(-1 * clamp(0px, 4vw, 64px)); perspective: 1400px; }
+.ope__pila::before { content: ''; grid-area: 1 / 1; margin: -7% 12% -7% -6%; border-radius: 40px; background: var(--c); transition: background-color 0.7s ease; }
 .ope__pila > * { grid-area: 1 / 1; opacity: 0; transform: translate3d(0, 60px, 0) rotateX(-9deg) scale(0.95); transition: opacity 0.45s ease, transform 0.8s var(--ld-ease); }
 .ope__pila > .paso { transform: translate3d(0, -60px, 0) rotateX(9deg) scale(0.95); }
 .ope__pila > .ver { opacity: 1; transform: none; }

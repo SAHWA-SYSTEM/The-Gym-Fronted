@@ -3,6 +3,7 @@ import '@/assets/design/landing.css'
 import FondoVivo from './components/FondoVivo.vue'
 import Heading from './components/Heading.vue'
 import AboutUs from './components/About-Us.vue'
+import Cinta from './components/Cinta.vue'
 import QueEs from './components/QueEs.vue'
 import VideoSucursales from './components/VideoSucursales.vue'
 import Benefits from './components/Benefits.vue'
@@ -23,6 +24,7 @@ import Footer from './components/Footer.vue'
     <Heading />
     <main>
       <AboutUs />
+      <Cinta />
       <QueEs />
       <VideoSucursales />
       <Benefits />

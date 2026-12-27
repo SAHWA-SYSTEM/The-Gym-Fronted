@@ -7,6 +7,7 @@
 import { computed, shallowRef, useId } from 'vue';
 import { tx } from '@/composables/useUiLang';
 import { primeraMayuscula } from '@/utils/primeraMayuscula';
+import { FORMATOS, type Formato } from '@/utils/escribir';
 
 export interface FfFieldOpcion {
   value: string | number;
@@ -38,6 +39,8 @@ const props = withDefaults(defineProps<{
   autocapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   /** Al salir del campo deja la primera letra en mayúscula y el resto en minúsculas (textos cortos). */
   oracion?: boolean;
+  /** Corrige lo que se escribe en el momento: nombre de persona, de negocio, lugar, correo o teléfono. */
+  formato?: Formato;
   options?: readonly FfFieldOpcion[];
   id?: string;
 }>(), {
@@ -61,6 +64,7 @@ const props = withDefaults(defineProps<{
   inputmode: undefined,
   autocapitalize: undefined,
   oracion: false,
+  formato: undefined,
   options: () => [],
   id: '',
 });
@@ -77,7 +81,18 @@ const inputType = computed(() => {
 /** Teclado del celular según el dato: números con o sin punto, teléfono o correo. */
 const teclado = computed(() => props.inputmode ?? (props.type === 'number' ? (String(props.step ?? '').match(/[.]|any/) ? 'decimal' : 'numeric') : props.type === 'tel' ? 'tel' : props.type === 'email' ? 'email' : undefined));
 const mayusculas = computed(() => props.autocapitalize ?? (['email', 'password', 'search'].includes(props.type) ? 'none' : props.type === 'text' ? 'sentences' : undefined));
-const alSalir = () => { if (props.oracion && typeof model.value === 'string' && model.value) model.value = primeraMayuscula(model.value); };
+/** Aplica el formato sin mover el cursor de donde se está escribiendo. */
+const alEscribir = (e: Event) => {
+  if (!props.formato || (e as InputEvent).isComposing) return;
+  const c = e.target as HTMLInputElement, f = FORMATOS[props.formato], nuevo = f(c.value);
+  if (nuevo === c.value) return;
+  const pos = props.type === 'email' ? null : f(c.value.slice(0, c.selectionStart ?? c.value.length)).length;
+  model.value = c.value = nuevo;
+  if (pos !== null) c.setSelectionRange(pos, pos);
+};
+const alSalir = () => {
+  if (props.formato && typeof model.value === 'string') model.value = FORMATOS[props.formato](model.value).trim(); if (props.oracion && typeof model.value === 'string' && model.value) model.value = primeraMayuscula(model.value);
+};
 
 const boxClasses = computed(() => [
   'ff-ui-field__box',
@@ -161,6 +176,8 @@ const boxClasses = computed(() => [
         :inputmode="teclado"
         :autocapitalize="mayusculas"
         :aria-label="label ? undefined : ($attrs['aria-label'] as string | undefined)"
+        @input="alEscribir"
+        @compositionend="alEscribir"
         @blur="alSalir"
         :aria-invalid="error ? 'true' : undefined"
       />

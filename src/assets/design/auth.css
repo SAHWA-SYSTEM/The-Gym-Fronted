@@ -25,6 +25,8 @@
 
 /* ---------- Barra superior ---------- */
 .ff-auth .topbar {
+  position: relative;
+  z-index: 40; /* el menú de idioma se abre por encima de la tarjeta */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -106,21 +108,22 @@
   position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; padding: 22px 24px; overflow: hidden;
   border: 1px solid var(--ff-border); border-bottom: 0; border-radius: 28px 28px 0 0; background: var(--ff-bg); text-align: center;
 }
-.ff-auth .con-foto .auth-foto { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; animation: ff-auth-foto 1.6s var(--ff-ease-out) both; }
+.ff-auth .con-foto .auth-foto { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; animation: ff-auth-foto 1.6s var(--ff-ease-out) both, ff-auth-respira 16s 1.6s ease-in-out infinite alternate; }
 .ff-auth .con-foto .auth-aside::after { content: ''; position: absolute; inset: 0; background: var(--velo); }
 .ff-auth .con-foto .aside-content { position: relative; z-index: 1; }
 .ff-auth .con-foto .auth-aside h1 { color: #fff; font-size: clamp(2rem, 9vw, 2.6rem); text-wrap: balance; }
 .ff-auth .con-foto .auth-aside h1 span { color: color-mix(in srgb, #fff 82%, var(--ff-bg)); }
 .ff-auth .con-foto :is(.aside-description, .features, .steps) { display: none; }
 .ff-auth .con-foto .auth-panel { border-radius: 0 0 28px 28px; }
-@keyframes ff-auth-foto { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+@keyframes ff-auth-foto { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: none; } }
+@keyframes ff-auth-respira { to { transform: scale(1.06); } }
 .foto-cambio-enter-active, .foto-cambio-leave-active { transition: opacity 0.6s ease; }
 .foto-cambio-enter-from, .foto-cambio-leave-to { opacity: 0; }
 @media (min-width: 960px) {
   .ff-auth .auth-layout.con-foto { max-width: 1160px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .ff-auth .con-foto .auth-aside { min-height: 700px; padding: clamp(30px, 3.2vw, 48px); border-bottom: 1px solid var(--ff-border); border-right: 0; border-radius: 28px 0 0 28px; }
-  .ff-auth .con-foto .auth-foto { height: 78%; object-position: 50% 24%; }
-  .ff-auth .con-foto .auth-aside { --velo: linear-gradient(0deg, var(--ff-bg) 24%, color-mix(in srgb, var(--ff-bg) 86%, transparent) 38%, transparent 58%); }
+  .ff-auth .con-foto .auth-aside { min-height: 740px; padding: clamp(30px, 3.2vw, 48px); border-bottom: 1px solid var(--ff-border); border-right: 0; border-radius: 28px 0 0 28px; }
+  .ff-auth .con-foto .auth-foto { object-position: 50% 18%; }
+  .ff-auth .con-foto .auth-aside { --velo: linear-gradient(0deg, var(--ff-bg) 4%, color-mix(in srgb, var(--ff-bg) 84%, transparent) 36%, transparent 66%); }
   .ff-auth .con-foto .auth-aside h1 { font-size: clamp(2.3rem, 3.3vw, 2.95rem); }
   .ff-auth .con-foto :is(.features, .steps) { display: grid; text-align: left; }
   .ff-auth .con-foto :is(.feature, .step) div > span { color: color-mix(in srgb, #fff 72%, var(--ff-bg)); }

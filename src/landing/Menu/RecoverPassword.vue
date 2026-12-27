@@ -19,7 +19,7 @@
 <div class="auth-layout con-foto">
 <!-- PANEL IZQUIERDO -->
 <section class="auth-aside">
-<Transition name="foto-cambio"><img :key="String(isResetMode)" class="auth-foto" :src="isResetMode ? fotoCodigo : fotoCandado" alt="" width="1240" height="1560" fetchpriority="high"></Transition>
+<Transition name="foto-cambio"><img :key="String(isResetMode)" class="auth-foto" :src="isResetMode ? fotoCodigo : fotoCandado" alt="" width="1500" height="1875" fetchpriority="high"></Transition>
 <div class="aside-content">
 <h1>
 {{ isResetMode ? tx('Seis dígitos', 'Six digits') : tx('Vuelve a entrenar', 'Get back to training') }}
@@ -247,8 +247,8 @@ required
 </div>
 </template>
 <script setup lang="ts">
-import fotoCandado from '@/assets/portada/acceso/candado.webp';
-import fotoCodigo from '@/assets/portada/acceso/codigo.webp';
+import fotoCandado from '@/assets/portada/acceso/recuperar.webp';
+import fotoCodigo from '@/assets/portada/acceso/codigo-pista.webp';
 import FondoVivo from '@/landing/components/FondoVivo.vue';
 import { textoSeguro } from '@/utils/erroresApi';
 import {ref,onUnmounted} from 'vue';

@@ -16,6 +16,7 @@ import { validateImageFile } from '@/utils/security';
 import FfDialogo from '@/components/ui/FfDialogo.vue';
 import FfButton from '@/components/ui/FfButton.vue';
 import FfField from '@/components/ui/FfField.vue';
+import { escribirCorreo, escribirPersona } from '@/utils/escribir';
 
 type Sucursal = { ID_Gym: number; ID_Sede: number; Nombre_Gym: string; Nombre_Sede: string; Ciudad?: string; Estado?: string; Direccion?: string; Moneda?: string };
 type Tarifa = { ID_Precio: number; Nombre_Paquete: string; Precio: number; Periodo?: string };
@@ -113,9 +114,9 @@ const esCorreoReal = (correo: string) => {
   return true;
 };
 
-const nombreTitulo = (valor: string) => String(valor ?? '').toLocaleLowerCase('es-MX').replace(/(^|[\s'-])([\p{L}])/gu, (_, separador, letra) => separador + letra.toLocaleUpperCase('es-MX'));
+const nombreTitulo = escribirPersona;
 function normalizarCampo(campo: CampoNombre) { form[campo] = nombreTitulo(form[campo]); }
-function normalizarCorreo() { form.email = form.email.trim().toLowerCase(); }
+function normalizarCorreo() { form.email = escribirCorreo(form.email); }
 function limpiarCurp() { form.curp = String(form.curp).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 18); }
 
 
@@ -564,7 +565,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => (validarCurp(form.cur
               <div class="fields">
                 <div class="field">
                   <label>{{ tx('Correo electrónico', 'Email') }}</label>
-                  <input v-model="form.email" @blur="normalizarCorreo" :placeholder="tx('tu@correo.com', 'you@email.com')" type="email" required maxlength="255" autocomplete="email" :aria-invalid="!!erroresServidor.email" />
+                  <input v-model="form.email" @input="normalizarCorreo" @blur="normalizarCorreo" :placeholder="tx('tu@correo.com', 'you@email.com')" type="email" required maxlength="255" autocomplete="email" :aria-invalid="!!erroresServidor.email" />
                   <small v-if="erroresServidor.email" class="field-note invalid" role="alert">{{ erroresServidor.email }}</small>
                 </div>
                 <div class="field-row">
