@@ -7,11 +7,11 @@
  * reproduce los graves: solo vibra y ensucia lo demás.
  *
  * Sigue la línea de tiempo de SplashScreen.vue:
- *   0.00 s  punto blanco         → aire suave (Re4 + La4)
- *   0.33 s  el punto se ensancha → La4
- *   0.59 s                       → Re5
- *   0.85 s  se abren las cortinas→ Fa#5
- *   1.37 s  aparece FACTOR       → acorde Re5 + Fa#5 + La5, que se apaga antes del fundido (3.75 s)
+ *   0.00 s  la nube y el planeta → aire suave (Re4 + La4)
+ *   0.33 s  «Hola»               → La4
+ *   0.59 s  «Hello»              → Re5
+ *   0.85 s  «Olá»                → Fa#5
+ *   1.37 s  aparece SAHWA        → acorde Re5 + Fa#5 + La5, que se apaga antes del fundido (3.75 s)
  */
 
 /** f = Hz, t = inicio (s), d = duración (s), v = volumen relativo, tipo de timbre. */
