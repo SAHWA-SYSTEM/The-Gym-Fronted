@@ -12,7 +12,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 // splash que Android/Chrome genera desde el manifest se funda sin saltos con el de Vue.
 const THEME_COLOR = '#080808'
 
-// Servidor propio de SAHWA. Sin VITE_API_URL la página usa su misma dirección (CARPETA_SITIO del servidor): nunca otro proyecto.
+// Publicada, la página siempre llama a /api en su propia dirección: la reenvía worker/index.js (Cloudflare) o la atiende
+// el mismo servidor (CARPETA_SITIO). Con el servidor en otro dominio, los iPhone tiran la cookie y la sesión no dura.
+// VITE_API_URL queda para `npm run dev` y para el permiso de conexión de _headers.
 
 /**
  * Escribe en dist/_headers la dirección del servidor (y Stripe o Sentry solo si se usan): la página no puede
@@ -43,7 +45,7 @@ function permisosDeRed(env: Record<string, string>): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => ({
   define: {
-    'import.meta.env.VITE_API_URL': loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || command !== 'build'
+    'import.meta.env.VITE_API_URL': command !== 'build'
       ? JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || '')
       : 'globalThis.location.origin',
   },

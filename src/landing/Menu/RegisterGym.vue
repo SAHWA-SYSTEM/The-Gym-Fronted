@@ -3,7 +3,7 @@
 // Nunca pide tarjeta: los planes de pago se cobran después, en la página segura del proveedor de pagos.
 // Horarios y tarifas se completan dentro del panel («Prepara tu gimnasio»).
 import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import FondoVivo from '@/landing/components/FondoVivo.vue';
 import FfAlert from '@/components/ui/FfAlert.vue';
 import FfButton from '@/components/ui/FfButton.vue';
@@ -84,6 +84,15 @@ const errores = computed(() => {
 const error = (k: string) => ((intentado.value || visitado[k]) && errores.value[k]) || del[k] || '';
 
 const enviando = ref(false), fallo = ref(''), listo = ref(false);
+const inicial = computed(() => form.gimnasio.trim().charAt(0).toUpperCase());
+const pasos = computed(() => [
+  [tx('Horarios', 'Hours'), tx('Cuándo abre tu sucursal', 'When your location opens')],
+  [tx('Tarifas', 'Rates'), tx('Cuánto paga cada socio', 'What each member pays')],
+  [tx('Personal', 'Staff'), tx('Quién cobra y quién da clases', 'Who takes payments and who coaches')],
+]);
+const router = useRouter();
+// El correo pasa por el historial del navegador, nunca en la dirección.
+const irAEntrar = () => router.push({ name: 'login', state: { correo: form.email.trim().toLowerCase() } });
 const tarjeta = ref<HTMLElement | null>(null);
 async function enviar() {
   if (enviando.value) return;
@@ -126,11 +135,26 @@ async function enviar() {
     </header>
 
     <main class="auth-main">
-      <div ref="tarjeta" class="auth-panel gim">
+      <div ref="tarjeta" class="auth-panel gim" :class="{ listo }">
         <div v-if="listo" class="gim__listo" role="status">
+          <div class="gim__sello">
+            <i v-for="k in 3" :key="k" :style="{ animationDelay: `${k * 0.9}s` }" aria-hidden="true"></i>
+            <span><img v-if="logoUrl" :src="logoUrl" alt=""><b v-else aria-hidden="true">{{ inicial }}</b></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12.5 4 4 8-9" pathLength="1" /></svg>
+          </div>
           <h1>{{ tx('Tu gimnasio ya está registrado', 'Your gym is registered') }}</h1>
-          <p>{{ tx('Entra con tu correo y contraseña para agregar tus horarios, tarifas y personal.', 'Sign in with your email and password to add your hours, rates and staff.') }}</p>
-          <FfButton :to="{ name: 'login' }">{{ tx('Iniciar sesión', 'Sign in') }}</FfButton>
+          <p class="gim__quien"><strong>{{ form.gimnasio }}</strong><span>{{ plan.nombre() }}</span></p>
+          <div class="gim__sigue">
+            <h2>{{ tx('Ya adentro, prepáralo en tres pasos', 'Once inside, set it up in three steps') }}</h2>
+            <ol>
+              <li v-for="(p, k) in pasos" :key="k"><b>{{ k + 1 }}</b><div><strong>{{ p[0] }}</strong><small>{{ p[1] }}</small></div></li>
+            </ol>
+          </div>
+          <button type="button" class="auth-submit" @click="irAEntrar">
+            {{ tx('Iniciar sesión', 'Sign in') }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+          </button>
+          <small class="gim__con">{{ tx('Entras con', 'You sign in with') }} <b>{{ form.email.trim().toLowerCase() }}</b></small>
         </div>
 
         <template v-else>
@@ -202,7 +226,7 @@ async function enviar() {
 .ff-auth .topbar { max-width: calc(1120px + 2 * var(--ff-gutter)); }
 .ff-auth .gim { max-width: 1120px; }
 .gim__cab { display: grid; gap: 22px; margin-bottom: 30px; }
-.gim h1 { margin: 0; font: 400 clamp(2.4rem, 5vw, 3.8rem) / 1.04 var(--ff-font-display); text-transform: uppercase; text-wrap: balance; }
+.gim h1 { margin: 0; font: 400 clamp(2.4rem, 5vw, 3.8rem) / 1.18 var(--ff-font-display); text-transform: uppercase; text-wrap: balance; }
 .gim__form { display: grid; gap: 36px clamp(28px, 4.5vw, 60px); align-items: start; }
 .gim__datos { display: grid; gap: 34px; min-width: 0; }
 fieldset { display: grid; gap: 18px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -234,8 +258,36 @@ legend, .gim h2 { margin: 0 0 16px; padding: 0; color: var(--ff-text); font: 700
 .gim__lista .activo, .gim__lista .activo small { color: var(--ff-on-primary); }
 .gim__lista .activo { border-color: var(--ff-primary); background: var(--ff-primary); }
 .gim__lista .activo input { accent-color: var(--ff-on-primary); }
-.gim__listo { display: grid; justify-items: start; gap: 18px; max-width: 620px; padding: 20px 0; }
-.gim__listo p { margin: 0; color: var(--ff-text-2); line-height: 1.6; }
+/* Registro terminado: el logotipo o la inicial con su palomita y lo que sigue */
+.ff-auth .gim.listo { --luz: var(--ld-menta); max-width: 540px; overflow: hidden; background: radial-gradient(90% 300px at 50% 0%, color-mix(in srgb, var(--luz) 24%, transparent), transparent), color-mix(in srgb, var(--luz) 4%, var(--ff-bg-raised)); }
+.gim__listo { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.gim__listo > * { animation: gim-sube 0.7s var(--ff-ease-out) both; }
+.gim__listo > :nth-child(n + 2) { animation-delay: 0.15s; }
+.gim__listo > :nth-child(n + 4) { animation-delay: 0.3s; }
+.gim__sello { position: relative; display: grid; place-items: center; width: 108px; height: 108px; margin: 14px 0 12px; }
+.gim__sello i { position: absolute; inset: 0; border: 2px solid var(--luz); border-radius: 34px; opacity: 0; animation: gim-onda 2.7s ease-out infinite; }
+.gim__sello span { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 34px; color: var(--ld-tinta); background: linear-gradient(150deg, var(--ld-menta), var(--ld-azul)); }
+.gim__sello span b { font: 400 3.6rem/1 var(--ff-font-display); }
+.gim__sello img { width: 100%; height: 100%; object-fit: cover; }
+.gim__sello svg { position: absolute; right: -12px; bottom: -10px; padding: 9px; border: 4px solid var(--ff-bg-raised); border-radius: 50%; color: var(--ld-tinta); background: #fff; box-sizing: content-box; width: 20px; }
+.gim__sello path { stroke-dasharray: 1; animation: gim-traza 0.5s 0.6s ease-out both; }
+.gim .gim__listo h1 { font-size: clamp(2.1rem, 8.4vw, 3rem); }
+.gim__quien { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 0; }
+.gim__quien strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+.gim__quien span { padding: 6px 12px; border-radius: 99px; color: var(--luz); background: color-mix(in srgb, var(--luz) 15%, transparent); font-size: 0.88rem; font-weight: 600; }
+.gim__sigue { width: 100%; margin: 12px 0 8px; padding: 20px; border-radius: 22px; background: color-mix(in srgb, var(--ff-bg) 62%, transparent); text-align: left; }
+.gim .gim__sigue h2 { margin: 0 0 16px; font-size: 1.02rem; }
+.gim__sigue ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.gim__sigue li { position: relative; display: flex; align-items: center; gap: 14px; padding-bottom: 16px; }
+.gim__sigue li:last-child { padding: 0; }
+.gim__sigue li:not(:last-child)::before { content: ''; position: absolute; left: 18px; top: 38px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--luz) 34%, transparent); }
+.gim__sigue li > b { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 13px; color: var(--luz); background: color-mix(in srgb, var(--luz) 16%, transparent); font-weight: 700; }
+.gim__sigue li div { display: grid; gap: 1px; min-width: 0; }
+.gim__con { overflow-wrap: anywhere; }
+.gim__con b { color: var(--ff-text); font-weight: 600; }
+@keyframes gim-sube { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes gim-onda { from { opacity: 0.7; transform: none; } to { opacity: 0; transform: scale(1.7); } }
+@keyframes gim-traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (min-width: 620px) { .gim__dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .gim__form { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr); } .gim__plan { position: sticky; top: 20px; } }
 </style>

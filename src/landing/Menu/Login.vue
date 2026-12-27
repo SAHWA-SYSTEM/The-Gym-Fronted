@@ -56,6 +56,7 @@ const elegirCuenta = (clave: string) => { cuentaElegida.value = clave; void hand
 const olvidarCuentas = () => { cuentas.value = []; cuentaElegida.value = ''; pideCodigo2fa.value = false; codigo2fa.value = '' }
 const showPassword = ref(false)
 const errorMessage = ref('')
+const aviso = ref('')
 const successMessage = ref('')
 const loading = ref(false)
 // Equipo compartido (recepción): se recuerda por dispositivo; al cerrar sesión desvincula el push del usuario.
@@ -64,10 +65,15 @@ const equipoCompartido = ref(esEquipoCompartido())
 // Aviso de sesión vencida: lo deja src/utils/sesionCaducada.ts antes de redirigir aquí.
 if (sessionStorage.getItem(CLAVE_AVISO_SESION_EXPIRADA)) {
   sessionStorage.removeItem(CLAVE_AVISO_SESION_EXPIRADA)
-  errorMessage.value = tx('Tu sesión expiró por seguridad. Inicia sesión de nuevo.', 'Your session expired for security. Please sign in again.')
+  aviso.value = tx('Tu sesión expiró por seguridad. Inicia sesión de nuevo.', 'Your session expired for security. Please sign in again.')
 }
 
+// Recién registrado: el correo ya viene escrito. Viaja en el historial, nunca en la dirección.
+const recien = typeof window.history.state?.correo === 'string' ? window.history.state.correo as string : ''
+if (recien) email.value = recien
+
 const clearMessages = () => {
+  aviso.value = ''
   errorMessage.value = ''
   successMessage.value = ''
 }
@@ -218,8 +224,8 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <div class="ff-auth luz-sol">
-    <FondoVivo :tono="['coral', 'sol']" />
+  <div class="ff-auth luz-menta">
+    <FondoVivo :tono="['menta', 'azul']" />
     <header class="topbar">
       <router-link :to="{name:'home'}" class="brand" :aria-label="tx('SAHWA - Inicio', 'SAHWA - Home')">
         <img src="../../assets/logo-sahwa.svg" alt="SAHWA" class="brand-logo">
@@ -236,7 +242,10 @@ const handleSubmit = async () => {
     <main class="auth-main">
       <div class="auth-layout con-foto">
         <section class="auth-aside">
-          <img class="auth-foto" src="@/assets/portada/acceso/login.webp" alt="" width="1600" height="2000" fetchpriority="high">
+          <picture>
+            <source media="(max-width: 959px)" srcset="@/assets/portada/acceso/login-movil.webp" width="1300" height="910">
+            <img class="auth-foto" src="@/assets/portada/acceso/login.webp" alt="" width="1400" height="1750" fetchpriority="high">
+          </picture>
           <div class="aside-content">
             <h1>
               {{ tx('Entrena, reserva', 'Train, book') }}
@@ -291,6 +300,13 @@ const handleSubmit = async () => {
               <p>{{ tx('Qué gusto verte de nuevo.', 'Good to see you again.') }}</p>
             </div>
             <form class="auth-form" @submit.prevent="handleSubmit">
+              <div v-if="aviso" class="alert alert-aviso" role="status">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M12 7v5.2l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>{{ aviso }}</span>
+              </div>
               <div class="input-group">
                 <label for="email">{{ tx('Correo o celular', 'Email or phone') }}</label>
                 <div class="input-wrapper">
@@ -396,10 +412,16 @@ const handleSubmit = async () => {
                   <path d="M5 12h14M14 7l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
-              <div class="auth-alt">
-                <span class="alt-pregunta">{{ tx('¿Aún no tienes cuenta?', 'No account yet?') }}</span>
-                <router-link :to="{ name: 'record' }">{{ tx('Soy socio', 'I am a member') }}</router-link>
-                <router-link :to="{ name: 'registrar-gimnasio' }">{{ tx('Tengo un gimnasio', 'I have a gym') }}</router-link>
+              <div class="auth-nuevos">
+                <span>{{ tx('¿Aún no tienes cuenta?', 'No account yet?') }}</span>
+                <router-link :to="{ name: 'record' }">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/></svg>
+                  {{ tx('Soy socio', 'I am a member') }}
+                </router-link>
+                <router-link :to="{ name: 'registrar-gimnasio' }">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></svg>
+                  {{ tx('Tengo un gimnasio', 'I have a gym') }}
+                </router-link>
               </div>
             </form>
             <div class="pwa-install-slot">

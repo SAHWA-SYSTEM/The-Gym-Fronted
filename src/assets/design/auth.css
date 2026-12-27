@@ -88,7 +88,7 @@
 
 /* ---------- Foto con mensaje (escritorio) ---------- */
 .ff-auth .auth-aside { display: none; }
-.ff-auth .auth-aside h1 { margin: 0; font: 400 clamp(2.6rem, 4.2vw, 3.9rem) / 1.04 var(--ff-font-display); text-transform: uppercase; }
+.ff-auth .auth-aside h1 { margin: 0; font: 400 clamp(2.6rem, 4.2vw, 3.9rem) / 1.2 var(--ff-font-display); text-transform: uppercase; }
 .ff-auth .auth-aside h1 span { display: block; color: var(--ff-primary-ink); }
 .ff-auth .aside-description { max-width: 40ch; margin: 14px 0 0; color: color-mix(in srgb, var(--ff-primary-ink) 34%, #fff); font-size: 1.05rem; line-height: 1.55; }
 .ff-auth .features,
@@ -103,7 +103,7 @@
 
 /* ---------- Con imagen: a todo lo ancho detrás de la hoja en celular y a su lado en computadora ----------
    --luz es el color de la foto: el mismo que ilumina el fondo, la hoja y los detalles del formulario. */
-.ff-auth.luz-sol { --luz: color-mix(in oklab, var(--ld-sol) 34%, var(--ld-coral)); }
+.ff-auth.luz-menta { --luz: color-mix(in oklab, var(--ld-azul) 24%, var(--ld-menta)); }
 .ff-auth.luz-rosa { --luz: var(--ld-rosa); }
 .ff-auth.luz-coral { --luz: var(--ld-coral); }
 .ff-auth .con-foto { max-width: none; min-height: 100%; grid-template-rows: auto 1fr; }
@@ -113,6 +113,7 @@
   background: var(--ff-bg);
 }
 .ff-auth .con-foto .auth-foto { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--foco, 12%); animation: ff-auth-foto 1.6s var(--ff-ease-out) both, ff-auth-respira 16s 1.6s ease-in-out infinite alternate; }
+.ff-auth.luz-menta { --foco: 46%; }
 .ff-auth.luz-rosa { --foco: 30%; }
 .ff-auth.luz-coral { --foco: 22%; }
 .ff-auth .con-foto .auth-aside::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--ff-bg) 88%, transparent), color-mix(in srgb, var(--ff-bg) 34%, transparent) 46%, transparent 66%, color-mix(in srgb, var(--ff-bg) 58%, transparent)); }
@@ -207,7 +208,10 @@
 .ff-auth .forgot-link { font-size: var(--ff-text-sm); }
 /* Casilla "Equipo compartido" del login */
 .ff-auth .shared-device { display: flex; align-items: flex-start; gap: var(--ff-space-3); cursor: pointer; color: var(--ff-text-2); font-size: var(--ff-text-sm); line-height: 1.4; }
-.ff-auth .shared-device input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ff-primary); cursor: pointer; }
+.ff-auth .shared-device input { appearance: none; position: relative; flex: none; width: 46px; height: 28px; margin: -3px 0 0; border-radius: 99px; background: var(--ff-surface-3); cursor: pointer; transition: background-color 0.2s ease; }
+.ff-auth .shared-device input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ff-text-2); transition: transform 0.25s var(--ff-ease-out), background-color 0.2s ease; }
+.ff-auth .shared-device input:checked { background: var(--luz, var(--ff-primary)); }
+.ff-auth .shared-device input:checked::before { background: var(--ld-tinta); transform: translateX(18px); }
 .ff-auth .shared-device input:focus-visible { outline: none; box-shadow: var(--ff-focus-ring); }
 .ff-auth .shared-device span { display: grid; gap: 2px; }
 .ff-auth .shared-device strong { color: var(--ff-text); font-weight: 600; }
@@ -284,6 +288,8 @@
 }
 .ff-auth .alert svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
 .ff-auth .alert-error { color: color-mix(in srgb, var(--ff-danger) 35%, #fff); background: var(--ff-danger-soft); border-color: color-mix(in srgb, var(--ff-danger) 35%, transparent); }
+.ff-auth .alert-aviso { color: #fff; background: color-mix(in srgb, var(--luz) 16%, var(--ff-bg)); border-color: color-mix(in srgb, var(--luz) 42%, transparent); }
+.ff-auth .alert-aviso svg { color: var(--luz); }
 .ff-auth .alert-success { color: color-mix(in srgb, var(--ff-success) 40%, #fff); background: var(--ff-success-soft); border-color: color-mix(in srgb, var(--ff-success) 35%, transparent); }
 
 /* ---------- Botón principal ---------- */
@@ -293,25 +299,23 @@
   justify-content: center;
   gap: var(--ff-space-2);
   width: 100%;
-  --canto: 5px;
   min-height: 56px;
-  margin-bottom: 5px;
   padding: 0 var(--ff-space-6);
   border: 0;
   border-radius: 16px;
   color: var(--ff-on-primary);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ff-primary) 90%, #fff), var(--ff-primary) 60%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 var(--canto) 0 color-mix(in srgb, var(--ff-primary) 50%, #000);
+  background: var(--ff-primary);
+  box-shadow: 0 16px 34px -18px color-mix(in srgb, var(--luz, var(--ff-primary)) 80%, transparent);
   font: 700 var(--ff-text-base) / 1 var(--ff-font-body);
   cursor: pointer;
   transition: transform var(--ff-dur-fast) var(--ff-ease-out), box-shadow var(--ff-dur-fast) var(--ff-ease-out);
 }
 .ff-auth .auth-submit svg { flex: none; width: 18px; height: 18px; transition: transform var(--ff-dur-base) var(--ff-ease-out); }
-.ff-auth .auth-submit:hover:not(:disabled) { --canto: 7px; transform: translateY(-2px); }
+.ff-auth .auth-submit:hover:not(:disabled) { transform: translateY(-2px); }
 .ff-auth .auth-submit:hover:not(:disabled) svg { transform: translateX(3px); }
-.ff-auth .auth-submit:active:not(:disabled) { --canto: 0px; transform: translateY(5px); }
+.ff-auth .auth-submit:active:not(:disabled) { transform: scale(0.985); }
 .ff-auth .auth-submit:focus-visible { outline: 3px solid var(--ff-primary-ink); outline-offset: 4px; }
-.ff-auth .auth-submit:disabled { --canto: 3px; color: var(--ff-text-2); background: var(--ff-surface-3); cursor: not-allowed; }
+.ff-auth .auth-submit:disabled { box-shadow: none; color: var(--ff-text-2); background: var(--ff-surface-3); cursor: not-allowed; }
 .ff-auth .button-state { display: inline-flex; align-items: center; gap: var(--ff-space-2); }
 .ff-auth .spinner {
   width: 18px;
@@ -360,7 +364,16 @@
 .ff-auth .forgot-link:focus-visible,
 .ff-auth .link-btn:focus-visible { outline: none; border-radius: 4px; box-shadow: var(--ff-focus-ring); }
 
-/* Botón discreto "Instalar app" (PWA); vacío cuando no aplica */
+/* Dos caminos para quien todavía no tiene cuenta */
+.ff-auth .auth-nuevos { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; }
+.ff-auth .auth-nuevos span { display: flex; grid-column: 1 / -1; align-items: center; gap: 14px; margin-block: 6px 4px; color: var(--ff-text-2); font-size: var(--ff-text-sm); }
+.ff-auth .auth-nuevos span::before, .ff-auth .auth-nuevos span::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--luz) 24%, var(--ff-border)); }
+.ff-auth .auth-nuevos a { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 8px 12px; border-radius: 16px; color: #fff; background: color-mix(in srgb, var(--luz) 13%, var(--ff-bg)); font-size: 0.95rem; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color 0.2s ease; }
+.ff-auth .auth-nuevos a:hover { background: color-mix(in srgb, var(--luz) 24%, var(--ff-bg)); }
+.ff-auth .auth-nuevos a:focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; }
+.ff-auth .auth-nuevos svg { flex: none; width: 21px; height: 21px; color: var(--luz); }
+
+/* Botón discreto "Instalar app (PWA); vacío cuando no aplica */
 .ff-auth .pwa-install-slot { display: flex; flex-direction: column; align-items: center; color: var(--ff-text-2, rgba(255, 255, 255, 0.72)); }
 .ff-auth .pwa-install-slot:empty { display: none; }
 

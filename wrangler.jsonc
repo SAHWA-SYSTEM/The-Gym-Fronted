@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "sahwa-gym",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  // Conserva las variables escritas en el panel de Cloudflare.
+  "keep_vars": true,
+  "vars": { "SERVIDOR": "https://the-gym-backend-production.up.railway.app" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+}
