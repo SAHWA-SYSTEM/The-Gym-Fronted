@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { monedaActual, regionActual } from '@/utils/region';
+import { monedaActual, regionActual, ahoraLocal, enMexico } from '@/utils/region';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
 import FfMenuSecciones from '@/components/ui/FfMenuSecciones.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
@@ -445,7 +445,7 @@ const nombreCompleto = computed(() =>
 const calcularEdad = (iso: string): number | null => {
   const [y = 0, m = 0, d = 0] = (iso || '').split('-').map(Number);
   if (!y || !m || !d) return null;
-  const hoy = new Date();
+  const hoy = ahoraLocal();
   let edad = hoy.getFullYear() - y;
   const mesActual = hoy.getMonth() + 1;
   if (mesActual < m || (mesActual === m && hoy.getDate() < d)) edad--;
@@ -485,10 +485,10 @@ const onPhoneInput = (e: Event) => {
   input.value = form.celular;
 };
 
-// Solo dígitos en el código postal
+// En México son 5 dígitos; en otros países puede llevar letras
 const onPostalInput = (e: Event) => {
   const input = e.target as HTMLInputElement;
-  form.codigoPostal = input.value.replace(/\D/g, '').slice(0, 5);
+  form.codigoPostal = (enMexico() ? input.value.replace(/\D/g, '').slice(0, 5) : input.value.toUpperCase().replace(/[^A-Z0-9 -]/g, '').slice(0, 12));
   input.value = form.codigoPostal;
 };
 
@@ -573,7 +573,7 @@ const esEn = () => currentLang.value === 'en';
 const v = useLiveValidation({
   celular: () => reglaCelular(form.celular, esEn()),
   email: () => reglaCorreo(form.email, esEn()),
-  codigoPostal: () => (!form.codigoPostal || /^\d{5}$/.test(form.codigoPostal) ? '' : (esEn() ? `Postal code has 5 digits (${form.codigoPostal.length}/5).` : `El código postal tiene 5 dígitos (${form.codigoPostal.length}/5).`)),
+  codigoPostal: () => (!form.codigoPostal || !enMexico() || /^\d{5}$/.test(form.codigoPostal) ? '' : (esEn() ? `Postal code has 5 digits (${form.codigoPostal.length}/5).` : `El código postal tiene 5 dígitos (${form.codigoPostal.length}/5).`)),
   password: () => (form.password && form.password.length < 8 ? (esEn() ? `${8 - form.password.length} more characters needed (min. 8).` : `Faltan ${8 - form.password.length} caracteres (mínimo 8).`) : ''),
   confirmPassword: () => ((form.password || form.confirmPassword) && form.confirmPassword !== form.password ? (esEn() ? 'Passwords do not match.' : 'Las contraseñas no coinciden.') : ''),
   passwordActual: () => ((form.password || form.confirmPassword) && !form.passwordActual ? t.value.currentPasswordMissingMsg : ''),
@@ -915,7 +915,7 @@ const diasRestantes = computed(() => {
   if (!form.fechaCorte) return null;
   const corte = new Date(`${form.fechaCorte.slice(0, 10)}T00:00:00`);
   if (isNaN(corte.getTime())) return null;
-  const hoy = new Date();
+  const hoy = ahoraLocal();
   hoy.setHours(0, 0, 0, 0);
   return Math.round((corte.getTime() - hoy.getTime()) / 86400000);
 });
@@ -1121,7 +1121,7 @@ onUnmounted(() => {
               </label>
               <label class="pf-field">
                 <span>{{ t.postalCodeLabel }}</span>
-                <input :value="form.codigoPostal" v-bind="v.bind('codigoPostal')" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" :placeholder="t.postalCodePlaceholder" @input="onPostalInput" />
+                <input :value="form.codigoPostal" v-bind="v.bind('codigoPostal')" type="text" :inputmode="enMexico() ? 'numeric' : 'text'" :maxlength="enMexico() ? 5 : 12" autocomplete="postal-code" :placeholder="t.postalCodePlaceholder" @input="onPostalInput" />
                 <small v-if="v.error('codigoPostal')" class="lv-msg">{{ v.error('codigoPostal') }}</small>
               </label>
             </div>

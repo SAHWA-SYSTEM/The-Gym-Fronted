@@ -1,4 +1,5 @@
 <script setup>
+import { ahoraLocal } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { reactive, ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useLang } from '../useLang.js';
@@ -158,7 +159,7 @@ const listo = ref(false);
 const guardando = ref(false);
 const guardado = ref(false);
 const semilla = ref(0);
-const activeDayIdx = ref((new Date().getDay() + 6) % 7); // se abre en hoy
+const activeDayIdx = ref((ahoraLocal().getDay() + 6) % 7); // se abre en hoy
 const checkedItems = ref({});
 
 const campos = computed(() => {
@@ -185,7 +186,7 @@ const calcularEdadDesdeNacimiento = (fechaNac) => {
   const mo = Number(m[2]);
   const d = Number(m[3]);
   if (!y || !mo || !d) return null;
-  const hoy = new Date();
+  const hoy = ahoraLocal();
   let edad = hoy.getFullYear() - y;
   const mesActual = hoy.getMonth() + 1;
   const diaActual = hoy.getDate();
@@ -352,7 +353,7 @@ const guardarLocal = () => {
       semilla: semilla.value,
       activeDayIdx: activeDayIdx.value,
       checkedItems: checkedItems.value,
-      fecha: new Date().toDateString()
+      fecha: ahoraLocal().toDateString()
     }));
   } catch { /* ignorar */ }
 };
@@ -417,7 +418,7 @@ onMounted(async () => {
       }
       semilla.value = Number(previo.semilla) || 0;
       // El agua y lo que comió son del día: no se arrastran al siguiente.
-      if (previo.fecha !== new Date().toDateString()) { form.waterLiters = null; form.mealsSummary = ''; }
+      if (previo.fecha !== ahoraLocal().toDateString()) { form.waterLiters = null; form.mealsSummary = ''; }
       checkedItems.value = previo.checkedItems || {};
     }
   } catch { /* ignorar */ }

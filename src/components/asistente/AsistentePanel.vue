@@ -91,15 +91,17 @@ function paraLeer(r: Pick<RespuestaAsistente, 'texto' | 'lista' | 'opciones'>): 
 
 /* ── Conversación ── */
 const sugerencias = computed<OpcionRespuesta[]>(() => {
-  const s = (es: string, en: string) => ({ texto: tx(es, en), mensaje: tx(es, en) });
-  if (formularioAbierto) return [s('Ayúdame a llenar', 'Help me fill this'), ...porRol(s).slice(0, 2)];
-  return porRol(s);
+  if (!formularioAbierto) return porRol();
+  const llenar = tx('Ayúdame a llenar', 'Help me fill this');
+  return [{ texto: llenar, mensaje: llenar }, ...porRol().slice(0, 2)];
 });
-function porRol(s: (es: string, en: string) => OpcionRespuesta): OpcionRespuesta[] {
+/** Órdenes exactas: se entienden igual en cualquier idioma. */
+function porRol(): OpcionRespuesta[] {
+  const s = (es: string, en: string, orden: string, datos = {}) => ({ texto: tx(es, en), mensaje: `/${orden} ${JSON.stringify(datos)}` });
   const rol = asistente.estado?.rol;
-  if (rol === 'MEMBER') return [s('¿Cuándo vence mi membresía?', 'When does my membership expire?'), s('Clases disponibles', 'Available classes'), s('Productos', 'Products')];
-  if (rol === 'GYM_COACH') return [s('Mis tareas', 'My tasks'), s('Clases de hoy', "Today's classes"), s('Asistencias de hoy', "Today's check-ins")];
-  return [s('Resumen de hoy', "Today's summary"), s('Socios por vencer', 'Expiring members'), s('Registrar cliente', 'Register a member')];
+  if (rol === 'MEMBER') return [s('¿Cuándo vence mi membresía?', 'When does my membership expire?', 'mi_membresia'), s('Clases disponibles', 'Available classes', 'clases_disponibles'), s('Productos', 'Products', 'productos')];
+  if (rol === 'GYM_COACH') return [s('Mis tareas', 'My tasks', 'mis_tareas'), s('Clases de hoy', "Today's classes", 'clases_hoy'), s('Asistencias de hoy', "Today's check-ins", 'asistencias_hoy')];
+  return [s('Resumen de hoy', "Today's summary", 'resumen_dia'), s('Socios por vencer', 'Expiring members', 'socios_por_vencer'), s('Registrar cliente', 'Register a member', 'ir', { ruta: 'register-clients' })];
 }
 
 async function alFinal() {
@@ -119,7 +121,7 @@ let pendiente: Record<string, unknown> | undefined;
 /** Socio del que se viene hablando; dura hasta que se hable de otro. */
 let contexto: { socio: number } | undefined;
 const plano = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const ORDINALES = [/^(?:primer[oa]?|uno|una|1|first)$/, /^(?:segund[oa]|dos|2|second)$/, /^(?:tercer[oa]?|tres|3|third)$/, /^(?:cuart[oa]|cuatro|4|fourth)$/, /^(?:quint[oa]|cinco|5|fifth)$/, /^(?:sext[oa]|seis|6|sixth)$/];
+const ORDINALES = [/^(?:primer[oa]?|uno|una|1|first|primeir[oa]|um|premiere?|un)$/, /^(?:segund[oa]|dos|2|second|dois|deuxieme|deux)$/, /^(?:tercer[oa]?|tres|3|third|terceir[oa]|troisieme|trois)$/, /^(?:cuart[oa]|cuatro|4|fourth)$/, /^(?:quint[oa]|cinco|5|fifth)$/, /^(?:sext[oa]|seis|6|sixth)$/];
 /** «El segundo» o el nombre de una de las opciones que Fito acaba de dar. */
 function elegida(dicho: string, r?: Partial<RespuestaAsistente>): string | undefined {
   if (!r || r.pendiente?.falta) return undefined;
@@ -131,10 +133,11 @@ function elegida(dicho: string, r?: Partial<RespuestaAsistente>): string | undef
   const iguales = o.filter((x) => plano(x.texto) === t || (t.length > 2 && plano(x.texto).startsWith(`${t} `)));
   return iguales.length === 1 ? iguales[0]!.mensaje : undefined;
 }
-const CALLATE = /^(?:c[aá]llate|silencio|shh+|ya no hables|deja de hablar|be quiet|stop talking|shut up)(?: fito)?(?: por favor)?[.!]*$/i;
-const REPITE = /^(?:repite|rep[ií]telo|otra vez|qu[eé] dijiste|no te (?:o[ií]|escuch[eé])|repeat|say (?:it|that) again)[.!?]*$/i;
+const CALLATE = /^(?:c[aá]llate|silencio|shh+|ya no hables|deja de hablar|sil[eê]ncio|cala(?: a boca)?|para de falar|tais-toi|be quiet|stop talking|shut up)(?: fito)?(?: por favor)?[.!]*$/i;
+const REPITE = /^(?:repite|rep[ií]telo|otra vez|qu[eé] dijiste|repete|de novo|r[eé]p[eè]te|encore une fois|no te (?:o[ií]|escuch[eé])|repeat|say (?:it|that) again)[.!?]*$/i;
 
-async function enviar(mensaje = texto.value, { porVoz = false, boton = false } = {}) {
+/** Un botón manda una orden exacta para el servidor; `dicho` es lo que se lee en la plática. */
+async function enviar(mensaje = texto.value, { porVoz = false, boton = false, dicho: leido = '' } = {}) {
   mensaje = mensaje.trim();
   if (!mensaje || pensando.value) return;
   if (!porVoz) terminarVoz();
@@ -145,7 +148,7 @@ async function enviar(mensaje = texto.value, { porVoz = false, boton = false } =
   sentir();
   if (CALLATE.test(mensaje)) { terminarVoz(); return; }
   const anterior = [...mensajes.value].reverse().find((m) => !m.mia && !m.error);
-  agregar({ mia: true, texto: mensaje });
+  agregar({ mia: true, texto: leido || mensaje });
   if (anterior && REPITE.test(mensaje)) {
     agregar({ mia: false, texto: anterior.texto, lista: anterior.lista, opciones: anterior.opciones, ir: anterior.ir, socio: anterior.socio });
     if (porVoz) responderHablando(paraLeer(anterior));
@@ -155,7 +158,7 @@ async function enviar(mensaje = texto.value, { porVoz = false, boton = false } =
   try {
     // Llenar formularios se resuelve aquí mismo: esos datos no salen del dispositivo. Si el servidor espera una respuesta, es para él.
     const opcion = boton || llenando || formulario.guiando() ? undefined : elegida(mensaje, anterior);
-    const llenado = opcion || (pendiente?.falta && !boton) ? null : await formulario.atender(mensaje);
+    const llenado = opcion || mensaje.startsWith('/') || (pendiente?.falta && !boton) ? null : await formulario.atender(mensaje);
     if (llenado) {
       pendiente = undefined;
       llenando = true;
@@ -249,7 +252,7 @@ const puedeIr = (ruta: string) => destino(ruta) !== null;
 const ultima = computed(() => [...mensajes.value].reverse().find((m) => !m.mia) ?? null);
 const dicho = computed(() => [...mensajes.value].reverse().find((m) => m.mia)?.texto ?? '');
 const sinMicrofono = computed(() => !conVoz.value || !vozDisponible() || Boolean(aviso.value));
-const tocarOpcion = (mensaje: string) => enviar(mensaje, { boton: true, porVoz: props.mini && conVoz.value });
+const tocarOpcion = (mensaje: string, leido: string) => enviar(mensaje, { boton: true, dicho: leido, porVoz: props.mini && conVoz.value });
 function revisar() {
   enVentana.value = false;
   const m = ultima.value;
@@ -334,12 +337,12 @@ onUnmounted(() => {
         <h3>{{ tx('¡Hola! Soy Fito', "Hi! I'm Fito") }}</h3>
         <p>{{ conVoz ? tx('Háblame o escríbeme. Te respondo, te guío y preparo lo que necesites.', "Talk or type to me. I'll answer, guide you and prepare what you need.") : tx('Escríbeme. Te respondo, te guío y preparo lo que necesites.', "Type to me. I'll answer, guide you and prepare what you need.") }}</p>
         <div v-if="props.avisos.length" class="asis-avisos">
-          <button v-for="a in props.avisos" :key="a.texto" type="button" @click="enviar(a.mensaje, { boton: true })">
+          <button v-for="a in props.avisos" :key="a.texto" type="button" @click="enviar(a.mensaje, { boton: true, dicho: a.texto })">
             {{ a.texto }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
           </button>
         </div>
         <div class="asis-opciones">
-          <button v-for="s in sugerencias" :key="s.texto" type="button" @click="enviar(s.mensaje, { boton: true })">{{ s.texto }}</button>
+          <button v-for="s in sugerencias" :key="s.texto" type="button" @click="enviar(s.mensaje, { boton: true, dicho: s.texto })">{{ s.texto }}</button>
         </div>
       </div>
 
@@ -350,12 +353,12 @@ onUnmounted(() => {
         </dl>
         <ul v-else-if="m.lista?.length" class="asis-lista">
           <li v-for="(l, i) in m.lista" :key="i">
-            <component :is="l.mensaje ? 'button' : 'div'" :type="l.mensaje ? 'button' : undefined" :disabled="l.mensaje ? pensando : undefined" @click="l.mensaje && enviar(l.mensaje, { boton: true })"><strong>{{ l.titulo }}</strong><small v-if="l.detalle">{{ l.detalle }}</small></component>
+            <component :is="l.mensaje ? 'button' : 'div'" :type="l.mensaje ? 'button' : undefined" :disabled="l.mensaje ? pensando : undefined" @click="l.mensaje && enviar(l.mensaje, { boton: true, dicho: l.titulo })"><strong>{{ l.titulo }}</strong><small v-if="l.detalle">{{ l.detalle }}</small></component>
           </li>
         </ul>
         <AsistenteContacto v-if="m.socio" :socio="m.socio" :puede-ir="puedeIr" @ir="irA" />
         <div v-if="m.opciones?.length" class="asis-opciones">
-          <button v-for="o in m.opciones" :key="o.mensaje" type="button" :disabled="pensando" @click="enviar(o.mensaje, { boton: true })">{{ o.texto }}</button>
+          <button v-for="o in m.opciones" :key="o.mensaje" type="button" :disabled="pensando" @click="enviar(o.mensaje, { boton: true, dicho: o.texto })">{{ o.texto }}</button>
         </div>
         <FfButton v-if="m.ir && destino(m.ir.ruta)" class="asis-ir" tamano="sm" variante="secundario" @click="irA(m.ir.ruta)">
           {{ tx(`Ir a ${m.ir.texto}`, `Go to ${m.ir.texto}`) }}

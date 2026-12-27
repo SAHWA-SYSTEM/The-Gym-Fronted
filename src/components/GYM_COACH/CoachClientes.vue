@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { zonaActual } from '@/utils/region';
+import { zonaActual, ahoraLocal } from '@/utils/region';
 import { enlaceWhatsApp } from '@/utils/whatsapp';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue'
 import FfSelector from '@/components/ui/FfSelector.vue'
@@ -136,7 +136,7 @@ const visitaTexto = (iso: string | null) => { const d = diasSinVenir(iso); retur
 /* ---------- Reporte mensual PDF ---------- */
 const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const mesesReporte = computed(() => [0, 1].map((atras) => {
-  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - atras)
+  const d = ahoraLocal(); d.setDate(1); d.setMonth(d.getMonth() - atras)
   return { k: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, l: `${MESES_L[d.getMonth()]} ${d.getFullYear()}` }
 }))
 const mesReporte = ref(mesesReporte.value[0]!.k)

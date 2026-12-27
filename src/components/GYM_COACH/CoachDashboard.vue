@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIOMETRIA } from '@/config/funciones';
 import { regionActual, zonaActual } from '@/utils/region';
 import { textoSeguro } from '@/utils/erroresApi';
 // Inicio del entrenador. Protagonista: su siguiente clase con el pase de lista a un toque.
@@ -172,8 +173,8 @@ const atencionTotal = computed(() => k.value?.atencion_total ?? datos.value?.ate
             <li><b>{{ cargando ? '–' : (k?.sesiones_7d ?? 0) }}</b> {{ (k?.sesiones_7d ?? 0) === 1 ? tx('sesión en 7 días', 'session in 7 days') : tx('sesiones en 7 días', 'sessions in 7 days') }}</li>
           </ul>
           <div class="db-hero-acc">
-            <FfButton @click="abrirRapido('rostro')"><template #icono><CoachIcono :d="ICON.rostro" :tam="18" /></template>{{ sesionRapida ? tx('Pasar lista', 'Take attendance') : tx('Probar facial', 'Try face scan') }}</FfButton>
-            <FfButton variante="secundario" @click="abrirRapido('qr')"><template #icono><CoachIcono :d="ICON.qr" :tam="18" /></template>{{ sesionRapida ? tx('Lista con QR', 'QR roll call') : tx('Probar QR', 'Try QR') }}</FfButton>
+            <FfButton v-if="BIOMETRIA" @click="abrirRapido('rostro')"><template #icono><CoachIcono :d="ICON.rostro" :tam="18" /></template>{{ sesionRapida ? tx('Pasar lista', 'Take attendance') : tx('Probar facial', 'Try face scan') }}</FfButton>
+            <FfButton :variante="BIOMETRIA ? 'secundario' : 'primario'" @click="abrirRapido('qr')"><template #icono><CoachIcono :d="ICON.qr" :tam="18" /></template>{{ sesionRapida ? (BIOMETRIA ? tx('Lista con QR', 'QR roll call') : tx('Pasar lista', 'Take attendance')) : tx('Probar QR', 'Try QR') }}</FfButton>
           </div>
         </div>
       </header>
@@ -280,7 +281,7 @@ const atencionTotal = computed(() => k.value?.atencion_total ?? datos.value?.ate
             <span v-else-if="c.mia" class="c-tag hl">{{ tx('Tuya', 'Yours') }}</span>
             <div class="db-clase-acc">
               <template v-if="c.mia">
-                <button type="button" class="c-btn sm icon" :aria-label="`${tx('Asistencia facial en', 'Face check-in for')} ${c.nombre}`" @click="escaner = { sesion: c, modo: 'rostro' }"><CoachIcono :d="ICON.rostro" :tam="18" /></button>
+                <button v-if="BIOMETRIA" type="button" class="c-btn sm icon" :aria-label="`${tx('Asistencia facial en', 'Face check-in for')} ${c.nombre}`" @click="escaner = { sesion: c, modo: 'rostro' }"><CoachIcono :d="ICON.rostro" :tam="18" /></button>
                 <button type="button" class="c-btn sm icon" :aria-label="`${tx('Escáner QR en', 'QR scanner for')} ${c.nombre}`" @click="escaner = { sesion: c, modo: 'qr' }"><CoachIcono :d="ICON.qr" :tam="18" /></button>
               </template>
               <RouterLink class="c-btn sm" :to="{ name: 'GYM_COACH-agenda', query: { clase: c.id, fecha: hoyIso } }">{{ tx('Lista', 'Roster') }}</RouterLink>

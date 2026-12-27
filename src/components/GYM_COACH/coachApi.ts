@@ -158,7 +158,7 @@ export const fechaCorta = (iso?: string | null) => {
 }
 
 /** Solo la primera letra en mayúscula ("Domingo, 21 de diciembre"), nunca cada palabra. */
-export const mayusInicial = (t: string) => (t ? t.charAt(0).toLocaleUpperCase('es-MX') + t.slice(1) : t)
+export const mayusInicial = (t: string) => (t ? t.charAt(0).toLocaleUpperCase() + t.slice(1) : t)
 
 /** Singular y plural reales: plural(1, 'socio') → "1 socio"; plural(3, 'socio') → "3 socios". */
 export const plural = (n: number, uno: string, varios = `${uno}s`) => `${n} ${tr(n === 1 ? uno : varios)}`

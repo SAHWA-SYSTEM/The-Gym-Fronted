@@ -1,4 +1,5 @@
 <script setup>
+import { ahoraLocal } from '@/utils/region';
 import { enlaceWhatsApp } from '@/utils/whatsapp';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -121,11 +122,11 @@ const hora = (x) => String(x || '').slice(0, 5);
 const horarios = computed(() => (entrenador.value?.horarios || []).map((h) => {
   const n = DIAS.indexOf(sinAcentos(h.dia));
   // "Sin especificar" = el gimnasio registró la hora, pero no los días.
-  return { n, dia: n < 0 ? t('scheduleDays') : currentLang.value === 'en' ? DIAS_EN[n] : h.dia, entrada: hora(h.entrada), salida: hora(h.salida), hoy: n < 0 || n === new Date().getDay() };
+  return { n, dia: n < 0 ? t('scheduleDays') : currentLang.value === 'en' ? DIAS_EN[n] : h.dia, entrada: hora(h.entrada), salida: hora(h.salida), hoy: n < 0 || n === ahoraLocal().getDay() };
 }).filter((h) => h.entrada && h.salida));
 const deHoy = computed(() => horarios.value.find((h) => h.hoy) || null);
 const atiendeAhora = computed(() => {
-  const ahora = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const ahora = ahoraLocal().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return !!deHoy.value && ahora >= deHoy.value.entrada && ahora < deHoy.value.salida;
 });
 /* ---------- Portada: la suya o, si no ha subido, la del gimnasio ---------- */

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIOMETRIA } from '@/config/funciones';
 import { zonaActual } from '@/utils/region';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue'
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue'
@@ -184,7 +185,7 @@ onMounted(async () => {
         <div class="c-quick" role="group" :aria-label="tr('Pase de lista')">
           <span class="c-quick-label">{{ sesionRapida ? tr('Pase de lista · {0} {1}', sesionRapida.inicio, sesionRapida.nombre) : tr('Sin clases tuyas hoy · modo prueba') }}</span>
           <div class="c-quick-btns">
-            <button type="button" class="c-btn sm c-scan" :class="{ demo: !sesionRapida }" @click="abrirRapido('rostro')">
+            <button v-if="BIOMETRIA" type="button" class="c-btn sm c-scan" :class="{ demo: !sesionRapida }" @click="abrirRapido('rostro')">
               <svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="11" r="3" /></svg>{{ tr('Facial') }}
             </button>
             <button type="button" class="c-btn sm c-scan" :class="{ demo: !sesionRapida }" @click="abrirRapido('qr')">
@@ -267,7 +268,7 @@ onMounted(async () => {
             <span class="c-tag" :class="estadoClase(c, diaElegido).tag">{{ estadoClase(c, diaElegido).t }}</span>
             <div class="ag-tarj-acc">
               <template v-if="c.mia && diaElegido === hoyIso">
-                <button type="button" class="c-btn sm c-scan" :aria-label="tr('Asistencia facial en {0}', c.nombre)" @click="escaner = { sesion: c, modo: 'rostro' }"><CoachIcono :d="ICON.rostro" :tam="16" />{{ tr('Facial') }}</button>
+                <button v-if="BIOMETRIA" type="button" class="c-btn sm c-scan" :aria-label="tr('Asistencia facial en {0}', c.nombre)" @click="escaner = { sesion: c, modo: 'rostro' }"><CoachIcono :d="ICON.rostro" :tam="16" />{{ tr('Facial') }}</button>
                 <button type="button" class="c-btn sm c-scan" :aria-label="tr('Escáner QR en {0}', c.nombre)" @click="escaner = { sesion: c, modo: 'qr' }"><CoachIcono :d="ICON.qr" :tam="16" />QR</button>
               </template>
               <button type="button" class="c-btn sm" :aria-label="tr('Lista de {0}', c.nombre)" @click="abrirLista(c.id, diaElegido, c)">{{ tr('Lista') }}</button>

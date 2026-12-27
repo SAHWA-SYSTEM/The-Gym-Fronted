@@ -128,7 +128,7 @@ const destinoTexto: Record<string, string> = { todos: tr('Toda la sede'), selecc
 
 <template>
   <section>
-    <FfEncabezado icono="correo" :ruta="tx('Comunicación', 'Communication')" :titulo="tx('Enviar', 'Send')" :acento="tx('avisos', 'notices')" :detalle="tr('Mensajes a tus socios. Les llegan en su app y como notificación del teléfono si la activaron.')" />
+    <FfEncabezado icono="correo" :ruta="tx('Comunicación', 'Communication')" :titulo="tx('Enviar', 'Send')" :acento="tx('avisos', 'notices')" :detalle="tr('Mensajes a tus socios. Les llegan en su app.')" />
     <div v-if="error" class="c-error">{{ error }}</div>
 
     <FfResumen :datos="cifras" :cargando="cargando" />

@@ -334,7 +334,7 @@
 </template>
 
 <script setup>
-import { dinero, regionActual, zonaActual } from '@/utils/region';
+import { dinero, regionActual, zonaActual, ahoraLocal } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -665,7 +665,7 @@ const daysRemaining = computed(() => {
   const date = parseDate(member.value.nextCut);
   if (!date) return null;
   const end = new Date(date.y, date.m - 1, date.d);
-  const today = new Date();
+  const today = ahoraLocal();
   today.setHours(0, 0, 0, 0);
   return Math.ceil((end - today) / 86400000);
 });

@@ -1,5 +1,5 @@
 <script setup>
-import { monedaActual, regionActual } from '@/utils/region';
+import { monedaActual, regionActual, ahoraLocal } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import AppPagination from '@/components/ui/AppPagination.vue';
 import { usePagination } from '@/composables/usePagination';
@@ -231,7 +231,7 @@ const pagosFiltrados = computed(() => {
 
   if (rangoTiempo.value !== 'todos') {
     const meses = { '3m': 3, '6m': 6, '12m': 12 };
-    const limite = new Date();
+    const limite = ahoraLocal();
     limite.setMonth(limite.getMonth() - meses[rangoTiempo.value]);
     lista = lista.filter((p) => !p.fecha || new Date(`${p.fecha}T12:00:00`) >= limite);
   }

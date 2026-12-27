@@ -1,4 +1,5 @@
 <script setup>
+import { ahoraLocal } from '@/utils/region';
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useLang } from '../useLang.js';
 import '../miembro.css';
@@ -79,7 +80,7 @@ const calcularEdadDesdeNacimiento = (fechaNac) => {
   const diaNac = Number(m[3]);
   if (!anioNac || !mesNac || !diaNac) return null;
 
-  const hoy = new Date();
+  const hoy = ahoraLocal();
   let edad = hoy.getFullYear() - anioNac;
   const mesActual = hoy.getMonth() + 1;
   const diaActual = hoy.getDate();

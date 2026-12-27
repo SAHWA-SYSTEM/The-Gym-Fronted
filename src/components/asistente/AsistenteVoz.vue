@@ -3,7 +3,8 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import FfTabs from '@/components/ui/FfTabs.vue';
 import { elegirRitmo, elegirVozFito, gustoVoz, nombreVoz, opcionesDeVoz, useVozAsistente, vocesFito, type RitmoFito, type TimbreFito, type VozFito } from '@/composables/useVozAsistente';
-import { tx, uiLang } from '@/composables/useUiLang';
+import { tx } from '@/composables/useUiLang';
+import { idioma } from '@/i18n/traducir';
 
 /** `habla`: Fito está diciendo la muestra. */
 const emit = defineEmits<{ habla: [si: boolean] }>();
@@ -22,7 +23,7 @@ async function cargar() {
 const opciones = computed(() => opcionesDeVoz(voces.value));
 const pocas = computed(() => voces.value.length < 4);
 onMounted(cargar);
-watch(uiLang, cargar);
+watch(idioma, cargar);
 const RITMOS: [RitmoFito, string, string][] = [['lento', 'Despacio', 'Slow'], ['normal', 'Normal', 'Normal'], ['rapido', 'Rápido', 'Fast']];
 const TIMBRE: Record<TimbreFito, [string, string]> = { normal: ['', ''], aguda: ['Aguda', 'High'], grave: ['Grave', 'Deep'] };
 const elegida = (v: VozFito, i: number, t: TimbreFito) => gustoVoz.timbre === t && (gustoVoz.id === v.id || (i === 0 && !voces.value.some((x) => x.id === gustoVoz.id)));
@@ -30,7 +31,7 @@ const detalle = (v: VozFito, t: TimbreFito) => [tx(...TIMBRE[t]), acento(v)].fil
 /** De dónde es el acento: «es-MX» → «México». */
 function acento(v: VozFito): string {
   const region = /[-_]([A-Z]{2})\b/.exec(v.lang)?.[1];
-  try { return region ? new Intl.DisplayNames([uiLang.value === 'en' ? 'en' : 'es'], { type: 'region' }).of(region) ?? '' : ''; } catch { return ''; }
+  try { return region ? new Intl.DisplayNames([idioma.value], { type: 'region' }).of(region) ?? '' : ''; } catch { return ''; }
 }
 function probar() {
   if (silencio.value) cambiarSilencio();
@@ -50,7 +51,7 @@ function probar() {
     <div class="asv-voces" role="group" :aria-label="tx('Voz de Fito', 'Voice of Fito')">
       <button v-for="{ voz: v, i, timbre } in opciones" :key="v.id + timbre" type="button" :aria-pressed="elegida(v, i, timbre)" @click="elegirVozFito(v.id, timbre); probar()">
         <span class="asv-onda" :class="{ suena: hablando && elegida(v, i, timbre) }" aria-hidden="true"><i v-for="n in 4" :key="n"></i></span>
-        <span><strong>{{ nombreVoz(v, i, uiLang === 'en') }}</strong><small v-if="detalle(v, timbre)">{{ detalle(v, timbre) }}</small></span>
+        <span><strong>{{ nombreVoz(v, i, idioma !== 'es') }}</strong><small v-if="detalle(v, timbre)">{{ detalle(v, timbre) }}</small></span>
       </button>
     </div>
     <p v-if="pocas" class="asv-nota">{{ tx('Las voces las pone cada equipo: Dalia, Jorge y otras son del navegador Microsoft Edge en computadora. Aquí usas las de este dispositivo, con distinto tono.', 'Voices come from each device: Dalia, Jorge and others belong to Microsoft Edge on a computer. Here you use the ones on this device, in different tones.') }}</p>

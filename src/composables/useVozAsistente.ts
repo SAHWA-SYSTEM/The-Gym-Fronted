@@ -4,14 +4,16 @@
  */
 import { onUnmounted, reactive, ref } from 'vue';
 import { hayVozNativa, VozNativa } from '@/native/vozNativa';
-import { uiLang } from '@/composables/useUiLang';
+import { idioma as idiomaApp, type Idioma } from '@/i18n/traducir';
+import { monedaActual, paisActual } from '@/utils/region';
 import type { GestoFito } from '@/composables/useAsistente';
 
 const CLAVE = 'ff-asistente-silencio';
 const CLAVE_VOZ = 'ff-fito-voz';
 const CLAVE_RITMO = 'ff-fito-ritmo';
 const CLAVE_TIMBRE = 'ff-fito-timbre';
-type Idioma = 'es' | 'en';
+/** El acento preferido de cada idioma: el del país del gimnasio y, si no hay voz de ahí, el más común. */
+const COMUN: Record<Idioma, string> = { es: 'es-MX', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR' };
 export interface VozFito { id: string; name: string; lang: string; calidad?: number; red?: boolean; web?: SpeechSynthesisVoice }
 export type RitmoFito = 'lento' | 'normal' | 'rapido';
 export type TimbreFito = 'normal' | 'aguda' | 'grave';
@@ -49,14 +51,14 @@ export function ordenarVoces<V extends { name: string; lang: string; calidad?: n
     if (!lengua.startsWith(idioma)) return -1;
     // En el teléfono las voces que necesitan internet tardan en contestar: solo ganan si las demás son peores.
     return (/natural|neural|premium|enhanced|mejorada/i.test(v.name) ? 8 : 0) + (/google/i.test(v.name) ? 4 : 0) + (v.calidad ?? 0) / 100 - (v.red ? 1.5 : 0)
-      + (lengua === (idioma === 'es' ? 'es-mx' : 'en-us') ? 3 : lengua === 'es-us' || lengua === 'es-419' ? 2 : 0);
+      + (lengua === `${idioma}-${paisActual()}`.toLowerCase() ? 3 : lengua === COMUN[idioma].toLowerCase() ? 2.5 : lengua === 'es-us' || lengua === 'es-419' ? 2 : 0);
   };
   return voces.map((v) => [puntos(v), v] as const).filter(([p]) => p >= 0).sort((a, b) => b[0] - a[0]).map(([, v]) => v);
 }
 let telefono: VozFito[] = [];
 /** Voces del idioma, la mejor primero. En el navegador pueden tardar en aparecer. */
 export async function vocesFito(): Promise<VozFito[]> {
-  const idioma = uiLang.value === 'en' ? 'en' : 'es';
+  const idioma = idiomaApp.value;
   if (hayVozNativa()) {
     try { telefono = (await VozNativa.voces({ idioma })).voces.map((v) => ({ ...v, name: v.id })); } catch { telefono = []; }
     return ordenarVoces(telefono, idioma);
@@ -74,7 +76,7 @@ export async function vocesFito(): Promise<VozFito[]> {
 }
 const vocesWeb = (): VozFito[] => (motor()?.getVoices() ?? []).map((v) => ({ id: v.voiceURI || v.name, name: v.name, lang: v.lang, web: v }));
 function vozActual(): VozFito | undefined {
-  const voces = ordenarVoces(hayVozNativa() ? telefono : vocesWeb(), uiLang.value === 'en' ? 'en' : 'es');
+  const voces = ordenarVoces(hayVozNativa() ? telefono : vocesWeb(), idiomaApp.value);
   return voces.find((v) => v.id === gustoVoz.id) ?? voces[0];
 }
 /** «Microsoft Dalia Online (Natural) - Spanish (Mexico)» → «Dalia», «AndrewMultilingual» → «Andrew». Sin nombre de persona, «Voz 2». */
@@ -92,12 +94,13 @@ export function comoSeDice(texto: string, idioma: Idioma = 'es'): string {
   let t = texto.replace(/[\p{Extended_Pictographic}\uFE0F«»"“”*_]/gu, '').replace(/\s*·\s*/g, ', ');
   // Un teléfono se dicta por pares, no como una cantidad.
   t = t.replace(/\b(\d\d)[ \u00a0](\d\d)(\d\d)[ \u00a0](\d\d)(\d\d)\b/g, '$1, $2, $3, $4, $5');
-  if (idioma === 'en') return t.replace(/\.00\b/g, '');
+  if (idioma !== 'es') return t.replace(/\.00\b/g, '');
   return t
-    .replace(/\b(dom|lun|mar|mié|jue|vie|sáb) (\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g, (_, d: string, n: string, m: string) => `${DIAS[d]} ${n === '1' ? 'primero' : n} de ${MESES[m]}`)
+    .replace(/\b(dom|lun|mar|mié|jue|vie|sáb),? (\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g, (_, d: string, n: string, m: string) => `${DIAS[d]} ${n === '1' ? 'primero' : n} de ${MESES[m]}`)
     .replace(/\$\s?([\d,]+)(?:\.(\d\d))?/g, (_, p: string, c?: string) => {
       const n = p.replace(/,/g, '');
-      return `${n} ${n === '1' ? 'peso' : 'pesos'}${c && c !== '00' ? ` con ${Number(c)} centavos` : ''}`;
+      const m = ['USD', 'CAD', 'AUD', 'NZD'].includes(monedaActual()) ? 'dólar' : 'peso';
+      return `${n} ${n === '1' ? m : m === 'peso' ? 'pesos' : 'dólares'}${c && c !== '00' ? ` con ${Number(c)} centavos` : ''}`;
     })
     .replace(/(\d) ?kg\b/gi, '$1 kilos').replace(/(\d) ?%/g, '$1 por ciento').replace(/\betc\./g, 'etcétera');
 }
@@ -147,12 +150,12 @@ export function useVozAsistente() {
   /** Lee el texto; `alTerminar` corre al acabar, pero no si se interrumpe con callar(). Devuelve false si no hay voz. */
   function hablar(texto: string, alTerminar: () => void = () => undefined, gesto?: GestoFito | null): boolean {
     callar();
-    const idioma = uiLang.value === 'en' ? 'en' : 'es';
+    const idioma = idiomaApp.value;
     const frases = enFrases(comoSeDice(texto, idioma));
     if (!hablaDisponible() || silencio.value || !frases.length) return false;
     const mio = turno;
     const voz = vozActual();
-    const lengua = voz?.lang.replace('_', '-') ?? (idioma === 'en' ? 'en-US' : 'es-MX');
+    const lengua = voz?.lang.replace('_', '-') ?? COMUN[idioma];
     const acabar = () => {
       if (mio !== turno) return;
       callar();

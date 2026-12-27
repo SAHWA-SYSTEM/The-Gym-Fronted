@@ -5,13 +5,9 @@ import FfButton from '@/components/ui/FfButton.vue';
 import FfField from '@/components/ui/FfField.vue';
 import FfSelector from '@/components/ui/FfSelector.vue';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-
-const idioma = ref(localStorage.getItem('member-idioma') || 'es');
-
-const handleIdiomaChanged = (event) => {
-  const nuevo = event?.detail?.idioma || localStorage.getItem('member-idioma');
-  if (nuevo) idioma.value = nuevo;
-};
+import { solicitudMiembro } from '../memberSesion.js';
+import { tx } from '@/composables/useUiLang';
+import { regionActual } from '@/utils/region';
 
 const text = {
   es: {
@@ -39,11 +35,6 @@ const text = {
     guideClassesDesc: 'Horarios y cupos',
     guideProfile: 'Editar mi perfil',
     guideProfileDesc: 'Datos personales',
-
-    hoursTitle: 'Horario de atención',
-    weekdays: 'Lunes a viernes',
-    saturday: 'Sábado',
-    sunday: 'Domingo',
 
     formTitle: '¿No encontraste lo que buscabas?',
     fieldTopic: 'Tema',
@@ -83,11 +74,6 @@ const text = {
     guideProfile: 'Edit my profile',
     guideProfileDesc: 'Personal details',
 
-    hoursTitle: 'Support hours',
-    weekdays: 'Monday to Friday',
-    saturday: 'Saturday',
-    sunday: 'Sunday',
-
     formTitle: "Didn't find what you were looking for?",
     fieldTopic: 'Topic',
     topicMembership: 'Membership & payments',
@@ -102,7 +88,7 @@ const text = {
   }
 };
 
-const tr = (key) => (text[idioma.value] || text.es)[key] || text.es[key] || key;
+const tr = (key) => (text.es[key] ? tx(text.es[key], text.en[key] ?? text.es[key]) : key);
 
 const ICON = {
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
@@ -115,11 +101,27 @@ const ICON = {
   profile: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
 };
 
-const contactCards = [
-  { key: 'whatsapp', value: '481 391 2184', href: 'https://wa.me/524813912184', svg: ICON.whatsapp, external: true },
-  { key: 'email', value: 'sahwa.system@gmail.com', href: 'mailto:sahwa.system@gmail.com', svg: ICON.mail, external: false },
-  { key: 'phone', value: '481 391 2184', href: 'tel:+524813912184', svg: ICON.phone, external: false }
-];
+/** Contacto y horario reales de su sucursal; si el gimnasio no los tiene, no se muestran. */
+const sede = ref(null);
+const cargarSede = async () => {
+  try {
+    const d = await solicitudMiembro('/api/member/gimnasios');
+    sede.value = d.sedes.find((s) => s.id === d.sede_actual_id) ?? d.sedes[0] ?? null;
+  } catch { sede.value = null; }
+};
+const numero = computed(() => String(sede.value?.phone || '').replace(/\D/g, ''));
+const contactCards = computed(() => [
+  ...(numero.value ? [{ key: 'whatsapp', value: sede.value.phone, href: `https://wa.me/${numero.value}`, svg: ICON.whatsapp, external: true }] : []),
+  ...(sede.value?.email ? [{ key: 'email', value: sede.value.email, href: `mailto:${sede.value.email}`, svg: ICON.mail, external: false }] : []),
+  ...(numero.value ? [{ key: 'phone', value: sede.value.phone, href: `tel:+${numero.value}`, svg: ICON.phone, external: false }] : []),
+]);
+const DIAS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const horario = computed(() => {
+  const h = sede.value?.hours;
+  if (!h || !DIAS.some((d) => h[d]?.abierto)) return [];
+  const dia = new Intl.DateTimeFormat(regionActual(), { weekday: 'long', timeZone: 'UTC' });
+  return DIAS.map((d, i) => ({ d, nombre: dia.format(Date.UTC(2024, 0, 1 + i)), texto: h[d]?.abierto ? `${h[d].inicio} – ${h[d].fin}` : tx('Cerrado', 'Closed') }));
+});
 
 const guides = [
   { key: 'guideMembership', to: '/Member/membership', svg: ICON.star },
@@ -229,7 +231,7 @@ const filteredFaqs = computed(() => {
     if (!matchCat) return false;
     if (!q) return true;
 
-    const haystack = normalize(`${item.q[idioma.value]} ${item.a[idioma.value]}`);
+    const haystack = normalize(`${tx(item.q.es, item.q.en)} ${tx(item.a.es, item.a.en)}`);
     return haystack.includes(q);
   });
 });
@@ -251,31 +253,25 @@ const sent = ref(false);
 let sentTimer = null;
 
 const submitForm = () => {
-  const cuerpo = `Tema: ${tr(form.value.topic)}\nAsunto: ${form.value.subject.trim()}\n\n${form.value.message.trim()}`;
-  window.open(`https://wa.me/524813912184?text=${encodeURIComponent(cuerpo)}`, '_blank', 'noopener,noreferrer');
+  const asunto = form.value.subject.trim();
+  const cuerpo = `${tr('fieldTopic')}: ${tr(form.value.topic)}\n${tr('fieldSubject')}: ${asunto}\n\n${form.value.message.trim()}`;
+  if (numero.value) window.open(`https://wa.me/${numero.value}?text=${encodeURIComponent(cuerpo)}`, '_blank', 'noopener,noreferrer');
+  else window.location.href = `mailto:${sede.value.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
   form.value = { topic: 'topicMembership', subject: '', message: '' };
   sent.value = true;
   clearTimeout(sentTimer);
   sentTimer = setTimeout(() => { sent.value = false; }, 4000);
 };
 
-onMounted(() => {
-  window.addEventListener('idioma-changed', handleIdiomaChanged);
-  window.addEventListener('language-changed', handleIdiomaChanged);
-});
-
-onUnmounted(() => {
-  window.removeEventListener('idioma-changed', handleIdiomaChanged);
-  window.removeEventListener('language-changed', handleIdiomaChanged);
-  clearTimeout(sentTimer);
-});
+onMounted(cargarSede);
+onUnmounted(() => clearTimeout(sentTimer));
 </script>
 
 <template>
   <div class="mp">
     <FfEncabezado id="mhl-hero" icono="ayuda" :titulo="$tx('¿En qué te', 'How can we')" :acento="$tx('ayudamos?', 'help?')" :detalle="$tx('Respuestas rápidas o escríbenos directo.', 'Quick answers, or write to us directly.')" />
 
-    <nav id="mhl-quick" class="ay-contacto" :aria-label="$tx('Contacto', 'Contact')">
+    <nav v-if="contactCards.length" id="mhl-quick" class="ay-contacto" :aria-label="$tx('Contacto', 'Contact')">
       <a v-for="c in contactCards" :key="c.key" :href="c.href" :target="c.external ? '_blank' : undefined" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" v-html="c.svg"></svg><span><strong>{{ tr(c.key) }}</strong><small>{{ c.value }}</small></span></a>
     </nav>
 
@@ -286,8 +282,8 @@ onUnmounted(() => {
         <div class="mp-chips" role="radiogroup" :aria-label="$tx('Tema', 'Topic')"><button v-for="cat in categories" :key="cat.id" type="button" role="radio" class="mp-chip" :aria-checked="activeCategory === cat.id" @click="activeCategory = cat.id">{{ tr(cat.key) }}</button></div>
         <ul v-if="filteredFaqs.length" class="ay-lista">
           <li v-for="item in filteredFaqs" :key="item.id">
-            <button type="button" :aria-expanded="openFaq === item.id" :aria-controls="`ay-${item.id}`" @click="toggleFaq(item.id)"><span>{{ item.q[idioma] }}</span><svg class="mp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
-            <p v-show="openFaq === item.id" :id="`ay-${item.id}`">{{ item.a[idioma] }}</p>
+            <button type="button" :aria-expanded="openFaq === item.id" :aria-controls="`ay-${item.id}`" @click="toggleFaq(item.id)"><span>{{ $tx(item.q.es, item.q.en) }}</span><svg class="mp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+            <p v-show="openFaq === item.id" :id="`ay-${item.id}`">{{ $tx(item.a.es, item.a.en) }}</p>
           </li>
         </ul>
         <div v-else class="mp-vacio"><strong>{{ tr('noResults') }}</strong><span>{{ tr('noResultsHint') }}</span><FfButton variante="secundario" @click="resetFilters">{{ tr('clearFilters') }}</FfButton></div>
@@ -298,19 +294,19 @@ onUnmounted(() => {
           <header class="mp-cab"><h2>{{ tr('guidesTitle') }}</h2></header>
           <ul class="ay-guias"><li v-for="g in guides" :key="g.to"><RouterLink :to="g.to"><svg viewBox="0 0 24 24" aria-hidden="true" v-html="g.svg"></svg><span><strong>{{ tr(g.key) }}</strong><small>{{ tr(g.key + 'Desc') }}</small></span><svg class="mp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></RouterLink></li></ul>
         </section>
-        <section class="mp-panel">
-          <header class="mp-cab"><h2>{{ tr('hoursTitle') }}</h2></header>
-          <ul class="mp-filas ay-horas"><li><span>{{ tr('weekdays') }}</span><b>6:00 – 22:00</b></li><li><span>{{ tr('saturday') }}</span><b>8:00 – 18:00</b></li><li><span>{{ tr('sunday') }}</span><b>9:00 – 14:00</b></li></ul>
+        <section v-if="horario.length" class="mp-panel">
+          <header class="mp-cab"><h2>{{ $tx('Horario de tu gimnasio', "Your gym's hours") }}</h2></header>
+          <ul class="mp-filas ay-horas"><li v-for="h in horario" :key="h.d"><span>{{ h.nombre }}</span><b>{{ h.texto }}</b></li></ul>
         </section>
       </aside>
 
-      <section id="mhl-contact" class="mp-panel mp-8">
-        <header class="mp-cab"><div><h2>{{ tr('formTitle') }}</h2><p>{{ $tx('Se abrirá WhatsApp con tu mensaje listo para enviar.', 'WhatsApp will open with your message ready to send.') }}</p></div></header>
+      <section v-if="contactCards.length" id="mhl-contact" class="mp-panel mp-8">
+        <header class="mp-cab"><div><h2>{{ tr('formTitle') }}</h2><p>{{ numero ? $tx('Se abrirá WhatsApp con tu mensaje listo para enviar.', 'WhatsApp will open with your message ready to send.') : $tx('Se abrirá tu correo con el mensaje listo para enviar.', 'Your email will open with the message ready to send.') }}</p></div></header>
         <form class="ay-forma" @submit.prevent="submitForm">
           <FfSelector v-model="form.topic" con-etiqueta :etiqueta="tr('fieldTopic')" :opciones="topicOptions.map((o) => ({ valor: o, texto: tr(o) }))" />
           <FfField v-model="form.subject" oracion required :maxlength="80" :label="tr('fieldSubject')" :placeholder="tr('subjectPlaceholder')" />
           <FfField v-model="form.message" as="textarea" class="ay-todo" required :rows="5" :maxlength="600" :label="tr('fieldMessage')" :placeholder="tr('messagePlaceholder')" :hint="`${form.message.length} ${$tx('de', 'of')} 600`" />
-          <div class="ay-todo ay-pie"><FfButton type="submit" :disabled="!form.subject.trim() || !form.message.trim()">{{ $tx('Abrir WhatsApp', 'Open WhatsApp') }}</FfButton><span v-if="sent" class="mp-etq ok" role="status">{{ tr('sentOk') }}</span></div>
+          <div class="ay-todo ay-pie"><FfButton type="submit" :disabled="!form.subject.trim() || !form.message.trim()">{{ numero ? $tx('Abrir WhatsApp', 'Open WhatsApp') : $tx('Abrir correo', 'Open email') }}</FfButton><span v-if="sent" class="mp-etq ok" role="status">{{ tr('sentOk') }}</span></div>
         </form>
       </section>
     </div>
@@ -318,7 +314,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.ay-contacto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ay-contacto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
 :is(.ay-contacto, .ay-guias) a { min-width: 0; min-height: 68px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--ui-radius); color: var(--ui-muted); text-decoration: none; }
 .ay-contacto a { border: 1px solid var(--ui-border); background: var(--ui-surface); }
 .ay-guias a { background: color-mix(in srgb, var(--ui-text) 6%, transparent); }

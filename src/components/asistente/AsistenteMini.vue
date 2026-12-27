@@ -19,7 +19,7 @@ defineProps<{
   escribir: boolean; conAltavoz: boolean; silencio: boolean;
   puedeIr: (ruta: string) => boolean;
 }>();
-const emit = defineEmits<{ tocar: []; cerrar: []; ampliar: []; silencio: []; decir: [mensaje: string]; enviar: [mensaje: string]; ir: [ruta: string]; revisar: [] }>();
+const emit = defineEmits<{ tocar: []; cerrar: []; ampliar: []; silencio: []; decir: [mensaje: string, texto: string]; enviar: [mensaje: string]; ir: [ruta: string]; revisar: [] }>();
 const texto = ref('');
 
 const muneco = ref<HTMLButtonElement | null>(null);
@@ -73,12 +73,12 @@ function mandar() {
           <p :class="{ 'es-error': respuesta.error }">{{ respuesta.texto }}</p>
           <ul v-if="respuesta.lista?.length">
             <li v-for="(l, i) in respuesta.lista" :key="i">
-              <component :is="l.mensaje ? 'button' : 'div'" :type="l.mensaje ? 'button' : undefined" @click="l.mensaje && emit('decir', l.mensaje)"><strong>{{ l.titulo }}</strong><small>{{ l.detalle }}</small></component>
+              <component :is="l.mensaje ? 'button' : 'div'" :type="l.mensaje ? 'button' : undefined" @click="l.mensaje && emit('decir', l.mensaje, l.titulo)"><strong>{{ l.titulo }}</strong><small>{{ l.detalle }}</small></component>
             </li>
           </ul>
           <AsistenteContacto v-if="respuesta.socio" :socio="respuesta.socio" :puede-ir="puedeIr" @ir="emit('ir', $event)" />
           <div v-if="respuesta.opciones?.length" class="asm-opciones">
-            <button v-for="o in respuesta.opciones.slice(0, 5)" :key="o.mensaje" type="button" @click="emit('decir', o.mensaje)">{{ o.texto }}</button>
+            <button v-for="o in respuesta.opciones.slice(0, 5)" :key="o.mensaje" type="button" @click="emit('decir', o.mensaje, o.texto)">{{ o.texto }}</button>
           </div>
           <FfButton v-if="respuesta.ir && !respuesta.ir.directo && puedeIr(respuesta.ir.ruta)" tamano="sm" @click="emit('ir', respuesta.ir.ruta)">{{ tx(`Ir a ${respuesta.ir.texto}`, `Go to ${respuesta.ir.texto}`) }}</FfButton>
           <FfButton v-if="respuesta.accion && !respuesta.cerrada" tamano="sm" @click="emit('revisar')">{{ tx('Revisar', 'Review') }}</FfButton>

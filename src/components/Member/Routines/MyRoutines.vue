@@ -1,4 +1,5 @@
 <script setup>
+import { ahoraLocal } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useLang } from '../useLang.js';
@@ -37,7 +38,7 @@ const notify = (message, type = 'success', duration = 4000) => {
   toastRef.value?.notify(message, type, duration);
 };
 
-const todayKey = dayKeys[(new Date().getDay() + 6) % 7];
+const todayKey = dayKeys[(ahoraLocal().getDay() + 6) % 7];
 
 const traducciones = {
   es: {

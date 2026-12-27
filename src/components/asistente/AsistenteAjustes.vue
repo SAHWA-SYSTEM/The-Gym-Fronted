@@ -27,7 +27,8 @@ const codigo = ref<{ codigo: string; vence_minutos: number; enlace: string } | n
 
 const estado = computed(() => asistente.estado);
 const gestiona = computed(() => ['GYM_ACCOUNT', 'GYM_ADMIN'].includes(estado.value?.rol ?? ''));
-const SUB: Exclude<OpcionAsistente, 'activo'>[] = ['voz', 'proactivos', 'whatsapp'];
+/** WhatsApp solo se ofrece si SAHWA ya tiene su número conectado. */
+const SUB = computed<Exclude<OpcionAsistente, 'activo'>[]>(() => (estado.value?.whatsapp.configurado ? ['voz', 'proactivos', 'whatsapp'] : ['voz', 'proactivos']));
 const nombreSub = (o: OpcionAsistente) => (o === 'voz' ? tx('Voz', 'Voice') : o === 'proactivos' ? tx('Avisos', 'Alerts') : 'WhatsApp');
 const nombreRol = (r: string) => ({
   GYM_ACCOUNT: tx('Dueño', 'Owner'), GYM_ADMIN: 'Admin', GYM_MANAGER: tx('Gerente', 'Manager'), GYM_RECEPCIONIST: tx('Recepción', 'Front desk'),
@@ -93,7 +94,7 @@ watch(() => estado.value?.whatsapp.vinculado, (si) => { if (si) codigo.value = n
 const detalleMio = (o: OpcionAsistente) => ({
   activo: tx('Consulta, te lleva a las pantallas y prepara cambios por ti.', 'It looks things up, takes you to screens and prepares changes for you.'),
   voz: tx('Te escucha y contesta hablando. Tu dispositivo hace la conversión: SAHWA no recibe ni guarda el audio.', 'It listens and answers out loud. Your device does the conversion: SAHWA never receives or stores the audio.'),
-  proactivos: tx('Cada mañana te notifica en tu teléfono lo que tienes pendiente.', 'Every morning it notifies your phone of what is pending.'),
+  proactivos: tx('Al entrar te dice lo que tienes pendiente.', 'When you open the app, it tells you what is pending.'),
   whatsapp: tx('Pregúntale y recibe avisos desde tu chat.', 'Ask it and get alerts from your chat.'),
 }[o]);
 
@@ -218,7 +219,7 @@ const alMover = (e: Event, valor: boolean, accion: () => unknown) => { (e.target
         </div>
       </section>
       <FfDialogo v-if="confirmarSedes" :titulo="tx('¿Aplicar a todas las sedes?', 'Apply to all branches?')" ancho="sm" :ocupado="ocupado === 'sedes'" @cerrar="confirmarSedes = false">
-        <p class="asa-aviso-sedes">{{ tx('Quién puede usar a Fito, su voz, avisos y WhatsApp quedarán igual que aquí. Lo que tenías distinto en estas sedes se reemplaza:', 'Who can use Fito, plus voice, alerts and WhatsApp, will match this branch. Anything different at these branches is replaced:') }}</p>
+        <p class="asa-aviso-sedes">{{ tx('Quién puede usar a Fito, su voz y sus avisos quedarán igual que aquí. Lo que tenías distinto en estas sedes se reemplaza:', 'Who can use Fito, plus voice and alerts, will match this branch. Anything different at these branches is replaced:') }}</p>
         <ul class="asa-lista-sedes"><li v-for="s in otrasSedes" :key="s">{{ s }}</li></ul>
         <template #pie>
           <FfButton variante="secundario" :disabled="ocupado === 'sedes'" @click="confirmarSedes = false">{{ tx('Cancelar', 'Cancel') }}</FfButton>

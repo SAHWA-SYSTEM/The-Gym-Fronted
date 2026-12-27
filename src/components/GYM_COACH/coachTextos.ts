@@ -114,7 +114,7 @@ const EN: Record<string, string> = {
   'Socios elegidos': 'Selected members',
   'Inscritos a una clase': 'Class attendees',
   'Avisos': 'Messages',
-  'Mensajes a tus socios. Les llegan en su app y como notificación del teléfono si la activaron.': 'Messages to your members. They arrive in their app and as a phone notification if they turned it on.',
+  'Mensajes a tus socios. Les llegan en su app.': 'Messages to your members. They arrive in their app.',
   '¿A quién?': 'To whom?',
   'Destinatarios': 'Recipients',
   'clase próxima': 'upcoming class',

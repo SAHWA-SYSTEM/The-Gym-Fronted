@@ -346,7 +346,7 @@ const guardarCambios = async () => {
     await solicitudMiembro('/api/member/configuracion', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(preferencias),
+      body: JSON.stringify({ ...preferencias, idioma: idioma.value }),
     });
     guardarAparienciaLocalMember(preferencias);
     setLang(preferencias.idioma);
@@ -380,7 +380,6 @@ onMounted(async () => {
   cargandoConfig.value = true;
   try {
     const data = await solicitudMiembro('/api/member/configuracion');
-    if (data && ['es','en'].includes(data.idioma)) settings.idioma = data.idioma;
     if (data && typeof data.tutorial === 'boolean') settings.tutorial = data.tutorial;
     if (data && typeof data.notificaciones === 'boolean') settings.notificaciones = data.notificaciones;
     if (data && ['espacioso','normal','compacto'].includes(data.densidad)) settings.densidad = data.densidad;

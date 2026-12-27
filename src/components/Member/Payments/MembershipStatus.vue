@@ -1,4 +1,5 @@
 <script setup>
+import { PAGO_EN_LINEA } from '@/config/funciones';
 import { monedaActual, regionActual } from '@/utils/region';
 // Membresía y pagos del socio: estado, desglose del plan, adeudo, pago en línea (Stripe Checkout sobre la cuenta
 // del gimnasio) y la alternativa de pagar en recepción. Los montos siempre los calcula el backend.
@@ -184,7 +185,7 @@ const metodoTexto = (mt) => ({ Stripe: tx('Tarjeta en línea', 'Online card'), E
 
       <div class="mp-fila">
         <div class="mp-7 me-col">
-          <section id="tutorial-payment-plans" class="mp-panel">
+          <section v-if="PAGO_EN_LINEA" id="tutorial-payment-plans" class="mp-panel">
             <header class="mp-cab"><div><h2>{{ tx('Pagar en línea', 'Pay online') }}</h2><p>{{ tx('Con tarjeta de crédito o débito', 'With a credit or debit card') }}</p></div></header>
             <article v-for="o in pagoLinea.opciones || []" :key="o.concepto" class="me-opcion">
               <div><strong>{{ o.concepto === 'pendiente' ? tx('Saldo pendiente', 'Balance due') : tx('Siguiente periodo por adelantado', 'Next period in advance') }}</strong><small>{{ o.concepto === 'pendiente' ? tx('Cubre membresía y recargos actuales.', 'Covers current membership and late fees.') : tx('Tu fecha de corte se recorre un periodo.', 'Your cut-off moves one period ahead.') }}</small></div>
@@ -225,7 +226,7 @@ const metodoTexto = (mt) => ({ Stripe: tx('Tarjeta en línea', 'Online card'), E
               <li class="me-par"><span>{{ tx('Socio desde', 'Member since') }}</span><b>{{ fecha(m.fecha_inscripcion) }}</b></li>
             </ul>
           </section>
-          <CobroAutomaticoCard :lang="lang" @notify="notify" @changed="cargar(true)" />
+          <CobroAutomaticoCard v-if="PAGO_EN_LINEA" :lang="lang" @notify="notify" @changed="cargar(true)" />
           <section class="mp-panel">
             <header class="mp-cab"><h2>{{ tx('Pagar en recepción', 'Pay at the front desk') }}</h2></header>
             <p class="mp-sub">{{ tx('Di tu nombre en recepción y tu membresía se actualiza al momento.', 'Give your name at the front desk and your membership updates right away.') }}</p>

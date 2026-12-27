@@ -1,5 +1,5 @@
 <script setup>
-import { regionActual } from '@/utils/region';
+import { regionActual, ahoraLocal } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useLang } from '../useLang.js';
@@ -540,7 +540,7 @@ const calcularEdad = (fecha) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fecha || '').trim());
   if (!m) return null;
   const [, y, mo, d] = m.map(Number);
-  const hoy = new Date();
+  const hoy = ahoraLocal();
   let edad = hoy.getFullYear() - y;
   if (hoy.getMonth() + 1 < mo || (hoy.getMonth() + 1 === mo && hoy.getDate() < d)) edad--;
   return edad >= 10 && edad <= 100 ? edad : null;
@@ -607,7 +607,7 @@ onMounted(async () => {
 
     // Agua y comida son del día: solo se recuperan si el último registro es de hoy.
     const ultimo = history.value.at(-1);
-    if (ultimo && aFecha(ultimo.date).toDateString() === new Date().toDateString()) {
+    if (ultimo && aFecha(ultimo.date).toDateString() === ahoraLocal().toDateString()) {
       if (esNumero(ultimo.waterLiters)) habits.waterLiters = Number(ultimo.waterLiters);
       if (ultimo.mealsSummary) habits.mealsSummary = String(ultimo.mealsSummary);
     }
