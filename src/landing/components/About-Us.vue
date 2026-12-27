@@ -60,7 +60,7 @@ const setMobileSlide = (index: number) => { currentMobileIndex.value = index; };
           <div class="pricing-info">2 semanas gratis · Plan definitivo desde $650/mes</div>
 
           <div class="action-group">
-            <button @click="router.push('/Record')" class="btn-main">
+            <button @click="router.push('/registrar-gimnasio')" class="btn-main">
               Empezar ahora
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
             </button>

@@ -1,1 +1,30 @@
 @import "tailwindcss";
+@import "./design/tokens.css";
+@import "./design/components.css";
+@import "./design/auth.css";
+
+/* Tokens de SAHWA expuestos a Tailwind 4: bg-ff-surface, text-ff-text-2, rounded-ff-lg, font-display... */
+@theme inline {
+  --color-ff-bg: var(--ff-bg);
+  --color-ff-bg-raised: var(--ff-bg-raised);
+  --color-ff-surface: var(--ff-surface);
+  --color-ff-surface-2: var(--ff-surface-2);
+  --color-ff-border: var(--ff-border);
+  --color-ff-text: var(--ff-text);
+  --color-ff-text-2: var(--ff-text-2);
+  --color-ff-text-3: var(--ff-text-3);
+  --color-ff-primary: var(--ff-primary);
+  --color-ff-primary-hover: var(--ff-primary-hover);
+  --color-ff-primary-ink: var(--ff-primary-ink);
+  --color-ff-accent: var(--ff-accent);
+  --color-ff-highlight: var(--ff-highlight);
+  --color-ff-success: var(--ff-success);
+  --color-ff-danger: var(--ff-danger);
+  --font-display: var(--ff-font-display);
+  --font-body: var(--ff-font-body);
+  --radius-ff-sm: var(--ff-radius-sm);
+  --radius-ff-md: var(--ff-radius-md);
+  --radius-ff-lg: var(--ff-radius-lg);
+  --radius-ff-xl: var(--ff-radius-xl);
+  --ease-ff-out: var(--ff-ease-out);
+}

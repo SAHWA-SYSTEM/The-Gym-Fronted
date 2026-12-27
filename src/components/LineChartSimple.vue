@@ -182,15 +182,15 @@ watch(() => props.data, medirPath, { deep: true });
   margin-bottom: 6px;
 }
 .chart-titulo {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: rgba(245, 245, 244, 0.5);
+  color: color-mix(in srgb, var(--ui-title) 50%, transparent);
 }
 .chart-delta {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 10px;
   font-weight: 700;
   padding: 1px 5px;
@@ -199,8 +199,8 @@ watch(() => props.data, medirPath, { deep: true });
   align-items: center;
   gap: 2px;
 }
-.chart-delta.up { color: #4ade80; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); }
-.chart-delta.down { color: #f87171; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.2); }
+.chart-delta.up { color: var(--ui-success); background: color-mix(in srgb, var(--ui-success) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ui-success) 20%, transparent); }
+.chart-delta.down { color: var(--ui-danger); background: color-mix(in srgb, var(--ui-danger) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ui-danger) 20%, transparent); }
 
 .chart-svg-container {
   width: 100%;
@@ -225,14 +225,14 @@ watch(() => props.data, medirPath, { deep: true });
 }
 
 .grid-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 7.5px;
-  fill: rgba(245, 245, 244, 0.25);
+  fill: color-mix(in srgb, var(--ui-title) 25%, transparent);
   font-weight: 500;
 }
 
 .peak-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 8px;
   font-weight: 700;
   fill: #fff;
@@ -242,7 +242,7 @@ watch(() => props.data, medirPath, { deep: true });
 .pt { transition: r 0.15s ease; }
 
 .tooltip-text {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 8.5px;
   font-weight: 700;
   fill: #fff;
@@ -264,9 +264,9 @@ watch(() => props.data, medirPath, { deep: true });
   padding: 0 4px;
 }
 .chart-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 9px;
-  color: rgba(245, 245, 244, 0.45);
+  color: color-mix(in srgb, var(--ui-title) 45%, transparent);
   font-weight: 500;
 }
 </style>

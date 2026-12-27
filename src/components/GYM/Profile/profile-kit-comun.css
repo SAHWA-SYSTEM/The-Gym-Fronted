@@ -1,0 +1,11 @@
+/* Kit de los perfiles GYM: común (tarjetas, campos y utilidades que usan varias piezas).
+   Parte de profile-base.css que también usan las piezas separadas del perfil del propietario.
+   Los perfiles completos lo cargan con <style scoped src> después de profile-base.css; ver profile-base.css. */
+* { box-sizing: border-box; }
+button, input, textarea { font: inherit; }
+.input-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

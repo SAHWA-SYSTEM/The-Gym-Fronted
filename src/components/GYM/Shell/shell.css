@@ -1,0 +1,127 @@
+/* Contenedor de los paneles GYM. Las variables --sh-* se calculan a partir de
+   los colores que el usuario elige en Configuración (--color-*, --bg-*), con
+   la paleta original SAHWA (oscura, durazno/coral) como respaldo.
+   .sh-portal = capas del shell montadas en body con <Teleport> (diálogo QR):
+   reciben las mismas variables y estilos de botón. */
+.gym-shell, .sh-portal {
+  --sh-bar-h: 68px;
+  --sh-top-h: 64px; /* alto fijo de ShellMobileTop (sin la zona segura) */
+  --sh-bottom-h: 66px;
+  --sh-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --sh-page-bg: var(--bg-custom, #0a0a0a);
+  --sh-bar-bg: var(--color-heading-bg, #101010);
+  --sh-surface: var(--bg-cards, #151515);
+  --sh-accent: var(--color-highlight, #d4d4d4);
+  --sh-btn: var(--color-botones, #ffffff);
+  --sh-btn-ink: var(--color-texto-botones, #0a0a0a);
+  --sh-title: var(--color-titulos, #ffffff);
+  --sh-text: var(--color-texto-general, #bdbdbd);
+  --sh-muted: color-mix(in srgb, var(--sh-text) 68%, transparent);
+  /* Bordes y hover derivados del texto del tema: visibles con cualquier combinación de colores. */
+  --sh-line: color-mix(in srgb, var(--sh-text) 11%, transparent);
+  --sh-line-strong: color-mix(in srgb, var(--sh-text) 19%, transparent);
+  --sh-hover: color-mix(in srgb, var(--sh-text) 8%, transparent);
+  --sh-active: color-mix(in srgb, var(--sh-accent) 14%, transparent);
+  --sh-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  font-family: var(--ff-font-body, 'Inter', system-ui, sans-serif);
+}
+.sh-portal *, .sh-portal *::before, .sh-portal *::after { box-sizing: border-box; }
+.gym-shell {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--sh-page-bg);
+  color: var(--sh-text);
+  font-family: var(--ff-font-body, 'Inter', system-ui, sans-serif);
+}
+.gym-shell *, .gym-shell *::before, .gym-shell *::after { box-sizing: border-box; }
+
+.gym-shell .sh-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 899px) {
+  .gym-shell .sh-main {
+    /* El encabezado móvil es fijo: se reserva su alto exacto para que no tape el contenido. */
+    padding-top: calc(var(--sh-top-h) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--sh-bottom-h) + env(safe-area-inset-bottom) + 16px);
+    transition: padding-bottom 0.3s ease;
+  }
+  .gym-shell .sh-main.is-nav-collapsed { padding-bottom: calc(env(safe-area-inset-bottom) + 56px); }
+}
+
+/* Icono en recuadro de color (menús, hojas y mosaicos) */
+.gym-shell .sh-ico {
+  --tone: var(--sh-accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--tone);
+}
+.gym-shell .sh-ico svg { width: 20px; height: 20px; fill: currentColor; }
+.gym-shell .sh-ico[data-tone='blue'] { --tone: var(--sh-accent); }
+.gym-shell .sh-ico[data-tone='purple'] { --tone: var(--sh-accent); }
+.gym-shell .sh-ico[data-tone='green'] { --tone: var(--ui-success); }
+.gym-shell .sh-ico[data-tone='orange'] { --tone: var(--ff-tono-naranja); }
+.gym-shell .sh-ico[data-tone='red'] { --tone: var(--ui-danger); }
+.gym-shell .sh-ico[data-tone='neutral'] { --tone: var(--sh-title); background: var(--sh-hover); }
+
+/* Iconos de trazo */
+.gym-shell svg.is-stroke { fill: none !important; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Avatar con foto o iniciales */
+.gym-shell .sh-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.gym-shell .sh-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sh-btn), color-mix(in srgb, var(--sh-btn) 55%, #000));
+  color: var(--sh-btn-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.gym-shell .sh-avatar.is-lg { width: 42px; height: 42px; font-size: 0.9rem; }
+
+/* Botones del contenedor */
+.gym-shell .sh-btn, .sh-portal .sh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--sh-btn);
+  color: var(--sh-btn-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s var(--sh-ease), background-color 0.16s ease, border-color 0.16s ease;
+}
+.gym-shell .sh-btn:hover, .sh-portal .sh-btn:hover { background: color-mix(in srgb, var(--sh-btn) 86%, #fff); }
+.gym-shell .sh-btn:active, .sh-portal .sh-btn:active { transform: scale(0.97); }
+.gym-shell .sh-btn.is-ghost, .sh-portal .sh-btn.is-ghost { border-color: var(--sh-line-strong); background: transparent; color: var(--sh-title); }
+.gym-shell .sh-btn.is-ghost:hover, .sh-portal .sh-btn.is-ghost:hover { background: var(--sh-hover); }
+.gym-shell .sh-btn:focus-visible, .sh-portal .sh-btn:focus-visible { outline: 2px solid var(--sh-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gym-shell *, .gym-shell *::before, .gym-shell *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -12,7 +12,7 @@ const { el, revealed } = useReveal();
       <span class="cta-badge">Empieza hoy mismo</span>
       <h2 class="cta-text">Digitaliza tu gimnasio y lleva el <span class="text-highlight">control total</span></h2>
     </div>
-    <router-link to="/Record" class="cta-btn">
+    <router-link to="/registrar-gimnasio" class="cta-btn">
       <span>Comenzar gratis</span>
       <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     </router-link>

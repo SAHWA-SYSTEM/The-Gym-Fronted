@@ -1,0 +1,2716 @@
+[
+  {
+    "nombre": "perfil-escritorio",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".ff-ui-savebar"
+  },
+  {
+    "nombre": "perfil-con-cambios-movil",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "scroll": 1400,
+    "accion": "(() => { const i = [...document.querySelectorAll('form input[type=text], form input:not([type])')].find((e) => e.offsetParent); if (i) { i.value = 'Gimnasio Demo'; i.dispatchEvent(new Event('input', { bubbles: true })); } })()",
+    "listo": ".ff-ui-savebar"
+  },
+  {
+    "nombre": "agenda-escritorio",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "accion": "document.querySelector('.cls-actions .btn-ghost')?.click()",
+    "listo": ".cls"
+  },
+  {
+    "nombre": "agenda-movil",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "scroll": 700,
+    "listo": ".cls"
+  },
+  {
+    "nombre": "pos-escritorio",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".pos__prod"
+  },
+  {
+    "nombre": "pos-movil",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod"
+  },
+  {
+    "nombre": "cobro-movil",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".payment-container"
+  },
+  {
+    "nombre": "cobro-movil-final",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".payment-container",
+    "scroll": 99999
+  },
+  {
+    "nombre": "cobro-tablet",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 834,
+    "alto": 1112,
+    "listo": ".payment-container"
+  },
+  {
+    "nombre": "cobro-escritorio",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 900,
+    "listo": ".payment-container"
+  },
+  {
+    "nombre": "tarifas-960",
+    "ruta": "/GYM_ACCOUNT/pricing",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 960,
+    "alto": 600,
+    "listo": ".sh-bar"
+  },
+  {
+    "nombre": "socio-inicio-movil",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".hero-member"
+  },
+  {
+    "nombre": "qr-socio-recorrido",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".hero-member",
+    "local": {
+      "ff_onboarding_done_Member_1": null
+    },
+    "accion": "setTimeout(() => document.querySelector('.sh-top-btn:not(.sh-top-menu)')?.click(), 2500)",
+    "esperarAccion": 7000
+  },
+  {
+    "nombre": "reportes-cliente-escritorio",
+    "ruta": "/GYM_ACCOUNT/statistics/77",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 1400,
+    "listo": ".day-cell.asistio"
+  },
+  {
+    "nombre": "reportes-cliente-movil",
+    "ruta": "/GYM_ACCOUNT/statistics/77",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".day-cell.asistio",
+    "scroll": 1500
+  },
+  {
+    "nombre": "socio-estadisticas-escritorio",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 1400,
+    "listo": ".day-cell"
+  },
+  {
+    "nombre": "socio-estadisticas-movil",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".day-cell",
+    "scroll": 900
+  },
+  {
+    "nombre": "landing-escritorio",
+    "ruta": "/",
+    "rol": "",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": "section",
+    "esperar": 2500
+  },
+  {
+    "nombre": "landing-movil",
+    "ruta": "/",
+    "rol": "",
+    "ancho": 390,
+    "alto": 844,
+    "listo": "section",
+    "esperar": 2500,
+    "scroll": 1600
+  },
+  {
+    "nombre": "login",
+    "ruta": "/login",
+    "rol": "",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": "form"
+  },
+  {
+    "nombre": "no-encontrada",
+    "ruta": "/no-existe",
+    "rol": "",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": "main, .nf, h1"
+  },
+  {
+    "nombre": "clientes",
+    "ruta": "/GYM_ACCOUNT/view-clients",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar"
+  },
+  {
+    "nombre": "personal",
+    "ruta": "/GYM_ACCOUNT/view-staff",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar"
+  },
+  {
+    "nombre": "pagos-lista",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar"
+  },
+  {
+    "nombre": "bitacora-asistencia",
+    "ruta": "/GYM_ACCOUNT/attendance",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar"
+  },
+  {
+    "nombre": "renovaciones",
+    "ruta": "/GYM_ACCOUNT/renewals",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar"
+  },
+  {
+    "nombre": "correo",
+    "ruta": "/GYM_ACCOUNT/mail/5",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": "[contenteditable], textarea"
+  },
+  {
+    "nombre": "configuracion",
+    "ruta": "/GYM_ACCOUNT/settings",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar"
+  },
+  {
+    "nombre": "credencial-recepcion",
+    "ruta": "/GYM_RECEPCIONIST/profile",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".mi-cred",
+    "accion": "document.querySelector('.mi-cred__acciones button:last-child')?.click()",
+    "esperarAccion": 5000
+  },
+  {
+    "nombre": "credencial-socio-movil",
+    "ruta": "/Member/profile",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".mi-cred",
+    "accion": "document.querySelector('.mi-cred__acciones button:last-child')?.click()",
+    "esperarAccion": 5000
+  },
+  {
+    "nombre": "passkeys-perfil",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".passkeys",
+    "accion": "document.querySelector('.passkeys')?.scrollIntoView({ block: 'center' })",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "credencial-dueno",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".mi-cred .ff-cred img",
+    "accion": "document.querySelector('.mi-cred')?.scrollIntoView({ block: 'center' })",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "asistencia-facial",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar",
+    "accion": "[...document.querySelectorAll('button, a, [role=button]')].find((e) => /Asistencia facial/i.test(e.textContent || ''))?.click()",
+    "esperarAccion": 3000
+  },
+  {
+    "nombre": "alta-cliente",
+    "ruta": "/GYM_ACCOUNT/register-clients",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".bio-opciones"
+  },
+  {
+    "nombre": "recibo-escritorio",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".payment-container",
+    "accion": "const q=(s)=>document.querySelector(s);setTimeout(()=>q('.method-tile')?.click(),300);setTimeout(()=>q('.quick-row .quick')?.click(),700);setTimeout(()=>q('.ticket-actions .btn-pay')?.click(),1200);setTimeout(()=>q('.ticket-confirm .btn-pay')?.click(),1700);setTimeout(()=>q('.receipt .btn-pay')?.click(),3200);",
+    "esperarAccion": 6000
+  },
+  {
+    "nombre": "recibo-movil",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".payment-container",
+    "accion": "const q=(s)=>document.querySelector(s);setTimeout(()=>q('.method-tile')?.click(),300);setTimeout(()=>q('.quick-row .quick')?.click(),700);setTimeout(()=>q('.ticket-actions .btn-pay')?.click(),1200);setTimeout(()=>q('.ticket-confirm .btn-pay')?.click(),1700);setTimeout(()=>q('.receipt .btn-pay')?.click(),3200);",
+    "esperarAccion": 6000
+  },
+  {
+    "nombre": "asistencia-facial-acciones",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar",
+    "accion": "const q=(s)=>document.querySelector(s);[...document.querySelectorAll('button, a, [role=button]')].find((e)=>/Asistencia facial/i.test(e.textContent||''))?.click();setTimeout(()=>{const m=q('.manual');if(m&&!m.classList.contains('open'))q('.manual-toggle')?.click()},1500);setTimeout(()=>{const i=q('.manual-body .access-form input');if(i){i.value='Socio';i.dispatchEvent(new Event('input'));}},1900);setTimeout(()=>q('.manual-body .access-form button[type=submit]')?.click(),2200);setTimeout(()=>q('.client-result')?.click(),2800);setTimeout(()=>q('.manual-submit')?.click(),3200);setTimeout(()=>{q('.manual-toggle')?.click();[...document.querySelectorAll('.qa-btn')].pop()?.click()},3900);setTimeout(()=>q('.agenda-socio')?.scrollIntoView({block:'center'}),4700);",
+    "esperarAccion": 5600
+  },
+  {
+    "nombre": "asistencia-facial-acciones-movil",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-bar",
+    "accion": "const q=(s)=>document.querySelector(s);[...document.querySelectorAll('button, a, [role=button]')].find((e)=>/Asistencia facial/i.test(e.textContent||''))?.click();setTimeout(()=>{const m=q('.manual');if(m&&!m.classList.contains('open'))q('.manual-toggle')?.click()},1500);setTimeout(()=>{const i=q('.manual-body .access-form input');if(i){i.value='Socio';i.dispatchEvent(new Event('input'));}},1900);setTimeout(()=>q('.manual-body .access-form button[type=submit]')?.click(),2200);setTimeout(()=>q('.client-result')?.click(),2800);setTimeout(()=>q('.manual-submit')?.click(),3200);setTimeout(()=>{q('.manual-toggle')?.click();[...document.querySelectorAll('.qa-btn')].pop()?.click()},3900);setTimeout(()=>q('.agenda-socio')?.scrollIntoView({block:'center'}),4700);",
+    "esperarAccion": 5600
+  },
+  {
+    "nombre": "asistencia-facial-cobro",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-bar",
+    "accion": "const q=(s)=>document.querySelector(s);const f0=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('/control-acceso/registrar'))return new Response(JSON.stringify({registrado:true,duplicado:false,permitido:false,bloqueado:false,id_inscripto:5,nombre:'Socio Demo con un nombre bastante largo',estatus:'Pendiente de pago · Mensualidad vencida',sede_registro:1,sede_escaneo:1,mensaje:'Entrada con pago pendiente',aviso:'Tiene una mensualidad pendiente de pago. Cóbrale antes de dejarlo pasar.'}),{status:200,headers:{'Content-Type':'application/json'}});return f0(u,o)};[...document.querySelectorAll('button, a, [role=button]')].find((e)=>/Asistencia facial/i.test(e.textContent||''))?.click();setTimeout(()=>{const m=q('.manual');if(m&&!m.classList.contains('open'))q('.manual-toggle')?.click()},1500);setTimeout(()=>{const i=q('.manual-body .access-form input');if(i){i.value='Socio';i.dispatchEvent(new Event('input'));}},1900);setTimeout(()=>q('.manual-body .access-form button[type=submit]')?.click(),2200);setTimeout(()=>q('.client-result')?.click(),2800);setTimeout(()=>q('.manual-submit')?.click(),3200);setTimeout(()=>{q('.manual-toggle')?.click();q('.result')?.scrollIntoView({block:'center'})},3700)",
+    "esperarAccion": 4300
+  },
+  {
+    "nombre": "asistencia-facial-cobro-tablet",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 600,
+    "alto": 900,
+    "listo": ".sh-bar",
+    "accion": "const q=(s)=>document.querySelector(s);const f0=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('/control-acceso/registrar'))return new Response(JSON.stringify({registrado:true,duplicado:false,permitido:false,bloqueado:false,id_inscripto:5,nombre:'Socio Demo con un nombre bastante largo',estatus:'Pendiente de pago · Mensualidad vencida',sede_registro:1,sede_escaneo:1,mensaje:'Entrada con pago pendiente',aviso:'Tiene una mensualidad pendiente de pago. Cóbrale antes de dejarlo pasar.'}),{status:200,headers:{'Content-Type':'application/json'}});return f0(u,o)};[...document.querySelectorAll('button, a, [role=button]')].find((e)=>/Asistencia facial/i.test(e.textContent||''))?.click();setTimeout(()=>{const m=q('.manual');if(m&&!m.classList.contains('open'))q('.manual-toggle')?.click()},1500);setTimeout(()=>{const i=q('.manual-body .access-form input');if(i){i.value='Socio';i.dispatchEvent(new Event('input'));}},1900);setTimeout(()=>q('.manual-body .access-form button[type=submit]')?.click(),2200);setTimeout(()=>q('.client-result')?.click(),2800);setTimeout(()=>q('.manual-submit')?.click(),3200);setTimeout(()=>{q('.manual-toggle')?.click();q('.result')?.scrollIntoView({block:'center'})},3700)",
+    "esperarAccion": 4300
+  },
+  {
+    "nombre": "asistencia-facial-cobro-movil",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-bar",
+    "accion": "const q=(s)=>document.querySelector(s);const f0=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('/control-acceso/registrar'))return new Response(JSON.stringify({registrado:true,duplicado:false,permitido:false,bloqueado:false,id_inscripto:5,nombre:'Socio Demo con un nombre bastante largo',estatus:'Pendiente de pago · Mensualidad vencida',sede_registro:1,sede_escaneo:1,mensaje:'Entrada con pago pendiente',aviso:'Tiene una mensualidad pendiente de pago. Cóbrale antes de dejarlo pasar.'}),{status:200,headers:{'Content-Type':'application/json'}});return f0(u,o)};[...document.querySelectorAll('button, a, [role=button]')].find((e)=>/Asistencia facial/i.test(e.textContent||''))?.click();setTimeout(()=>{const m=q('.manual');if(m&&!m.classList.contains('open'))q('.manual-toggle')?.click()},1500);setTimeout(()=>{const i=q('.manual-body .access-form input');if(i){i.value='Socio';i.dispatchEvent(new Event('input'));}},1900);setTimeout(()=>q('.manual-body .access-form button[type=submit]')?.click(),2200);setTimeout(()=>q('.client-result')?.click(),2800);setTimeout(()=>q('.manual-submit')?.click(),3200);setTimeout(()=>{q('.manual-toggle')?.click();q('.result')?.scrollIntoView({block:'center'})},3700)",
+    "esperarAccion": 4300
+  },
+  {
+    "nombre": "asistencia-facial-cobro-540",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 540,
+    "alto": 900,
+    "listo": ".sh-bar",
+    "accion": "const q=(s)=>document.querySelector(s);const f0=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('/control-acceso/registrar'))return new Response(JSON.stringify({registrado:true,duplicado:false,permitido:false,bloqueado:false,id_inscripto:5,nombre:'Socio Demo con un nombre bastante largo',estatus:'Pendiente de pago · Mensualidad vencida',sede_registro:1,sede_escaneo:1,mensaje:'Entrada con pago pendiente',aviso:'Tiene una mensualidad pendiente de pago. Cóbrale antes de dejarlo pasar.'}),{status:200,headers:{'Content-Type':'application/json'}});return f0(u,o)};[...document.querySelectorAll('button, a, [role=button]')].find((e)=>/Asistencia facial/i.test(e.textContent||''))?.click();setTimeout(()=>{const m=q('.manual');if(m&&!m.classList.contains('open'))q('.manual-toggle')?.click()},1500);setTimeout(()=>{const i=q('.manual-body .access-form input');if(i){i.value='Socio';i.dispatchEvent(new Event('input'));}},1900);setTimeout(()=>q('.manual-body .access-form button[type=submit]')?.click(),2200);setTimeout(()=>q('.client-result')?.click(),2800);setTimeout(()=>q('.manual-submit')?.click(),3200);setTimeout(()=>{q('.manual-toggle')?.click();q('.result')?.scrollIntoView({block:'center'})},3700)",
+    "esperarAccion": 4300
+  },
+  {
+    "nombre": "recibo-socio-escritorio",
+    "ruta": "/Member/payments-history",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".hp-pago .mp-redondo",
+    "accion": "setTimeout(()=>document.querySelector('.hp-pago .mp-redondo')?.click(),600);setTimeout(()=>document.querySelector('.rc-footer')?.scrollIntoView({block:'end'}),1400)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "recibo-socio-movil",
+    "ruta": "/Member/payments-history",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".hp-pago .mp-redondo",
+    "accion": "setTimeout(()=>document.querySelector('.hp-pago .mp-redondo')?.click(),600);setTimeout(()=>document.querySelector('.rc-footer')?.scrollIntoView({block:'end'}),1400)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "socio-racha-escritorio",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".st-racha",
+    "accion": "document.querySelector('.st-racha')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 1800
+  },
+  {
+    "nombre": "auditoria-escritorio",
+    "ruta": "/GYM_ACCOUNT/audit-log",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".user-table tbody tr td"
+  },
+  {
+    "nombre": "auditoria-1024",
+    "ruta": "/GYM_ACCOUNT/audit-log",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1024,
+    "alto": 800,
+    "listo": ".user-table tbody tr td"
+  },
+  {
+    "nombre": "reportes-racha-escritorio",
+    "ruta": "/GYM_ACCOUNT/statistics/77",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".es-racha",
+    "accion": "document.querySelector('.es-racha')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 1800
+  },
+  {
+    "nombre": "reportes-racha-movil",
+    "ruta": "/GYM_ACCOUNT/statistics/77",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".es-racha",
+    "accion": "document.querySelector('.es-racha')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 1800
+  },
+  {
+    "nombre": "recepcion-racha-movil",
+    "ruta": "/GYM_RECEPCIONIST/statistics/77",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".es-racha",
+    "accion": "document.querySelector('.es-racha')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 1800
+  },
+  {
+    "nombre": "socio-racha-movil",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".st-racha",
+    "accion": "document.querySelector('.st-racha')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 1800
+  },
+  {
+    "nombre": "pos-ventas-escritorio",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('.ff-ui-tabs__tab')].find(b=>b.textContent.includes('Ventas de hoy'))?.click()",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-ventas-movil",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('.ff-ui-tabs__tab')].find(b=>b.textContent.includes('Ventas de hoy'))?.click()",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-inventario-escritorio",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('.ff-ui-tabs__tab')].find(b=>b.textContent.includes('Inventario'))?.click()",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-inventario-movil",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('.ff-ui-tabs__tab')].find(b=>b.textContent.includes('Inventario'))?.click();setTimeout(()=>document.querySelector('.pos__tabla-wrap')?.scrollIntoView({block:'start'}),900)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-carrito-movil",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod",
+    "accion": "document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>{document.querySelector('.pm__billetes button:nth-child(3)')?.click();document.querySelector('.pos__barra-info')?.click()},500)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-venta-hecha",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".pos__prod",
+    "accion": "document.querySelector('.pos__prod-acc button')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300);setTimeout(()=>[...document.querySelectorAll('.pos__carrito button')].find(b=>b.textContent.includes('Cobrar'))?.click(),700)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-ajuste-dialogo",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('.ff-ui-tabs__tab')].find(b=>b.textContent.includes('Inventario'))?.click();setTimeout(()=>{[...document.querySelectorAll('.acc button')].find(b=>b.textContent.trim()==='Ajuste')?.click()},700);setTimeout(()=>{const i=document.querySelector('.aj__campo input');if(i){i.value='3';i.dispatchEvent(new Event('input'))}},1200)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-cancelar-dialogo",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('.ff-ui-tabs__tab')].find(b=>b.textContent.includes('Ventas de hoy'))?.click();setTimeout(()=>document.querySelector('.acc .ff-ui-btn--peligro')?.click(),900)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos-apartados-dialogo",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".pos__prod",
+    "accion": "document.querySelector('.pos__apartados-btn')?.click()",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "pos-apartado-cobro-movil",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod",
+    "accion": "document.querySelector('.pos__apartados-btn')?.click();setTimeout(()=>document.querySelector('.ad__item')?.click(),900);setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(2)')?.click(),1400)",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "pos-inventario-imagenes",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('.ff-ui-tabs__tab')].find(b=>b.textContent.includes('Inventario'))?.click()",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "socio-productos-escritorio",
+    "ruta": "/Member/store",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".ti-prod",
+    "accion": "[...document.querySelectorAll('.ti-prod button')].filter(b=>b.textContent.trim()==='Agregar').slice(0,3).forEach(b=>b.click())",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "socio-productos-movil",
+    "ruta": "/Member/store",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".ti-prod",
+    "accion": "[...document.querySelectorAll('.ti-prod button')].filter(b=>b.textContent.trim()==='Agregar').slice(0,2).forEach(b=>b.click())",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "socio-apartados-movil",
+    "ruta": "/Member/store",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".ti-prod",
+    "accion": "document.querySelector('.ti-ap-cab')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "socio-apartar-confirmar",
+    "ruta": "/Member/store",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".ti-prod",
+    "accion": "[...document.querySelectorAll('.ti-prod button')].filter(b=>b.textContent.trim()==='Agregar').slice(0,2).forEach(b=>b.click());setTimeout(()=>[...document.querySelectorAll('.ti-pedido button')].find(b=>b.textContent.includes('Apartar'))?.click(),300)",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "socio-apartado-listo",
+    "ruta": "/Member/store",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".ti-prod",
+    "accion": "[...document.querySelectorAll('.ti-prod button')].filter(b=>b.textContent.trim()==='Agregar').slice(0,2).forEach(b=>b.click());setTimeout(()=>[...document.querySelectorAll('.ti-pedido button')].find(b=>b.textContent.includes('Apartar'))?.click(),300);setTimeout(()=>[...document.querySelectorAll('.ff-ui-dialogo button')].find(b=>b.textContent.trim()==='Confirmar')?.click(),900)",
+    "esperarAccion": 2400
+  },
+  {
+    "nombre": "horario-escritorio",
+    "ruta": "/GYM_ACCOUNT/gym-hours",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".gh-savebar"
+  },
+  {
+    "nombre": "horario-agenda-movil",
+    "ruta": "/GYM_ACCOUNT/gym-hours",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".gh-savebar",
+    "accion": "document.querySelectorAll('.gh-segmented button')[1]?.click()",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "cambios-membresia-escritorio",
+    "ruta": "/GYM_ACCOUNT/membership-changes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".ff-bsh, .mc-cards"
+  },
+  {
+    "nombre": "cambios-membresia-movil",
+    "ruta": "/GYM_ACCOUNT/membership-changes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".ff-bsh, .mc-cards",
+    "scroll": 300
+  },
+  {
+    "nombre": "pos-tablet",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pos__prod",
+    "accion": "document.querySelector('.pos__rapido-btn')?.click()",
+    "esperarAccion": 900
+  },
+  {
+    "nombre": "pos-hoja-tablet",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pos__prod",
+    "accion": "document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pos__barra-info')?.click(),300)",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "pos-pestanas-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 780,
+    "listo": ".pos__prod"
+  },
+  {
+    "nombre": "bitacora-ingresos-movil",
+    "ruta": "/GYM_ACCOUNT/revenue",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".ff-bsh"
+  },
+  {
+    "nombre": "bitacora-ingresos-tablet",
+    "ruta": "/GYM_ACCOUNT/revenue",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".ff-bsh"
+  },
+  {
+    "nombre": "bitacora-asistencia-movil",
+    "ruta": "/GYM_ACCOUNT/attendance",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".ff-bsh",
+    "scroll": 700
+  },
+  {
+    "nombre": "menu-reportes-escritorio",
+    "ruta": "/GYM_ACCOUNT/revenue",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".ff-bsh",
+    "accion": "[...document.querySelectorAll('.sh-menu button')].find(b=>b.textContent.includes('Reportes'))?.click()",
+    "esperarAccion": 700
+  },
+  {
+    "nombre": "socio-apartados-escritorio",
+    "ruta": "/Member/store",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".ti-prod",
+    "accion": "document.querySelector('.ti-ap-cab')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "socio-productos-tablet",
+    "ruta": "/Member/store",
+    "rol": "Member",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".ti-prod",
+    "accion": "[...document.querySelectorAll('.ti-prod button')].filter(b=>b.textContent.trim()==='Agregar').slice(0,1).forEach(b=>b.click())",
+    "esperarAccion": 900
+  },
+  {
+    "nombre": "pos-ganancias-escritorio",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ganancias'))?.click()",
+    "esperarAccion": 1500,
+    "scroll": 0
+  },
+  {
+    "nombre": "pos-ganancias-movil",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ganancias'))?.click()",
+    "esperarAccion": 1500,
+    "scroll": 380
+  },
+  {
+    "nombre": "coach-dashboard-390",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".db-stat, .ag-today",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-dashboard-768",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".db-stat, .ag-today",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-dashboard-1280",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".db-stat, .ag-today",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-agenda-390",
+    "ruta": "/GYM_COACH/agenda",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".ag-cal, .ag-movil, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-agenda-768",
+    "ruta": "/GYM_COACH/agenda",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".ag-cal, .ag-movil, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-agenda-1280",
+    "ruta": "/GYM_COACH/agenda",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".ag-cal, .ag-movil, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "clases-semanales-390",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".cls, .empty, .cs-panel",
+    "esperar": 1200
+  },
+  {
+    "nombre": "clases-semanales-768",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".cls, .empty, .cs-panel",
+    "esperar": 1200
+  },
+  {
+    "nombre": "clases-semanales-1280",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".cls, .empty, .cs-panel",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-clientes-390",
+    "ruta": "/GYM_COACH/clientes",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".cl-card, .cl-tabla",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-clientes-768",
+    "ruta": "/GYM_COACH/clientes",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".cl-card, .cl-tabla",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-clientes-1280",
+    "ruta": "/GYM_COACH/clientes",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".cl-card, .cl-tabla",
+    "esperar": 1200
+  },
+  {
+    "nombre": "clases-semanales-cambio-sede-1280",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".cls",
+    "accion": "const s=document.querySelector('.branch-select'); s.value=s.options[1].value; s.dispatchEvent(new Event('change'))",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "clases-semanales-cambio-sede-390",
+    "ruta": "/GYM_ACCOUNT/weekly-classes",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".cls",
+    "accion": "const s=document.querySelector('.branch-select'); s.value=s.options[1].value; s.dispatchEvent(new Event('change'))",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "coach-f1-dashboard-375",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1700,
+    "listo": ".db-stat, .ag-today",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-dashboard-768",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1500,
+    "listo": ".db-stat, .ag-today",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-dashboard-1366",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".db-stat, .ag-today",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-clientes-375",
+    "ruta": "/GYM_COACH/clientes",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1700,
+    "listo": ".cl-card, .cl-tabla",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-clientes-768",
+    "ruta": "/GYM_COACH/clientes",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1500,
+    "listo": ".cl-card, .cl-tabla",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-clientes-1366",
+    "ruta": "/GYM_COACH/clientes",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".cl-card, .cl-tabla",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-rutinas-375",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1700,
+    "listo": ".rt-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-rutinas-768",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1500,
+    "listo": ".rt-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-rutinas-1366",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".rt-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-agenda-375",
+    "ruta": "/GYM_COACH/agenda",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1700,
+    "listo": ".ag-cal, .ag-movil, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-agenda-768",
+    "ruta": "/GYM_COACH/agenda",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1500,
+    "listo": ".ag-cal, .ag-movil, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-agenda-1366",
+    "ruta": "/GYM_COACH/agenda",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".ag-cal, .ag-movil, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-avisos-375",
+    "ruta": "/GYM_COACH/avisos",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1700,
+    "listo": ".c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-avisos-768",
+    "ruta": "/GYM_COACH/avisos",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1500,
+    "listo": ".c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f1-avisos-1366",
+    "ruta": "/GYM_COACH/avisos",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f2-editor-375",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 812,
+    "listo": ".rt-card",
+    "accion": "document.querySelector('.rt-preset')?.click(); setTimeout(()=>document.querySelectorAll('.re-pasos button')[2]?.click(),400)",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "coach-f2-editor-768",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".rt-card",
+    "accion": "document.querySelector('.rt-preset')?.click(); setTimeout(()=>document.querySelectorAll('.re-pasos button')[2]?.click(),400)",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "coach-f2-editor-1366",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 900,
+    "listo": ".rt-card",
+    "accion": "document.querySelector('.rt-preset')?.click(); setTimeout(()=>document.querySelectorAll('.re-pasos button')[2]?.click(),400)",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "coach-f3-expediente-375",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 812,
+    "listo": ".ex",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-expediente-768",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".ex",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-expediente-1366",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 900,
+    "listo": ".ex",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-expediente-vacio-375",
+    "ruta": "/GYM_COACH/clientes?socio=31",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 812,
+    "listo": ".ex",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-expediente-editar-768",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".ex",
+    "accion": "[...document.querySelectorAll('.ex-card-head .c-btn')].find(b=>/Editar/.test(b.textContent))?.click()",
+    "esperarAccion": 800
+  },
+  {
+    "nombre": "coach-f3-progreso-375",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=progreso",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1700,
+    "listo": ".pg",
+    "esperar": 1200,
+    "accion": "document.querySelector('.pg-ej-fila')?.click()",
+    "esperarAccion": 600
+  },
+  {
+    "nombre": "coach-f3-progreso-768",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=progreso",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1600,
+    "listo": ".pg",
+    "esperar": 1200,
+    "accion": "document.querySelector('.pg-ej-fila')?.click()",
+    "esperarAccion": 600
+  },
+  {
+    "nombre": "coach-f3-progreso-1366",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=progreso",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1300,
+    "listo": ".pg",
+    "esperar": 1200,
+    "accion": "document.querySelector('.pg-ej-fila')?.click()",
+    "esperarAccion": 600
+  },
+  {
+    "nombre": "coach-f3-progreso-vacio-375",
+    "ruta": "/GYM_COACH/clientes?socio=31&tab=progreso",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1200,
+    "listo": ".pg",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-biblioteca-375",
+    "ruta": "/GYM_COACH/rutinas?ver=biblioteca",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1500,
+    "listo": ".bl-item",
+    "esperar": 1000
+  },
+  {
+    "nombre": "coach-f3-seguimiento-375",
+    "ruta": "/GYM_COACH/rutinas?ver=seguimiento",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1500,
+    "listo": ".sg-fila",
+    "esperar": 1000
+  },
+  {
+    "nombre": "coach-f3-metas-375",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=metas",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1500,
+    "listo": ".mt",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-riesgo-375",
+    "ruta": "/GYM_COACH/clientes?estatus=riesgo",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 1500,
+    "listo": ".cl-card, .cl-tabla, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-biblioteca-768",
+    "ruta": "/GYM_COACH/rutinas?ver=biblioteca",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".bl-item",
+    "esperar": 1000
+  },
+  {
+    "nombre": "coach-f3-seguimiento-768",
+    "ruta": "/GYM_COACH/rutinas?ver=seguimiento",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".sg-fila",
+    "esperar": 1000
+  },
+  {
+    "nombre": "coach-f3-metas-768",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=metas",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".mt",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-riesgo-768",
+    "ruta": "/GYM_COACH/clientes?estatus=riesgo",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".cl-card, .cl-tabla, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-biblioteca-1366",
+    "ruta": "/GYM_COACH/rutinas?ver=biblioteca",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".bl-item",
+    "esperar": 1000
+  },
+  {
+    "nombre": "coach-f3-seguimiento-1366",
+    "ruta": "/GYM_COACH/rutinas?ver=seguimiento",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".sg-fila",
+    "esperar": 1000
+  },
+  {
+    "nombre": "coach-f3-metas-1366",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=metas",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".mt",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-riesgo-1366",
+    "ruta": "/GYM_COACH/clientes?estatus=riesgo",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 1100,
+    "listo": ".cl-card, .cl-tabla, .c-card",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-f3-ficha-ejercicio-768",
+    "ruta": "/GYM_COACH/rutinas?ver=biblioteca",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".bl-item",
+    "accion": "document.querySelector('.bl-item')?.click()",
+    "esperarAccion": 900
+  },
+  {
+    "nombre": "account-cobro-cfdi-375",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 375,
+    "alto": 900,
+    "accion": "(() => { const e = document.getElementById('gym-payments'); if (e) e.scrollIntoView({ block: 'start' }); })()",
+    "listo": "#gym-payments",
+    "esperar": 900
+  },
+  {
+    "nombre": "account-cobro-cfdi-768",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1000,
+    "accion": "(() => { const e = document.getElementById('gym-payments'); if (e) e.scrollIntoView({ block: 'start' }); })()",
+    "listo": "#gym-payments",
+    "esperar": 900
+  },
+  {
+    "nombre": "coach-pase-prueba-375",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 812,
+    "accion": "(() => { const b = document.querySelector('.db-next-acc .c-btn.primary'); if (b) b.click(); })()",
+    "listo": ".db-hero",
+    "esperar": 1500
+  },
+  {
+    "nombre": "coach-campana-375",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 375,
+    "alto": 812,
+    "accion": "(() => { const b = [...document.querySelectorAll('button[aria-label=\"Notificaciones\"], button[title=\"Notificaciones\"]')].find((e) => e.offsetParent); if (b) b.click(); })()",
+    "listo": ".db-hero",
+    "esperar": 1200
+  },
+  {
+    "nombre": "coach-pase-prueba-1366",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 900,
+    "accion": "(() => { const b = document.querySelector('.db-next-acc .c-btn.primary'); if (b) b.click(); })()",
+    "listo": ".db-hero",
+    "esperar": 1500
+  },
+  {
+    "nombre": "coach-campana-1366",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 1366,
+    "alto": 900,
+    "accion": "(() => { const b = [...document.querySelectorAll('button[aria-label=\"Notificaciones\"], button[title=\"Notificaciones\"]')].find((e) => e.offsetParent); if (b) b.click(); })()",
+    "listo": ".db-hero",
+    "esperar": 1200
+  },
+  {
+    "nombre": "pagos-lista-360",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pl-cobrar"
+  },
+  {
+    "nombre": "pagos-cobro-360",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[0].click(); setTimeout(() => { const b=[...document.querySelectorAll('.bills .quick')].pop(); b && b.click(); }, 300)"
+  },
+  {
+    "nombre": "pagos-lista-768",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pl-cobrar"
+  },
+  {
+    "nombre": "pagos-cobro-768",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[0].click(); setTimeout(() => { const b=[...document.querySelectorAll('.bills .quick')].pop(); b && b.click(); }, 300)"
+  },
+  {
+    "nombre": "pagos-lista-1280",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".pl-cobrar"
+  },
+  {
+    "nombre": "pagos-cobro-1280",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[0].click(); setTimeout(() => { const b=[...document.querySelectorAll('.bills .quick')].pop(); b && b.click(); }, 300)"
+  },
+  {
+    "nombre": "pagos-lista-1440",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 900,
+    "listo": ".pl-cobrar"
+  },
+  {
+    "nombre": "pagos-cobro-1440",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 900,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[0].click(); setTimeout(() => { const b=[...document.querySelectorAll('.bills .quick')].pop(); b && b.click(); }, 300)"
+  },
+  {
+    "nombre": "pagos-lista-en-1280",
+    "ruta": "/GYM_RECEPCIONIST/payments",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".pl-cobrar",
+    "local": {
+      "GYM_RECEPCIONIST-idioma": "en"
+    }
+  },
+  {
+    "nombre": "pagos-lista-fondo-360",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pl-cobrar",
+    "fondo": true
+  },
+  {
+    "nombre": "pagos-cobro-fondo-360",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pc__estatus",
+    "fondo": true
+  },
+  {
+    "nombre": "pagos-lista-fondo-768",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pl-cobrar",
+    "fondo": true
+  },
+  {
+    "nombre": "pagos-cobro-fondo-768",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pc__estatus",
+    "fondo": true
+  },
+  {
+    "nombre": "pagos-lista-fondo-1280",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".pl-cobrar",
+    "fondo": true
+  },
+  {
+    "nombre": "pagos-cobro-fondo-1280",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".pc__estatus",
+    "fondo": true
+  },
+  {
+    "nombre": "pagos-lista-GYM_ADMIN-1440",
+    "ruta": "/GYM_ADMIN/payments",
+    "rol": "GYM_ADMIN",
+    "ancho": 1440,
+    "alto": 900,
+    "listo": ".pl-cobrar"
+  },
+  {
+    "nombre": "pagos-lista-GYM_MANAGER-1440",
+    "ruta": "/GYM_MANAGER/payments",
+    "rol": "GYM_MANAGER",
+    "ancho": 1440,
+    "alto": 900,
+    "listo": ".pl-cobrar"
+  },
+  {
+    "nombre": "pagos-lista-volt-1280",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 800,
+    "listo": ".pl-cobrar",
+    "local": {
+      "app-colors-gym_account-18uyu7r": "{\"interfaz\": \"#0c0d0a\", \"headingBg\": \"#12140f\", \"tarjetas\": \"#181a14\", \"tablas\": \"#23261d\", \"botones\": \"#c6f135\", \"highlight\": \"#dcff6b\", \"titulos\": \"#fbfff0\", \"etiquetas\": \"#e8f3c6\", \"textoGeneral\": \"#c3c8b4\", \"svgColor\": \"#dcff6b\", \"textoBotones\": \"#0c0d0a\"}"
+    }
+  },
+  {
+    "nombre": "pagos-cobro-volt-1440",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 1200,
+    "listo": ".pc__estatus",
+    "local": {
+      "app-colors-gym_account-18uyu7r": "{\"interfaz\": \"#0c0d0a\", \"headingBg\": \"#12140f\", \"tarjetas\": \"#181a14\", \"tablas\": \"#23261d\", \"botones\": \"#c6f135\", \"highlight\": \"#dcff6b\", \"titulos\": \"#fbfff0\", \"etiquetas\": \"#e8f3c6\", \"textoGeneral\": \"#c3c8b4\", \"svgColor\": \"#dcff6b\", \"textoBotones\": \"#0c0d0a\"}"
+    },
+    "accion": "document.querySelectorAll('.method-tile')[0].click(); setTimeout(() => { const b=[...document.querySelectorAll('.bills .quick')].pop(); b && b.click(); }, 300)"
+  },
+  {
+    "nombre": "pagos-recibo-360",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 1500,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[0].click(); setTimeout(() => { const b=[...document.querySelectorAll('.bills .quick')].pop(); b && b.click(); }, 300); setTimeout(() => document.querySelector('.btn-pay').click(), 700); setTimeout(() => { const b=document.querySelector('.ticket-confirm .btn-pay'); b && b.click(); }, 1200)",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "pagos-tarifas-360",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelector('#pay-change-rate').click()"
+  },
+  {
+    "nombre": "pagos-recibo-1280",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 1300,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[0].click(); setTimeout(() => { const b=[...document.querySelectorAll('.bills .quick')].pop(); b && b.click(); }, 300); setTimeout(() => document.querySelector('.btn-pay').click(), 700); setTimeout(() => { const b=document.querySelector('.ticket-confirm .btn-pay'); b && b.click(); }, 1200)",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "pagos-tarifas-1280",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 1300,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelector('#pay-change-rate').click()"
+  },
+  {
+    "nombre": "pagos-enlinea-1280",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 1300,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[3].click()"
+  },
+  {
+    "nombre": "pagos-transferencia-360",
+    "ruta": "/GYM_ACCOUNT/pay/5?sede_id=1",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 1900,
+    "listo": ".pc__estatus",
+    "accion": "document.querySelectorAll('.method-tile')[2].click()"
+  },
+  {
+    "nombre": "pagos-retirar-360",
+    "ruta": "/GYM_ACCOUNT/payments",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pl-cobrar",
+    "accion": "document.querySelector('.pl-ico.peligro').click()"
+  },
+  {
+    "nombre": "pos2-vender-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 1500,
+    "listo": ".pos__prod",
+    "accion": "const b=document.querySelectorAll('.pos__prod-acc .pos__agregar');b[0]?.click();b[1]?.click();b[2]?.click();document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300)",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "pos2-inventario-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 1500,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Inventario'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ventas-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 1500,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ventas de hoy'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ganancias-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 1500,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ganancias'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-vender-768",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".pos__prod",
+    "accion": "const b=document.querySelectorAll('.pos__prod-acc .pos__agregar');b[0]?.click();b[1]?.click();b[2]?.click();document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300)",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "pos2-inventario-768",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Inventario'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ventas-768",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ventas de hoy'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ganancias-768",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1300,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ganancias'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-vender-1280",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "const b=document.querySelectorAll('.pos__prod-acc .pos__agregar');b[0]?.click();b[1]?.click();b[2]?.click();document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300)",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "pos2-inventario-1280",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Inventario'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ventas-1280",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ventas de hoy'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ganancias-1280",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ganancias'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-vender-1440",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 1000,
+    "listo": ".pos__prod",
+    "accion": "const b=document.querySelectorAll('.pos__prod-acc .pos__agregar');b[0]?.click();b[1]?.click();b[2]?.click();document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300)",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "pos2-inventario-1440",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 1000,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Inventario'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ventas-1440",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 1000,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ventas de hoy'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-ganancias-1440",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 1000,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ganancias'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-hoja-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "accion": "const b=document.querySelectorAll('.pos__prod-acc .pos__agregar');b[0]?.click();b[1]?.click();b[2]?.click();document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300);setTimeout(()=>document.querySelector('.pos__barra-info')?.click(),500)",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-hoja-768",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pos__prod",
+    "accion": "const b=document.querySelectorAll('.pos__prod-acc .pos__agregar');b[0]?.click();b[1]?.click();b[2]?.click();document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300);setTimeout(()=>document.querySelector('.pos__barra-info')?.click(),500)",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "pos2-alta-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Inventario'))?.click();setTimeout(()=>document.querySelector('.pos__nuevo')?.click(),700)",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "pos2-alta-1280",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Inventario'))?.click();setTimeout(()=>document.querySelector('.pos__nuevo')?.click(),700)",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "pos2-apartados-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "accion": "document.querySelector('.pos__apartados-btn')?.click()",
+    "esperarAccion": 1300
+  },
+  {
+    "nombre": "pos2-recepcion-en-1280",
+    "ruta": "/GYM_RECEPCIONIST/pos",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "local": {
+      "GYM_RECEPCIONIST-idioma": "en"
+    }
+  },
+  {
+    "nombre": "pos2-inventario-fondo-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Inventario'))?.click()",
+    "esperarAccion": 1600,
+    "fondo": true
+  },
+  {
+    "nombre": "pos2-ventas-fondo-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ventas de hoy'))?.click()",
+    "esperarAccion": 1600,
+    "fondo": true
+  },
+  {
+    "nombre": "pos2-ganancias-fondo-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ganancias'))?.click()",
+    "esperarAccion": 1600,
+    "fondo": true
+  },
+  {
+    "nombre": "pos2-vender-fondo-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "fondo": true
+  },
+  {
+    "nombre": "pos2-vender-fondo-768",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 1024,
+    "listo": ".pos__prod",
+    "fondo": true
+  },
+  {
+    "nombre": "pos2-volt-1280",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "const b=document.querySelectorAll('.pos__prod-acc .pos__agregar');b[0]?.click();b[1]?.click();b[2]?.click();document.querySelector('.pos__rapido-btn')?.click();setTimeout(()=>document.querySelector('.pm__billetes button:nth-child(3)')?.click(),300)",
+    "esperarAccion": 1200,
+    "local": {
+      "app-colors-gym_account-18uyu7r": "{\"interfaz\": \"#0c0d0a\", \"headingBg\": \"#12140f\", \"tarjetas\": \"#181a14\", \"tablas\": \"#23261d\", \"botones\": \"#c6f135\", \"highlight\": \"#dcff6b\", \"titulos\": \"#fbfff0\", \"etiquetas\": \"#e8f3c6\", \"textoGeneral\": \"#c3c8b4\", \"svgColor\": \"#dcff6b\", \"textoBotones\": \"#0c0d0a\"}"
+    }
+  },
+  {
+    "nombre": "pos2-corte-1280",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 900,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ventas de hoy'))?.click();setTimeout(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Corte de caja')?.click(),700)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "pos2-corte-360",
+    "ruta": "/GYM_ACCOUNT/pos",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 800,
+    "listo": ".pos__prod",
+    "accion": "[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.includes('Ventas de hoy'))?.click();setTimeout(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Corte de caja')?.click(),700)",
+    "esperarAccion": 2200
+  },
+  {
+    "nombre": "ini-cuenta-360",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 3200,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-cuenta-768",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 768,
+    "alto": 2400,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-cuenta-1280",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-cuenta-1440",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1440,
+    "alto": 1900,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-admin-360",
+    "ruta": "/GYM_ADMIN/dashboard",
+    "rol": "GYM_ADMIN",
+    "ancho": 360,
+    "alto": 3200,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-admin-768",
+    "ruta": "/GYM_ADMIN/dashboard",
+    "rol": "GYM_ADMIN",
+    "ancho": 768,
+    "alto": 2400,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-admin-1280",
+    "ruta": "/GYM_ADMIN/dashboard",
+    "rol": "GYM_ADMIN",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-admin-1440",
+    "ruta": "/GYM_ADMIN/dashboard",
+    "rol": "GYM_ADMIN",
+    "ancho": 1440,
+    "alto": 1900,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-gerente-360",
+    "ruta": "/GYM_MANAGER/dashboard",
+    "rol": "GYM_MANAGER",
+    "ancho": 360,
+    "alto": 3200,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-gerente-768",
+    "ruta": "/GYM_MANAGER/dashboard",
+    "rol": "GYM_MANAGER",
+    "ancho": 768,
+    "alto": 2400,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-gerente-1280",
+    "ruta": "/GYM_MANAGER/dashboard",
+    "rol": "GYM_MANAGER",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-gerente-1440",
+    "ruta": "/GYM_MANAGER/dashboard",
+    "rol": "GYM_MANAGER",
+    "ancho": 1440,
+    "alto": 1900,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-recepcion-360",
+    "ruta": "/GYM_RECEPCIONIST/dashboard",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 360,
+    "alto": 3200,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-recepcion-768",
+    "ruta": "/GYM_RECEPCIONIST/dashboard",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 768,
+    "alto": 2400,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-recepcion-1280",
+    "ruta": "/GYM_RECEPCIONIST/dashboard",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-recepcion-1440",
+    "ruta": "/GYM_RECEPCIONIST/dashboard",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 1440,
+    "alto": 1900,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-coach-360",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 360,
+    "alto": 3200,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-coach-768",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 768,
+    "alto": 2400,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-coach-1280",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-coach-1440",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 1440,
+    "alto": 1900,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-socio-360",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 360,
+    "alto": 3200,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-socio-768",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 768,
+    "alto": 2400,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-socio-1280",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-socio-1440",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 1440,
+    "alto": 1900,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "ini-cuenta-volt",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "local": {
+      "app-colors-gym_account-18uyu7r": "{\"interfaz\": \"#0c0d0a\", \"headingBg\": \"#12140f\", \"tarjetas\": \"#181a14\", \"tablas\": \"#23261d\", \"botones\": \"#c6f135\", \"highlight\": \"#dcff6b\", \"titulos\": \"#fbfff0\", \"etiquetas\": \"#e8f3c6\", \"textoGeneral\": \"#c3c8b4\", \"svgColor\": \"#dcff6b\", \"textoBotones\": \"#0c0d0a\"}"
+    }
+  },
+  {
+    "nombre": "ini-recepcion-en",
+    "ruta": "/GYM_RECEPCIONIST/dashboard",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "local": {
+      "GYM_RECEPCIONIST-idioma": "en"
+    }
+  },
+  {
+    "nombre": "ini-coach-en",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 2000,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "local": {
+      "GYM_COACH-idioma": "en"
+    }
+  },
+  {
+    "nombre": "ini-cuenta-en",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 3200,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "local": {
+      "GYM_ACCOUNT-idioma": "en"
+    }
+  },
+  {
+    "nombre": "ini-cuenta-fondo",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 360,
+    "alto": 780,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "fondo": true
+  },
+  {
+    "nombre": "ini-gerente-fondo",
+    "ruta": "/GYM_MANAGER/dashboard",
+    "rol": "GYM_MANAGER",
+    "ancho": 360,
+    "alto": 780,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "fondo": true
+  },
+  {
+    "nombre": "ini-recepcion-fondo",
+    "ruta": "/GYM_RECEPCIONIST/dashboard",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 360,
+    "alto": 780,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "fondo": true
+  },
+  {
+    "nombre": "ini-coach-fondo",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 360,
+    "alto": 780,
+    "listo": "h1",
+    "accion": "void 0",
+    "esperarAccion": 1500,
+    "fondo": true
+  },
+  {
+    "nombre": "coach-herr-entrenar-390",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Entrenar\"], [\".en-series button\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-entrenar-820",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Entrenar\"], [\".en-series button\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-alimentacion-390",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Alimentación\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-alimentacion-820",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Alimentación\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-calculadora-390",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Calculadora\"], [\".cc .c-tabs button\", \"pulso\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-calculadora-820",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Calculadora\"], [\".cc .c-tabs button\", \"pulso\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-mensaje-390",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Mensaje\"], [\".c-form .c-chip\", \"Felicitar\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-mensaje-820",
+    "ruta": "/GYM_COACH/clientes?socio=30",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".cl-herr button\", \"Mensaje\"], [\".c-form .c-chip\", \"Felicitar\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-su-semana-390",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=actividad",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".ac-head button\", \"Convertir\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-su-semana-820",
+    "ruta": "/GYM_COACH/clientes?socio=30&tab=actividad",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".ac-head button\", \"Convertir\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-catalogo-390",
+    "ruta": "/GYM_COACH/rutinas?ver=biblioteca",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".bl-toolbar button\", \"Traer\"], [\".ct-item\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-catalogo-820",
+    "ruta": "/GYM_COACH/rutinas?ver=biblioteca",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".bl-toolbar button\", \"Traer\"], [\".ct-item\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-editor-390",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".rt-preset\", \"\"], [\".re-pasos button\", \"Días\"], [\".pe-mas button\", \"catálogo\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-editor-820",
+    "ruta": "/GYM_COACH/rutinas",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".rt-preset\", \"\"], [\".re-pasos button\", \"Días\"], [\".pe-mas button\", \"catálogo\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-notificaciones-390",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".sh-bell, [aria-label*=\\\"otificaciones\\\"]\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "coach-herr-notificaciones-820",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 820,
+    "alto": 1100,
+    "captura": false,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".sh-bell, [aria-label*=\\\"otificaciones\\\"]\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "avisos-GYM_ACCOUNT-390",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "captura": true,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".sh-bell, [aria-label*=\\\"otificaciones\\\"]\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "avisos-GYM_ACCOUNT-1280",
+    "ruta": "/GYM_ACCOUNT/dashboard",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 844,
+    "captura": true,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".sh-bell, [aria-label*=\\\"otificaciones\\\"]\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "avisos-Member-390",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "captura": true,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".sh-bell, [aria-label*=\\\"otificaciones\\\"]\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "avisos-Member-1280",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 844,
+    "captura": true,
+    "accion": "(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); const pasos = [[\".sh-bell, [aria-label*=\\\"otificaciones\\\"]\", \"\"]]; for (const [sel, txt] of pasos) { let b; for (let i = 0; i < 20 && !b; i++) { b = [...document.querySelectorAll(sel)].find((x) => !txt || x.textContent.includes(txt)); if (!b) await d(150); } if (!b) { console.error('no apareció: ' + sel + ' ' + txt); return; } b.click(); await d(500); } for (const c of document.querySelectorAll('.ff-ui-dialogo *, .c-drawer, .c-drawer *, .c-modal *')) { const s = getComputedStyle(c); if (c.scrollWidth > c.clientWidth + 2 && c.clientWidth > 40 && s.overflowX !== 'visible' && !c.matches('.c-tabs, .c-chips, input, textarea, select, .cl-tabla-wrap, .ct-img, .c-avatar') && s.textOverflow !== 'ellipsis') console.error('ventana desbordada: ' + c.className + ' ' + c.scrollWidth + '>' + c.clientWidth); } })()",
+    "esperarAccion": 2600
+  },
+  {
+    "nombre": "mascota-inicio-390",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 1000,
+    "captura": true,
+    "accion": "document.querySelector('.mv-caja, .pet')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 6000
+  },
+  {
+    "nombre": "mascota-inicio-1280",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 1000,
+    "captura": true,
+    "accion": "document.querySelector('.mv-caja, .pet')?.scrollIntoView({block:'center'})",
+    "esperarAccion": 6000
+  },
+  {
+    "nombre": "mascota-estadisticas-390",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 1000,
+    "captura": true,
+    "accion": "document.querySelector('.mv-caja, .pet')?.scrollIntoView({block:'start'})",
+    "esperarAccion": 6000
+  },
+  {
+    "nombre": "mascota-estadisticas-1280",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 1000,
+    "captura": true,
+    "accion": "document.querySelector('.mv-caja, .pet')?.scrollIntoView({block:'start'})",
+    "esperarAccion": 6000
+  },
+  {
+    "nombre": "mascota-vestida-390",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 1700,
+    "captura": true,
+    "accion": "const b=(t)=>[...document.querySelectorAll('.mv-ropa button, .mv-opciones button, .mv-acciones button')].find((x)=>x.textContent.includes(t))?.click();const e=document.querySelector('.mv-sonido');if(!e)console.error('sin mascota 3D');setTimeout(()=>{b('Gorra');b('Bufanda');b('Parque')},2500);setTimeout(()=>{b('Abrazar');if(!localStorage.getItem('ff-mascota:'+(Object.keys(localStorage).find((k)=>k.startsWith('ff-mascota:'))||'').slice(11)))console.error('no se guardó la ropa');},4500);document.querySelector('.mv-caja')?.scrollIntoView({block:'start'})",
+    "esperarAccion": 5500
+  },
+  {
+    "nombre": "mascota-vestida-1280",
+    "ruta": "/Member/statistics",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 1700,
+    "captura": true,
+    "accion": "const b=(t)=>[...document.querySelectorAll('.mv-ropa button, .mv-opciones button, .mv-acciones button')].find((x)=>x.textContent.includes(t))?.click();const e=document.querySelector('.mv-sonido');if(!e)console.error('sin mascota 3D');setTimeout(()=>{b('Gorra');b('Bufanda');b('Parque')},2500);setTimeout(()=>{b('Abrazar');if(!localStorage.getItem('ff-mascota:'+(Object.keys(localStorage).find((k)=>k.startsWith('ff-mascota:'))||'').slice(11)))console.error('no se guardó la ropa');},4500);document.querySelector('.mv-caja')?.scrollIntoView({block:'start'})",
+    "esperarAccion": 5500
+  },
+  {
+    "nombre": "coach-perfil-guardado",
+    "ruta": "/GYM_COACH/profile",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 860,
+    "accion": "(() => { const t = document.querySelector('.cp-card textarea'); t.value = 'Entreno contigo paso a paso, con técnica primero.'; t.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => document.querySelector('.ff-ui-savebar__guardar').click(), 300); })()",
+    "listo": ".cp-hero"
+  },
+  {
+    "nombre": "coach-avisos-clase",
+    "ruta": "/GYM_COACH/avisos",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "scroll": 420,
+    "accion": "(() => { document.querySelector('.av-opt input[value=clase]').click(); setTimeout(() => document.querySelector('.av-form .ff-sel__boton').click(), 300); })()",
+    "listo": ".av-form"
+  },
+  {
+    "nombre": "socio-avisos-colores",
+    "ruta": "/Member/dashboard",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 860,
+    "accion": "document.querySelector('.sh-badge').closest('button').click()",
+    "listo": ".sh-badge"
+  },
+  {
+    "nombre": "socio-entrenador-detalle",
+    "ruta": "/Member/trainers-chat/5",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 2500,
+    "listo": ".te-cabeza"
+  },
+  {
+    "nombre": "socio-entrenador-detalle-movil",
+    "ruta": "/Member/trainers-chat/5",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 2300,
+    "listo": ".te-cabeza"
+  },
+  {
+    "nombre": "fito-voces-telefono",
+    "ruta": "/GYM_ACCOUNT/settings",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": "#panel-asistente",
+    "accion": "(async()=>{const d=(ms)=>new Promise(r=>setTimeout(r,ms));const f0=window.fetch,t={activo:true,voz:true,proactivos:true,whatsapp:false};window.fetch=async(u,o)=>String(u).includes('/api/asistente/')?new Response(JSON.stringify(String(u).includes('/estado')?{rol:'GYM_ACCOUNT',sede_id:1,puede:t,gimnasio:t,mias:t,whatsapp:{configurado:false,vinculado:false,terminacion:null}}:{avisos:[],roles:[]}),{status:200,headers:{'Content-Type':'application/json'}}):f0(u,o);window.dispatchEvent(new Event('sahwa:asistente-sede'));await d(800);speechSynthesis.getVoices=()=>[{voiceURI:'es-US',name:'español Estados Unidos',lang:'es-US'},{voiceURI:'es-ES',name:'español España',lang:'es-ES'}];location.hash='#asistente';for(let i=0;i<20;i++){const b=[...document.querySelectorAll('button,a')].find(e=>/^Asistente/.test((e.textContent||'').trim())&&e.offsetParent);if(b){b.click();break}await d(200)}await d(1200);document.querySelector('.asv')?.scrollIntoView({block:'center'})})()",
+    "esperarAccion": 3000
+  },
+  {
+    "nombre": "coach-campana-prefs-390",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".db-hero",
+    "accion": "(async()=>{const d=(ms)=>new Promise(r=>setTimeout(r,ms));[...document.querySelectorAll('button[aria-label=\"Notificaciones\"], button[title=\"Notificaciones\"]')].find(e=>e.offsetParent)?.click();await d(900);[...document.querySelectorAll('.cn-pie button')].at(-1)?.click()})()",
+    "esperarAccion": 2500
+  },
+  {
+    "nombre": "coach-campana-avisos-390",
+    "ruta": "/GYM_COACH/dashboard",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".db-hero",
+    "accion": "(async()=>{const d=(ms)=>new Promise(r=>setTimeout(r,ms));[...document.querySelectorAll('button[aria-label=\"Notificaciones\"], button[title=\"Notificaciones\"]')].find(e=>e.offsetParent)?.click();})()",
+    "esperarAccion": 2000
+  },
+  {
+    "nombre": "personal-bajas-390",
+    "ruta": "/GYM_ACCOUNT/view-staff",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-main > *",
+    "accion": "[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Dados de baja'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "login-elegir-cuenta-390",
+    "ruta": "/login",
+    "rol": "",
+    "ancho": 390,
+    "alto": 844,
+    "listo": "form",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};v('#email','doble@ejemplo.test');v('#password','demo-0000');setTimeout(()=>document.querySelector('form [type=submit]')?.click(),200)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "registro-codigo-390",
+    "ruta": "/record",
+    "rol": "",
+    "ancho": 390,
+    "alto": 844,
+    "listo": "form",
+    "accion": "(async()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};const c=(t,r='button')=>[...document.querySelectorAll(r)].find(b=>b.textContent.includes(t))?.click();const d=ms=>new Promise(r=>setTimeout(r,ms));const p=(t)=>document.querySelector(`input[placeholder^='${t}']`);v(p('Tu(s)'),'Mariana');v(p('Primer'),'Cantú');v(p('Segundo'),'Garza');v(document.querySelector('input[maxlength=\"18\"]'),'CAGM950614MNLNRR04');v('input[type=email]','mariana.cantu@correo-prueba.mx');const t=[...document.querySelectorAll('input[type=tel],input[inputmode=numeric]')][0];v(t,'8119274563');document.querySelectorAll('input[type=password]').forEach(e=>v(e,'Caminata-47'));p('Nombre o ciudad').dispatchEvent(new Event('focus'));await d(300);document.querySelector('.gym-option')?.click();await d(700);document.querySelector('.membership-option')?.click();document.querySelector('.terms-check input')?.click();await d(300);document.querySelector('.actions .auth-submit')?.click();await d(900)})()",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "asistencia-qr-lejos-390",
+    "ruta": "/asistencia-qr?sede=1",
+    "rol": "Member",
+    "ancho": 390,
+    "alto": 844,
+    "listo": "#app > *",
+    "accion": "[...document.querySelectorAll('button')].find(b=>b.textContent.includes('solo con el QR'))?.click()",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "perfil-clave-GYM_ACCOUNT-390",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_ADMIN-390",
+    "ruta": "/GYM_ADMIN/profile",
+    "rol": "GYM_ADMIN",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_MANAGER-390",
+    "ruta": "/GYM_MANAGER/profile",
+    "rol": "GYM_MANAGER",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_RECEPCIONIST-390",
+    "ruta": "/GYM_RECEPCIONIST/profile",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_COACH-390",
+    "ruta": "/GYM_COACH/profile",
+    "rol": "GYM_COACH",
+    "ancho": 390,
+    "alto": 844,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "personal-bajas-1280",
+    "ruta": "/GYM_ACCOUNT/view-staff",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-main > *",
+    "accion": "[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Dados de baja'))?.click()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "login-elegir-cuenta-1280",
+    "ruta": "/login",
+    "rol": "",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": "form",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};v('#email','doble@ejemplo.test');v('#password','demo-0000');setTimeout(()=>document.querySelector('form [type=submit]')?.click(),200)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "registro-codigo-1280",
+    "ruta": "/record",
+    "rol": "",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": "form",
+    "accion": "(async()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};const c=(t,r='button')=>[...document.querySelectorAll(r)].find(b=>b.textContent.includes(t))?.click();const d=ms=>new Promise(r=>setTimeout(r,ms));const p=(t)=>document.querySelector(`input[placeholder^='${t}']`);v(p('Tu(s)'),'Mariana');v(p('Primer'),'Cantú');v(p('Segundo'),'Garza');v(document.querySelector('input[maxlength=\"18\"]'),'CAGM950614MNLNRR04');v('input[type=email]','mariana.cantu@correo-prueba.mx');const t=[...document.querySelectorAll('input[type=tel],input[inputmode=numeric]')][0];v(t,'8119274563');document.querySelectorAll('input[type=password]').forEach(e=>v(e,'Caminata-47'));p('Nombre o ciudad').dispatchEvent(new Event('focus'));await d(300);document.querySelector('.gym-option')?.click();await d(700);document.querySelector('.membership-option')?.click();document.querySelector('.terms-check input')?.click();await d(300);document.querySelector('.actions .auth-submit')?.click();await d(900)})()",
+    "esperarAccion": 1200
+  },
+  {
+    "nombre": "asistencia-qr-lejos-1280",
+    "ruta": "/asistencia-qr?sede=1",
+    "rol": "Member",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": "#app > *",
+    "accion": "[...document.querySelectorAll('button')].find(b=>b.textContent.includes('solo con el QR'))?.click()",
+    "esperarAccion": 1500
+  },
+  {
+    "nombre": "perfil-clave-GYM_ACCOUNT-1280",
+    "ruta": "/GYM_ACCOUNT/profile",
+    "rol": "GYM_ACCOUNT",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_ADMIN-1280",
+    "ruta": "/GYM_ADMIN/profile",
+    "rol": "GYM_ADMIN",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_MANAGER-1280",
+    "ruta": "/GYM_MANAGER/profile",
+    "rol": "GYM_MANAGER",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_RECEPCIONIST-1280",
+    "ruta": "/GYM_RECEPCIONIST/profile",
+    "rol": "GYM_RECEPCIONIST",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  },
+  {
+    "nombre": "perfil-clave-GYM_COACH-1280",
+    "ruta": "/GYM_COACH/profile",
+    "rol": "GYM_COACH",
+    "ancho": 1280,
+    "alto": 860,
+    "listo": ".sh-main > *",
+    "accion": "(()=>{const v=(s,x)=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};document.querySelectorAll('input[type=password],input[autocomplete=new-password]').forEach(e=>e.autocomplete==='new-password'&&v(e,'Caminata-47'));setTimeout(()=>document.querySelector('[autocomplete=current-password]')?.scrollIntoView({block:'center'}),300)})()",
+    "esperarAccion": 1600
+  }
+]

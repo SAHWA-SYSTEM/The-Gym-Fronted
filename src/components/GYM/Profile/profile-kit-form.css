@@ -1,0 +1,165 @@
+/* Kit de los perfiles GYM: secciones del formulario (cabeceras de tarjeta, campos y avisos).
+   Parte de profile-base.css que también usan las piezas separadas del perfil del propietario.
+   Los perfiles completos lo cargan con <style scoped src> después de profile-base.css; ver profile-base.css. */
+.settings-content form {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.settings-card {
+  width: 100%;
+  min-width: 0;
+  padding: 28px 30px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  scroll-margin-top: 90px;
+}
+.card-header {
+  margin-bottom: 26px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.card-header-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+}
+.card-header-icon.security {
+  color: var(--ui-warning);
+  background: color-mix(in srgb, color-mix(in srgb, var(--ff-tono-naranja) 80%, #000) 8%, transparent);
+  border-color: color-mix(in srgb, color-mix(in srgb, var(--ff-tono-naranja) 80%, #000) 22%, transparent);
+}
+.card-header-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+.card-eyebrow.warn { color: var(--ui-warning); }
+.card-header h2 {
+  margin: 0;
+  color: var(--title);
+  font-family: var(--ff-font-heading);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.card-header p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.7812rem;
+  line-height: 1.5;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.input-with-icon {
+  height: 46px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-with-icon:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.input-with-icon > svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 13px;
+  fill: none;
+  stroke: var(--muted2);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.input-with-icon input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px 0 6px;
+  color: var(--text);
+  font-size: 0.875rem;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.input-with-icon input::placeholder { color: var(--muted2); }
+.password-input { grid-template-columns: 38px minmax(0, 1fr) 40px; }
+.toggle-password-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+.toggle-password-btn:hover { color: var(--accent); background: var(--accent-soft); }
+.toggle-password-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.security-notice {
+  margin-bottom: 20px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: color-mix(in srgb, color-mix(in srgb, var(--ff-tono-naranja) 80%, #000) 5.5%, transparent);
+  border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--ff-tono-naranja) 80%, #000) 16%, transparent);
+  border-radius: 11px;
+}
+.security-notice > svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: var(--ui-warning);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.security-notice > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.security-notice strong { color: var(--text); font-size: 0.7812rem; }
+.security-notice span { color: var(--muted); font-size: 0.75rem; line-height: 1.45; }
+@media (max-width: 380px) {
+.settings-card { padding: 18px 12px; }
+}

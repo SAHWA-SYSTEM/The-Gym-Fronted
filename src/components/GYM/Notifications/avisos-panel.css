@@ -1,0 +1,29 @@
+/* Capa compartida por los paneles de notificaciones de personal y de socio: lectura más cómoda y menos marcos. */
+.notifications-panel { --muted: var(--ui-muted); --faint: var(--ui-muted); border-radius: var(--ui-radius-lg); background: var(--card); }
+.notifications-panel .header-copy h3 { font-family: var(--ff-font-heading); font-size: 1.3rem; font-weight: 600; }
+.notifications-panel .segmented { border: 0; }
+.notifications-panel .segmented button { min-height: 40px; font-size: 0.86rem; }
+.notifications-panel .segmented button.active { background: var(--ui-primary); color: var(--ui-on-primary); box-shadow: none; }
+.notifications-panel .group-heading > span:first-child,
+.notifications-panel .settings-heading > span { color: var(--ui-title); font-size: 0.86rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.notifications-panel .group-line { display: none; }
+.notifications-panel .notification-item { margin-bottom: 4px; padding: 12px; border: 0; background: transparent; box-shadow: none; }
+.notifications-panel .notification-item:hover, .notifications-panel .notification-item.menu-open { background: var(--surface2); transform: none; box-shadow: none; }
+.notifications-panel .notification-item.unread { background: color-mix(in srgb, var(--tone) 10%, transparent); }
+.notifications-panel .notification-item.unread::before { display: none; }
+.notifications-panel .notification-icon { border: 0; border-radius: 50%; }
+.notifications-panel .notification-title-row h4 { display: -webkit-box; font-size: 0.94rem; line-height: 1.3; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.notifications-panel .notification-title-row .unread-dot { margin-left: auto; box-shadow: none; }
+.notifications-panel .notification-body p { color: var(--ui-text); font-size: 0.86rem; -webkit-line-clamp: 3; }
+.notifications-panel .notification-meta { margin-top: 6px; }
+.notifications-panel .meta-time { color: var(--ui-muted); font-size: 0.78rem; }
+.notifications-panel .type-chip { padding: 0; background: none; color: var(--ui-muted); font-size: 0.78rem; font-weight: 500; letter-spacing: 0; }
+.notifications-panel .type-chip::before { content: '·'; margin-right: 8px; }
+@media (hover: none) { .notifications-panel .more-button { opacity: 0.8; } }
+@media (max-width: 600px) {
+  /* En celular ocupa la pantalla completa, como una vista más. */
+  .notifications-panel { inset: 0; width: auto; height: 100dvh; max-height: none; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); border: 0; border-radius: 0; box-shadow: none; }
+  .notifications-panel .icon-button, .notifications-panel .back-button { width: 44px; height: 44px; }
+  .notifications-panel .more-button { width: 40px; height: 40px; flex-basis: 40px; }
+}
+.notifications-panel .notifications-scroll > .empty-state { border: 0; background: none; }

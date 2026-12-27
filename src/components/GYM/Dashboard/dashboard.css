@@ -1,0 +1,78 @@
+/* =========================================================
+   Inicio de cada rol del gimnasio · estructura y variables compartidas
+   Las variables --db-* salen de los colores que cada cuenta elige en
+   Configuración (App.vue) con la identidad SAHWA como respaldo.
+========================================================= */
+.db, .db-overlay {
+  --db-accent: var(--color-highlight, #d4d4d4);
+  --db-btn: var(--color-botones, #ffffff);
+  --db-btn-ink: var(--color-texto-botones, #0a0a0a);
+  --db-card: var(--bg-cards, #151515);
+  --db-title: var(--color-titulos, #ffffff);
+  --db-text: var(--color-texto-general, #bdbdbd);
+  --db-label: var(--color-etiquetas, #ededed);
+  --db-icon: var(--color-svg, #e5e5e5);
+  --db-muted: var(--ui-muted);
+  --db-line: var(--ui-border);
+  --db-line-2: var(--ui-border-strong);
+  --db-hover: color-mix(in srgb, var(--ui-text) 6%, transparent);
+  --db-soft: color-mix(in srgb, var(--db-accent) 13%, transparent);
+  --db-radius: var(--ui-radius-lg);
+  --db-radius-sm: var(--ui-radius);
+  --db-success: var(--ui-success);
+  --db-warning: var(--ui-warning);
+  --db-danger: var(--ui-danger);
+  --db-info: var(--ui-info);
+  --db-ease: var(--ui-ease);
+}
+
+.db { width: 100%; min-width: 0; color: var(--db-text); }
+.db *, .db *::before, .db *::after { box-sizing: border-box; }
+
+.db-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 1.6vw, 22px); width: 100%; max-width: 1320px; margin: 0 auto; padding: clamp(16px, 2.4vw, 30px) clamp(12px, 2.5vw, 32px) 48px; }
+
+/* Rejillas: `amplia` da más lugar al primer panel */
+.db-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 1.6vw, 22px); }
+.db-grid-2.amplia { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.db-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 1.6vw, 22px); }
+@media (max-width: 1023px) {
+  .db-grid-2, .db-grid-2.amplia { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Avisos de datos */
+.db-error { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--db-danger) 35%, transparent); border-radius: var(--db-radius-sm); background: color-mix(in srgb, var(--db-danger) 10%, transparent); color: var(--db-title); font-size: 0.875rem; line-height: 1.45; }
+.db-error button { min-height: 36px; padding: 0 14px; border: 1px solid var(--db-line-2); border-radius: var(--db-radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Enlace en la cabecera de un panel */
+.db-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; margin-right: -10px; border: 0; border-radius: var(--db-radius-sm); background: transparent; color: var(--db-accent); font: inherit; font-size: 0.84rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--ui-dur) var(--db-ease); }
+.db-link:hover { background: var(--db-soft); }
+.db-link:disabled { opacity: 0.6; cursor: default; }
+.db-link:focus-visible { outline: 2px solid var(--db-accent); outline-offset: 2px; }
+
+/* Cifra principal de un panel */
+.db-cifra { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; }
+.db-cifra strong { color: var(--db-title); font-family: var(--ff-font-heading); font-size: clamp(2.7rem, 2rem + 2.2vw, 4rem); font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.db-cifra > span { color: var(--db-title); font-size: 0.95rem; font-weight: 600; }
+.db-cifra small { display: block; color: var(--db-muted); font-size: 0.8rem; font-weight: 500; }
+
+/* Datos cortos en fila */
+.db-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; margin: 0; }
+.db-dato { min-width: 0; display: grid; justify-items: start; align-content: start; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--db-text); font: inherit; text-align: left; }
+.db-dato b { color: var(--db-title); font-family: var(--ff-font-heading); font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.db-dato > span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 500; line-height: 1.3; }
+.db-dato > span i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tono); }
+button.db-dato { cursor: pointer; }
+button.db-dato:hover > span { color: var(--db-title); text-decoration: underline; text-underline-offset: 3px; }
+button.db-dato:focus-visible { outline: 2px solid var(--db-accent); outline-offset: 4px; border-radius: 4px; }
+
+.db-barra { display: flex; gap: 3px; height: 12px; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--db-text) 9%, transparent); }
+.db-barra i { flex: 1 1 0; min-width: 6px; border-radius: 3px; background: var(--tono); }
+
+/* Capa de modales (los modales traen su propio diseño) */
+.db-overlay { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; background: color-mix(in srgb, color-mix(in srgb, var(--ui-bg) 55%, #000) 72%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.db-pop-enter-active, .db-pop-leave-active { transition: opacity 0.22s var(--db-ease); }
+.db-pop-enter-from, .db-pop-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .db *, .db *::before, .db *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

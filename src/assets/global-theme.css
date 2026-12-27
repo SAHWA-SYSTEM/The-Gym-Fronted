@@ -1,16 +1,25 @@
 :root {
   --bg-custom: #0a0a0a;
-  --bg-cards: #121212;
-  --color-heading-bg: rgba(18, 18, 18, 0.7);
-  --color-tablas: #1e293b;
-  --color-botones: #1c4fd6;
+  --color-interfaz: #0a0a0a;
+  --bg-cards: #151515;
+  --color-heading-bg: #101010;
+  --color-tablas: #212121;
+  --color-botones: #ffffff;
   --color-titulos: #ffffff;
-  --color-highlight: #3b82f6;
-  --color-etiquetas: #f5f5f4;
-  --color-texto-general: #f5f5f4;
-  --color-texto-botones: #ffffff;
-  --color-svg: #f5f5f4;
+  --color-highlight: #d4d4d4;
+  --color-etiquetas: #ededed;
+  --color-texto-general: #bdbdbd;
+  --color-texto-botones: #0a0a0a;
+  --color-svg: #e5e5e5;
   --app-border-radius: 24px;
   --panel-padding: 30px;
   --row-padding: 16px 0;
+  --ka1: #ffffff;
+  --kb1: #8a8a8a;
+  --ka2: #d4d4d4;
+  --kb2: #6b6b6b;
+  --ka3: #bdbdbd;
+  --kb3: #525252;
+  --ka4: #a3a3a3;
+  --kb4: #404040;
 }

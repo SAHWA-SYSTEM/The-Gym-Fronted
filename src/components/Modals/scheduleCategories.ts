@@ -21,7 +21,7 @@ export const categoryGroups: CategoryGroup[] = [
       { key: 'yoga', color: '#a855f7', es: 'Yoga', en: 'Yoga' },
       { key: 'pilates', color: '#14b8a6', es: 'Pilates', en: 'Pilates' },
       { key: 'stretching', color: '#38bdf8', es: 'Estiramiento', en: 'Stretching' },
-      { key: 'meditation', color: '#c4b5fd', es: 'Meditación', en: 'Meditation' },
+      { key: 'meditation', color: '#e5e5e5', es: 'Meditación', en: 'Meditation' },
       { key: 'barre', color: '#f9a8d4', es: 'Barre', en: 'Barre' }
     ]
   },

@@ -1,0 +1,193 @@
+/* =========================================================
+   SAHWA · COMPONENTES BASE
+   Clases con prefijo ff- para no chocar con estilos existentes.
+   Botones, campos, tarjetas, alertas, enlaces y etiquetas.
+========================================================= */
+
+/* ---------- Superficie de página oscura ---------- */
+.ff-surface-page {
+  color: var(--ff-text);
+  background: var(--ff-bg);
+  font-family: var(--ff-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+}
+
+.ff-container {
+  width: 100%;
+  max-width: var(--ff-container);
+  margin-inline: auto;
+  padding-inline: var(--ff-gutter);
+}
+
+/* ---------- Etiqueta superior ---------- */
+.ff-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ff-space-2);
+  font-size: var(--ff-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--ff-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--ff-primary-ink);
+}
+
+/* ---------- Botones: una sola familia ---------- */
+.ff-btn {
+  --_bg: var(--ff-surface-2);
+  --_fg: var(--ff-text);
+  --_bd: var(--ff-border);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ff-space-2);
+  min-height: var(--ff-tap);
+  padding: 0 var(--ff-space-6);
+  border: 1px solid var(--_bd);
+  border-radius: var(--ff-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font: 600 var(--ff-text-base) / 1 var(--ff-font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--ff-dur-fast) var(--ff-ease-out),
+    background-color var(--ff-dur-base) var(--ff-ease-out),
+    border-color var(--ff-dur-base) var(--ff-ease-out),
+    box-shadow var(--ff-dur-base) var(--ff-ease-out),
+    color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-btn svg { width: 18px; height: 18px; flex: none; transition: transform var(--ff-dur-base) var(--ff-ease-out); }
+.ff-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.ff-btn:hover:not(:disabled) svg:last-child { transform: translateX(2px); }
+.ff-btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.ff-btn:focus-visible { outline: none; box-shadow: var(--ff-focus-ring); }
+.ff-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.ff-btn--primary {
+  --_bg: var(--ff-primary);
+  --_fg: var(--ff-on-primary);
+  --_bd: transparent;
+  box-shadow: var(--ff-shadow-primary);
+}
+.ff-btn--primary:hover:not(:disabled) { --_bg: var(--ff-primary-hover); }
+.ff-btn--primary:active:not(:disabled) { --_bg: var(--ff-primary-press); }
+
+.ff-btn--ghost {
+  --_bg: rgba(255, 255, 255, 0.04);
+  --_bd: var(--ff-border-strong);
+}
+.ff-btn--ghost:hover:not(:disabled) { --_bg: rgba(255, 255, 255, 0.09); --_bd: var(--ff-primary-ink); }
+
+.ff-btn--block { width: 100%; }
+.ff-btn--lg { min-height: 52px; padding-inline: var(--ff-space-8); font-size: var(--ff-text-lg); }
+
+/* ---------- Enlaces ---------- */
+.ff-link {
+  color: var(--ff-primary-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: color var(--ff-dur-base) var(--ff-ease-out), text-decoration-color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-link:hover { color: var(--ff-text); text-decoration-color: currentColor; }
+.ff-link:focus-visible { outline: none; border-radius: 4px; box-shadow: var(--ff-focus-ring); }
+
+/* ---------- Campos de formulario ---------- */
+.ff-field { display: grid; gap: var(--ff-space-2); }
+.ff-label { font-size: var(--ff-text-sm); font-weight: 600; color: var(--ff-text-2); }
+.ff-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--ff-space-4);
+  border: 1px solid var(--ff-border);
+  border-radius: var(--ff-radius-md);
+  background: var(--ff-bg-raised);
+  color: var(--ff-text);
+  font: 500 var(--ff-text-base) / 1.4 var(--ff-font-body); /* 16px: evita zoom en iOS */
+  transition: border-color var(--ff-dur-base) var(--ff-ease-out), box-shadow var(--ff-dur-base) var(--ff-ease-out), background-color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-input::placeholder { color: var(--ff-text-3); }
+.ff-input:hover:not(:disabled) { border-color: var(--ff-border-strong); }
+.ff-input:focus { outline: none; border-color: var(--ff-primary-hover); box-shadow: var(--ff-focus-ring); background: var(--ff-surface); }
+.ff-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ---------- Tarjeta ---------- */
+.ff-card {
+  border: 1px solid var(--ff-border);
+  border-radius: var(--ff-radius-lg);
+  background: var(--ff-surface);
+  box-shadow: var(--ff-shadow-md);
+}
+.ff-card--link { transition: transform var(--ff-dur-base) var(--ff-ease-out), border-color var(--ff-dur-base) var(--ff-ease-out); }
+.ff-card--link:hover { transform: translateY(-2px); border-color: var(--ff-border-strong); }
+
+/* ---------- Alertas ---------- */
+.ff-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ff-space-3);
+  padding: var(--ff-space-3) var(--ff-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--ff-radius-md);
+  font-size: var(--ff-text-sm);
+  line-height: 1.5;
+}
+.ff-alert svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+/* Derivados de los tokens de estado (sin hex sueltos). Para avisos nuevos usa <FfAlert> (src/components/ui). */
+.ff-alert--error { color: color-mix(in srgb, var(--ff-danger) 45%, #fff); background: var(--ff-danger-soft); border-color: color-mix(in srgb, var(--ff-danger) 35%, transparent); }
+.ff-alert--success { color: color-mix(in srgb, var(--ff-success) 45%, #fff); background: var(--ff-success-soft); border-color: color-mix(in srgb, var(--ff-success) 35%, transparent); }
+
+/* ---------- Indicador de carga ---------- */
+.ff-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ff-spin 0.7s linear infinite;
+}
+@keyframes ff-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Accesibilidad ---------- */
+.ff-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Movimiento reducido: todo queda en reposo y visible, en todo el sitio (spinners activos). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ff-spinner,
+  .spinner,
+  .loader,
+  .loading-spinner,
+  .btn-spinner,
+  .spin,
+  .ff-ui-btn__spinner,
+  .estado-vista__spinner,
+  .c-spinner {
+    animation-duration: 0.8s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

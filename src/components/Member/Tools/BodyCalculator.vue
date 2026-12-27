@@ -1,1140 +1,770 @@
-<template>
-  <HeadingMember>
-    <div class="saas-dashboard-wrapper">
-      <main class="dashboard-main-container">
-
-        <!-- HEADER -->
-        <section class="glass-card header-card">
-          <div class="header-top-row">
-            <span class="gym-badge-tag">{{ t.badgeTag }}</span>
-            <div class="header-counter-pill" v-if="history.length">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3v18h18"></path><path d="M18.7 8l-5.1 5.1-4-4L3 15.5"></path></svg>
-              <span>{{ history.length }} {{ t.recordsLabel }}</span>
-            </div>
-          </div>
-          <div class="header-titles">
-            <h1 class="main-heading">
-              {{ t.mainTitle1 }} <span class="highlight-color">{{ t.mainTitle2 }}</span>
-            </h1>
-            <p class="hero-desc">{{ t.heroDesc }}</p>
-          </div>
-        </section>
-
-        <!-- PERFIL BASE (compartido entre módulos) -->
-        <section class="glass-card profile-panel">
-          <div class="panel-title-row">
-            <span class="panel-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              {{ t.profileTitle }}
-            </span>
-            <span class="panel-hint">{{ t.profileHint }}</span>
-          </div>
-          <div class="fields-grid">
-            <div class="input-group">
-              <label>{{ t.ageLabel }}</label>
-              <input type="number" v-model.number="profile.age" min="10" max="100" class="styled-input" />
-            </div>
-            <div class="input-group">
-              <label>{{ t.genderLabel }}</label>
-              <select v-model="profile.gender" class="styled-select">
-                <option value="male">{{ t.genderMale }}</option>
-                <option value="female">{{ t.genderFemale }}</option>
-              </select>
-            </div>
-            <div class="input-group">
-              <label>{{ t.weightLabel }} (kg)</label>
-              <input type="number" v-model.number="profile.weight" min="30" max="250" class="styled-input" />
-            </div>
-            <div class="input-group">
-              <label>{{ t.heightLabel }} (cm)</label>
-              <input type="number" v-model.number="profile.height" min="100" max="230" class="styled-input" />
-            </div>
-            <div class="input-group">
-              <label>{{ t.activityLabel }}</label>
-              <select v-model="profile.activity" class="styled-select">
-                <option value="sedentary">{{ t.activitySedentary }}</option>
-                <option value="light">{{ t.activityLight }}</option>
-                <option value="moderate">{{ t.activityModerate }}</option>
-                <option value="active">{{ t.activityActive }}</option>
-                <option value="veryActive">{{ t.activityVeryActive }}</option>
-              </select>
-            </div>
-            <div class="input-group">
-              <label>{{ t.restingHrLabel }}</label>
-              <input type="number" v-model.number="profile.restingHR" min="30" max="120" class="styled-input" :placeholder="t.optionalPlaceholder" />
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB STRIP -->
-        <div class="tab-strip-row">
-          <button
-            v-for="tab in tabs"
-            :key="tab.key"
-            class="tab-strip-btn"
-            :class="{ active: activeTab === tab.key }"
-            @click="activeTab = tab.key"
-          >
-            <component :is="tab.iconRender" />
-            {{ tab.label }}
-          </button>
-        </div>
-
-        <!-- ===================== TAB: COMPOSICIÓN ===================== -->
-        <div v-if="activeTab === 'composition'" class="tab-content">
-
-          <section class="glass-card advanced-measure-card">
-            <div class="panel-title-row">
-              <span class="panel-title">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 21l-4.35-4.35"></path><circle cx="10" cy="10" r="7"></circle></svg>
-                {{ t.measurementsTitle }}
-              </span>
-              <span class="panel-hint">{{ t.measurementsHint }}</span>
-            </div>
-            <div class="fields-grid">
-              <div class="input-group">
-                <label>{{ t.neckLabel }} (cm)</label>
-                <input type="number" v-model.number="measures.neck" min="20" max="60" class="styled-input" :placeholder="t.optionalPlaceholder" />
-              </div>
-              <div class="input-group">
-                <label>{{ t.waistLabel }} (cm)</label>
-                <input type="number" v-model.number="measures.waist" min="40" max="200" class="styled-input" :placeholder="t.optionalPlaceholder" />
-              </div>
-              <div class="input-group" v-if="profile.gender === 'female'">
-                <label>{{ t.hipLabel }} (cm)</label>
-                <input type="number" v-model.number="measures.hip" min="40" max="200" class="styled-input" :placeholder="t.optionalPlaceholder" />
-              </div>
-              <div class="input-group">
-                <label>{{ t.wristLabel }} (cm)</label>
-                <input type="number" v-model.number="measures.wrist" min="10" max="25" class="styled-input" :placeholder="t.optionalPlaceholder" />
-              </div>
-            </div>
-          </section>
-
-          <!-- IMC destacado -->
-          <section class="glass-card imc-hero-card">
-            <div class="imc-ring-wrapper">
-              <div class="imc-ring" :style="imcRingStyle">
-                <div class="imc-ring-inner">
-                  <span class="imc-value">{{ comp.imc }}</span>
-                  <span class="imc-unit">{{ t.imcLabel }}</span>
-                </div>
-              </div>
-            </div>
-            <div class="imc-info">
-              <span class="imc-category-badge" :style="{ color: imcColor, background: imcColor + '1c', borderColor: imcColor + '55' }">
-                {{ comp.imcCategory }}
-              </span>
-              <h3>{{ t.imcResultTitle }}</h3>
-              <p>{{ t.imcResultDesc }}</p>
-              <div class="ideal-weight-row">
-                <span class="ideal-weight-label">{{ t.idealWeightLabel }}</span>
-                <span class="ideal-weight-value">{{ comp.idealWeightMin }} – {{ comp.idealWeightMax }} kg</span>
-              </div>
-            </div>
-          </section>
-
-          <!-- Métricas secundarias de composición -->
-          <section class="metrics-cards-grid">
-            <div class="metric-result-card" v-if="comp.bodyFat !== null">
-              <div class="metric-icon-box warning-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ comp.bodyFat }}%</span>
-                <span class="metric-result-label">{{ t.bodyFatLabel }}</span>
-                <span class="metric-result-sub">{{ comp.bodyFatCategory }}</span>
-              </div>
-            </div>
-            <div class="metric-result-card" v-if="comp.leanMass !== null">
-              <div class="metric-icon-box success-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6.5 6.5h11L21 21H3z"></path></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ comp.leanMass }} kg</span>
-                <span class="metric-result-label">{{ t.leanMassLabel }}</span>
-              </div>
-            </div>
-            <div class="metric-result-card" v-if="comp.fatMass !== null">
-              <div class="metric-icon-box neutral-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ comp.fatMass }} kg</span>
-                <span class="metric-result-label">{{ t.fatMassLabel }}</span>
-              </div>
-            </div>
-            <div class="metric-result-card" v-if="comp.whtr">
-              <div class="metric-icon-box info-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l7 4v6c0 5-3 8-7 10-4-2-7-5-7-10V6z"></path></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ comp.whtr }}</span>
-                <span class="metric-result-label">{{ t.whtrLabel }}</span>
-                <span class="metric-result-sub">{{ comp.whtrCategory }}</span>
-              </div>
-            </div>
-            <div class="metric-result-card" v-if="comp.whr">
-              <div class="metric-icon-box info-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2v20M2 12h20"></path></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ comp.whr }}</span>
-                <span class="metric-result-label">{{ t.whrLabel }}</span>
-                <span class="metric-result-sub">{{ comp.whrCategory }}</span>
-              </div>
-            </div>
-            <div class="metric-result-card" v-if="comp.frameSize">
-              <div class="metric-icon-box accent-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ comp.frameSize }}</span>
-                <span class="metric-result-label">{{ t.frameSizeLabel }}</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="glass-card somatotype-card">
-            <h3 class="section-subtitle"><span class="subtitle-dot"></span>{{ t.somatotypeTitle }}</h3>
-            <div class="somatotype-row">
-              <span class="somatotype-badge">{{ comp.somatotype }}</span>
-              <p>{{ comp.somatotypeDesc }}</p>
-            </div>
-          </section>
-
-          <div class="save-record-row">
-            <button class="btn-save-record" @click="saveRecord">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
-              {{ t.saveRecordBtn }}
-            </button>
-            <transition name="fade">
-              <span v-if="savedToast" class="saved-toast">✓ {{ t.savedToast }}</span>
-            </transition>
-          </div>
-        </div>
-
-        <!-- ===================== TAB: METABOLISMO ===================== -->
-        <div v-if="activeTab === 'metabolism'" class="tab-content">
-
-          <section class="glass-card bmr-compare-card">
-            <h3 class="section-subtitle"><span class="subtitle-dot"></span>{{ t.bmrCompareTitle }}</h3>
-            <div class="bmr-compare-grid">
-              <div class="bmr-formula-box">
-                <span class="bmr-formula-name">Mifflin-St Jeor</span>
-                <span class="bmr-formula-value">{{ metab.bmrMifflin }} kcal</span>
-                <span class="bmr-formula-tag">{{ t.bmrRecommendedTag }}</span>
-              </div>
-              <div class="bmr-formula-box secondary">
-                <span class="bmr-formula-name">Harris-Benedict</span>
-                <span class="bmr-formula-value">{{ metab.bmrHarris }} kcal</span>
-              </div>
-            </div>
-            <p class="bmr-note">{{ t.bmrNote }}</p>
-          </section>
-
-          <section class="metrics-cards-grid">
-            <div class="metric-result-card accent">
-              <div class="metric-icon-box accent-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ metab.tdee }} kcal</span>
-                <span class="metric-result-label">{{ t.tdeeLabel }}</span>
-              </div>
-            </div>
-            <div class="metric-result-card">
-              <div class="metric-icon-box info-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
-              </div>
-              <div class="metric-result-text">
-                <span class="metric-result-value">{{ metab.water }} L</span>
-                <span class="metric-result-label">{{ t.waterLabel }}</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="glass-card calorie-goals-card">
-            <h3 class="section-subtitle"><span class="subtitle-dot pink"></span>{{ t.calorieGoalsTitle }}</h3>
-            <div class="calorie-goals-grid">
-              <div class="calorie-goal-box cut">
-                <span class="goal-label">{{ t.goalCut }}</span>
-                <span class="goal-value">{{ metab.calorieCut }} kcal</span>
-                <span class="goal-sub">-20%</span>
-              </div>
-              <div class="calorie-goal-box maintain">
-                <span class="goal-label">{{ t.goalMaintainCal }}</span>
-                <span class="goal-value">{{ metab.calorieMaintain }} kcal</span>
-                <span class="goal-sub">0%</span>
-              </div>
-              <div class="calorie-goal-box bulk">
-                <span class="goal-label">{{ t.goalBulk }}</span>
-                <span class="goal-value">{{ metab.calorieBulk }} kcal</span>
-                <span class="goal-sub">+15%</span>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- ===================== TAB: FUERZA (1RM) ===================== -->
-        <div v-if="activeTab === 'strength'" class="tab-content">
-          <section class="glass-card strength-input-card">
-            <div class="panel-title-row">
-              <span class="panel-title">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6.5 6.5h11L21 21H3z"></path></svg>
-                {{ t.strengthInputTitle }}
-              </span>
-            </div>
-            <div class="fields-grid">
-              <div class="input-group">
-                <label>{{ t.exerciseLabel }}</label>
-                <input type="text" v-model="strength.exercise" class="styled-input" :placeholder="t.exercisePlaceholder" />
-              </div>
-              <div class="input-group">
-                <label>{{ t.liftedWeightLabel }} (kg)</label>
-                <input type="number" v-model.number="strength.weight" min="1" max="500" class="styled-input" />
-              </div>
-              <div class="input-group">
-                <label>{{ t.repsLabel }}</label>
-                <input type="number" v-model.number="strength.reps" min="1" max="15" class="styled-input" />
-              </div>
-            </div>
-          </section>
-
-          <section class="glass-card orm-hero-card">
-            <div class="orm-ring">
-              <div class="orm-ring-inner">
-                <span class="orm-value">{{ strengthResults.oneRM }}</span>
-                <span class="orm-unit">kg · 1RM</span>
-              </div>
-            </div>
-            <div class="orm-formula-list">
-              <div class="orm-formula-item">
-                <span>Epley</span><strong>{{ strengthResults.epley }} kg</strong>
-              </div>
-              <div class="orm-formula-item">
-                <span>Brzycki</span><strong>{{ strengthResults.brzycki }} kg</strong>
-              </div>
-            </div>
-          </section>
-
-          <section class="glass-card percent-table-card">
-            <h3 class="section-subtitle"><span class="subtitle-dot"></span>{{ t.percentTableTitle }}</h3>
-            <div class="percent-table">
-              <div class="percent-row percent-header">
-                <span>{{ t.percentColPct }}</span>
-                <span>{{ t.percentColWeight }}</span>
-                <span>{{ t.percentColReps }}</span>
-              </div>
-              <div class="percent-row" v-for="row in percentTable" :key="row.pct">
-                <span>{{ row.pct }}%</span>
-                <span>{{ row.weight }} kg</span>
-                <span>{{ row.reps }}</span>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- ===================== TAB: ZONAS CARDIACAS ===================== -->
-        <div v-if="activeTab === 'cardio'" class="tab-content">
-          <section class="glass-card hr-hero-card">
-            <div class="hr-max-box">
-              <span class="hr-max-value">{{ cardio.maxHR }}</span>
-              <span class="hr-max-label">{{ t.maxHrLabel }}</span>
-              <span class="hr-max-formula">{{ t.tanakaFormula }}</span>
-            </div>
-          </section>
-
-          <section class="glass-card hr-zones-card">
-            <h3 class="section-subtitle"><span class="subtitle-dot"></span>{{ t.hrZonesTitle }}</h3>
-            <div class="hr-zones-list">
-              <div v-for="zone in cardio.zones" :key="zone.key" class="hr-zone-row">
-                <div class="hr-zone-label-col">
-                  <span class="hr-zone-color-dot" :style="{ background: zone.color }"></span>
-                  <div>
-                    <span class="hr-zone-name">{{ zone.name }}</span>
-                    <span class="hr-zone-pct">{{ zone.pctMin }}–{{ zone.pctMax }}%</span>
-                  </div>
-                </div>
-                <div class="hr-zone-bar-track">
-                  <div class="hr-zone-bar-fill" :style="{ width: zone.pctMax + '%', background: zone.color }"></div>
-                </div>
-                <span class="hr-zone-bpm">{{ zone.bpmMin }}–{{ zone.bpmMax }} bpm</span>
-              </div>
-            </div>
-            <p class="bmr-note">{{ profile.restingHR ? t.karvonenNote : t.karvonenHint }}</p>
-          </section>
-        </div>
-
-        <!-- ===================== TAB: HISTORIAL ===================== -->
-        <div v-if="activeTab === 'history'" class="tab-content">
-          <section v-if="!history.length" class="waiting-box glass-card">
-            <div class="waiting-icon-ring">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"></path><path d="M18.7 8l-5.1 5.1-4-4L3 15.5"></path></svg>
-            </div>
-            <h3>{{ t.emptyHistoryTitle }}</h3>
-            <p>{{ t.emptyHistoryDesc }}</p>
-          </section>
-
-          <template v-else>
-            <section class="glass-card sparkline-card">
-              <h3 class="section-subtitle"><span class="subtitle-dot"></span>{{ t.weightTrendTitle }}</h3>
-              <div class="sparkline-row">
-                <div v-for="entry in history" :key="entry.id" class="sparkline-bar-col">
-                  <div class="sparkline-bar-track">
-                    <div class="sparkline-bar-fill" :style="{ height: sparklineHeight(entry.weight) + '%' }"></div>
-                  </div>
-                  <span class="sparkline-date">{{ formatShortDate(entry.date) }}</span>
-                </div>
-              </div>
-            </section>
-
-            <section class="glass-card history-list-card">
-              <h3 class="section-subtitle"><span class="subtitle-dot pink"></span>{{ t.historyListTitle }}</h3>
-              <div class="history-entries">
-                <div v-for="(entry, idx) in reversedHistory" :key="entry.id" class="history-entry-row">
-                  <div class="history-entry-date">{{ formatFullDate(entry.date) }}</div>
-                  <div class="history-entry-stats">
-                    <span class="history-stat"><strong>{{ entry.weight }}</strong> kg</span>
-                    <span class="history-stat"><strong>{{ entry.imc }}</strong> {{ t.imcLabel }}</span>
-                    <span class="history-stat" v-if="entry.bodyFat !== null"><strong>{{ entry.bodyFat }}%</strong> {{ t.bodyFatLabel }}</span>
-                  </div>
-                  <span
-                    v-if="deltaFor(idx) !== null"
-                    class="history-delta"
-                    :class="deltaFor(idx) < 0 ? 'down' : deltaFor(idx) > 0 ? 'up' : 'flat'"
-                  >
-                    <svg v-if="deltaFor(idx) < 0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-                    <svg v-else-if="deltaFor(idx) > 0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-                    {{ Math.abs(deltaFor(idx)) }} kg
-                  </span>
-                  <button class="history-delete-btn" @click="removeRecord(entry.id)" :title="t.deleteRecordBtn">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                  </button>
-                </div>
-              </div>
-            </section>
-          </template>
-        </div>
-
-        <p class="disclaimer-text">{{ t.disclaimer }}</p>
-
-      </main>
-    </div>
-  </HeadingMember>
-</template>
-
 <script setup>
-import { ref, reactive, computed, h } from 'vue';
+import { traducir } from '@/i18n/traducir';
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useLang } from '../useLang.js';
-import HeadingMember from '../HeadingMember.vue';
+import '../miembro.css';
+import FfEncabezado from '@/components/ui/FfEncabezado.vue';
+import FfResumen from '@/components/ui/FfResumen.vue';
+import FfButton from '@/components/ui/FfButton.vue';
+import FfField from '@/components/ui/FfField.vue';
+import FfSelector from '@/components/ui/FfSelector.vue';
+import GraficaProgreso from '@/components/ui/GraficaProgreso.vue';
+import NotificationSystem from '../../Modals/NotificationSystem.vue';
+import { solicitudMiembro } from '../memberSesion.js';
 
 const { lang } = useLang();
 
-/* ==================== TRADUCCIONES ==================== */
+const toastRef = ref(null);
+const notify = (message, type = 'success', duration = 4000) => {
+  toastRef.value?.notify(message, type, duration);
+};
+
 const traducciones = {
   es: {
-    badgeTag: 'Herramientas Corporales',
-    recordsLabel: 'registros',
-    mainTitle1: 'Centro de Cálculos',
-    mainTitle2: 'Corporales',
-    heroDesc: 'Composición corporal, metabolismo, fuerza y zonas cardiacas en un solo lugar.',
-    profileTitle: 'Perfil Base',
-    profileHint: 'Estos datos alimentan todos los módulos',
+    badgeTag: 'Herramientas corporales', recordsLabel: 'registros',
+    mainTitle1: 'Centro de cálculos', mainTitle2: 'corporales',
+    heroDesc: 'Tu composición, medidas del perfil, nutrición, fuerza y zonas cardiacas en un solo lugar.',
+    profileTitle: 'Perfil y hábitos', years: 'años',
     ageLabel: 'Edad', genderLabel: 'Género', genderMale: 'Masculino', genderFemale: 'Femenino',
     weightLabel: 'Peso', heightLabel: 'Altura', activityLabel: 'Actividad',
     activitySedentary: 'Sedentario', activityLight: 'Ligero', activityModerate: 'Moderado',
     activityActive: 'Activo', activityVeryActive: 'Muy activo',
-    restingHrLabel: 'FC en reposo (bpm)',
+    restingHrLabel: 'FC en reposo (bpm)', waterIntakeLabel: 'Agua tomada hoy',
+    mealsSummaryLabel: 'Comidas / dieta del día', mealsPlaceholder: 'Ej. Pollo con arroz, avena y huevo',
     optionalPlaceholder: 'Opcional',
-    tabComposition: 'Composición', tabMetabolism: 'Metabolismo', tabStrength: 'Fuerza (1RM)',
-    tabCardio: 'Zonas Cardiacas', tabHistory: 'Historial',
-    measurementsTitle: 'Medidas Corporales',
-    measurementsHint: 'Para grasa corporal, ICC y talla de estructura',
+    tabComposition: 'Cuerpo', tabMetabolism: 'Nutrición', tabStrength: 'Fuerza', tabCardio: 'Cardio', tabHistory: 'Historial',
+    bodyCompositionTitle: 'Composición y perímetros', bodyCompositionHint: 'Se guardan en tu historial y estadísticas',
     neckLabel: 'Cuello', waistLabel: 'Cintura', hipLabel: 'Cadera', wristLabel: 'Muñeca',
-    imcLabel: 'IMC',
-    imcResultTitle: 'Índice de Masa Corporal',
-    imcResultDesc: 'Relación entre tu peso y tu estatura. Es un indicador general, no mide directamente la grasa corporal.',
-    idealWeightLabel: 'Peso ideal estimado',
-    bodyFatLabel: 'Grasa Corporal', leanMassLabel: 'Masa Magra', fatMassLabel: 'Masa Grasa',
-    whtrLabel: 'Índice Cintura-Altura', whrLabel: 'Índice Cintura-Cadera', frameSizeLabel: 'Estructura Ósea',
-    somatotypeTitle: 'Somatotipo estimado',
+    chestLabel: 'Pecho / tórax', armsLabel: 'Brazos', legsLabel: 'Piernas',
+    imcLabel: 'IMC', imcResultTitle: 'Índice de masa corporal',
+    imcResultDesc: 'Relación entre peso y estatura. Es una referencia general, no mide la grasa directamente.',
+    imcCats: { under: 'Bajo peso', normal: 'Peso normal', over: 'Sobrepeso', obese: 'Obesidad' },
+    idealWeightLabel: 'Peso saludable estimado',
+    bodyFatLabel: 'Grasa corporal', leanMassLabel: 'Masa magra', muscleMassLabel: 'Masa muscular', fatMassLabel: 'Masa grasa',
+    whtrLabel: 'Cintura / altura', whrLabel: 'Cintura / cadera', frameSizeLabel: 'Estructura ósea',
+    fatRanges: ['Esencial / Atlético', 'Fitness', 'Aceptable', 'Sobre el promedio', 'Alto'],
+    healthy: 'Saludable', moderateRisk: 'Riesgo moderado', highRisk: 'Riesgo elevado', lowRisk: 'Bajo riesgo',
+    small: 'Pequeña', medium: 'Mediana', large: 'Grande',
+    somatotypeTitle: 'Somatotipo orientativo (según IMC)',
     somatotypeDescs: {
-      ecto: 'Complexión delgada, metabolismo rápido y dificultad para ganar peso o músculo.',
-      meso: 'Complexión atlética, gana músculo con relativa facilidad y mantiene buena definición.',
-      endo: 'Complexión más robusta, tiende a almacenar grasa con más facilidad y responde bien al entrenamiento de fuerza.'
+      ecto: 'Complexión delgada, suele costar más ganar peso o músculo.',
+      meso: 'Complexión intermedia o atlética, buena respuesta al entrenamiento.',
+      endo: 'Complexión robusta, responde bien al entrenamiento de fuerza.'
     },
     somatotypes: { ecto: 'Ectomorfo', meso: 'Mesomorfo', endo: 'Endomorfo' },
-    saveRecordBtn: 'Guardar Registro de Hoy',
-    savedToast: 'Registro guardado',
-    bmrCompareTitle: 'Comparativa de Metabolismo Basal',
-    bmrRecommendedTag: 'Recomendada',
-    bmrNote: 'Mifflin-St Jeor es la fórmula más precisa según estudios recientes; Harris-Benedict es la clásica de referencia.',
-    tdeeLabel: 'Gasto Calórico Diario (TDEE)',
-    waterLabel: 'Hidratación recomendada',
-    calorieGoalsTitle: 'Metas Calóricas por Objetivo',
-    goalCut: 'Definición', goalMaintainCal: 'Mantenimiento', goalBulk: 'Volumen',
-    strengthInputTitle: 'Calculadora de Repetición Máxima (1RM)',
-    exerciseLabel: 'Ejercicio', exercisePlaceholder: 'Ej. Press de banca',
-    liftedWeightLabel: 'Peso levantado', repsLabel: 'Repeticiones realizadas',
-    percentTableTitle: 'Tabla de Porcentajes de Trabajo',
-    percentColPct: '% 1RM', percentColWeight: 'Peso', percentColReps: 'Reps. aprox.',
-    maxHrLabel: 'Frecuencia Cardiaca Máxima', tanakaFormula: 'Fórmula de Tanaka (208 - 0.7 × edad)',
-    hrZonesTitle: 'Zonas de Entrenamiento Cardiovascular',
+    saveRecordBtn: 'Guardar registro', savingBtn: 'Guardando…', savedBtn: 'Guardado',
+    savedToast: 'Registro guardado.',
+    localToast: 'No se pudo guardar en tu cuenta; quedó solo en este equipo.',
+    deletedToast: 'Registro eliminado.', deleteError: 'No se pudo eliminar. Intenta de nuevo.',
+    pendingTag: 'Solo en este equipo', confirmDelete: '¿Eliminar?',
+    bmrCompareTitle: 'Metabolismo basal', bmrRecommendedTag: 'Recomendada',
+    bmrNote: 'Mifflin-St Jeor suele ser la más precisa; Harris-Benedict es la referencia clásica.',
+    tdeeLabel: 'Gasto diario', waterLabel: 'Agua',
+    calorieGoalsTitle: 'Elige tu objetivo', goalCut: 'Bajar grasa', goalMaintainCal: 'Mantener', goalBulk: 'Subir músculo',
+    macrosTitle: 'Macronutrientes', proteinLabel: 'Proteína', carbsLabel: 'Carbohidratos', fatsLabel: 'Grasas',
+    strengthInputTitle: 'Repetición máxima (1RM)', exerciseLabel: 'Ejercicio', exercisePlaceholder: 'Ej. Press de banca',
+    liftedWeightLabel: 'Peso levantado', repsLabel: 'Repeticiones',
+    relativeStrengthLabel: 'Fuerza relativa', bodyWeightShort: 'peso corporal',
+    percentTableTitle: 'Porcentajes de trabajo',
+    maxHrLabel: 'Frecuencia cardiaca máxima', tanakaFormula: 'Fórmula de Tanaka (208 − 0.7 × edad)',
+    hrZonesTitle: 'Zonas de entrenamiento',
     zoneNames: { z1: 'Recuperación', z2: 'Quema de grasa', z3: 'Aeróbica', z4: 'Anaeróbica', z5: 'Máximo esfuerzo' },
-    karvonenNote: 'Calculado con el método de Karvonen usando tu frecuencia cardiaca en reposo.',
-    karvonenHint: 'Añade tu frecuencia cardiaca en reposo en el perfil base para un cálculo más preciso (método Karvonen).',
-    emptyHistoryTitle: 'Aún no tienes registros guardados',
-    emptyHistoryDesc: 'Ve a la pestaña de Composición y guarda tu primer registro para comenzar a ver tu progreso aquí.',
-    weightTrendTitle: 'Tendencia de Peso',
-    historyListTitle: 'Registros Guardados',
-    deleteRecordBtn: 'Eliminar registro',
-    disclaimer: 'Estos resultados son estimaciones basadas en fórmulas estándar (Mifflin-St Jeor, Harris-Benedict, Devine, Marina de EE.UU., Epley, Brzycki, Tanaka, Karvonen) y no sustituyen una evaluación profesional. Consulta a tu entrenador o médico para un plan personalizado.'
+    karvonenNote: 'Calculado con Karvonen usando tu frecuencia en reposo.',
+    karvonenHint: 'Agrega tu frecuencia en reposo para un cálculo más preciso (Karvonen).',
+    emptyHistoryTitle: 'Aún no hay registros', emptyHistoryDesc: 'Guarda el primero para ver tu progreso.',
+    firstRecordBtn: 'Crear mi primer registro',
+    weightTrendTitle: 'Tendencia de peso', historyListTitle: 'Registros', deleteRecordBtn: 'Eliminar registro',
+    disclaimer: 'Son estimaciones con fórmulas estándar y no sustituyen una evaluación profesional.'
   },
   en: {
-    badgeTag: 'Body Tools',
-    recordsLabel: 'records',
-    mainTitle1: 'Body Calculation',
-    mainTitle2: 'Center',
-    heroDesc: 'Body composition, metabolism, strength and heart-rate zones in one place.',
-    profileTitle: 'Base Profile',
-    profileHint: 'This data feeds every module',
+    badgeTag: 'Body tools', recordsLabel: 'records',
+    mainTitle1: 'Body calculation', mainTitle2: 'center',
+    heroDesc: 'Your composition, profile measurements, nutrition, strength and heart rate zones in one place.',
+    profileTitle: 'Profile & habits', years: 'yrs',
     ageLabel: 'Age', genderLabel: 'Gender', genderMale: 'Male', genderFemale: 'Female',
     weightLabel: 'Weight', heightLabel: 'Height', activityLabel: 'Activity',
     activitySedentary: 'Sedentary', activityLight: 'Light', activityModerate: 'Moderate',
     activityActive: 'Active', activityVeryActive: 'Very active',
-    restingHrLabel: 'Resting HR (bpm)',
+    restingHrLabel: 'Resting HR (bpm)', waterIntakeLabel: 'Water today',
+    mealsSummaryLabel: 'Meals / diet today', mealsPlaceholder: 'E.g. Chicken & rice, oats, eggs',
     optionalPlaceholder: 'Optional',
-    tabComposition: 'Composition', tabMetabolism: 'Metabolism', tabStrength: 'Strength (1RM)',
-    tabCardio: 'HR Zones', tabHistory: 'History',
-    measurementsTitle: 'Body Measurements',
-    measurementsHint: 'For body fat, WHR and frame size',
+    tabComposition: 'Body', tabMetabolism: 'Nutrition', tabStrength: 'Strength', tabCardio: 'Cardio', tabHistory: 'History',
+    bodyCompositionTitle: 'Composition & girths', bodyCompositionHint: 'Saved to your history and stats',
     neckLabel: 'Neck', waistLabel: 'Waist', hipLabel: 'Hip', wristLabel: 'Wrist',
-    imcLabel: 'BMI',
-    imcResultTitle: 'Body Mass Index',
-    imcResultDesc: 'Ratio between your weight and height. It is a general indicator, it does not directly measure body fat.',
-    idealWeightLabel: 'Estimated ideal weight',
-    bodyFatLabel: 'Body Fat', leanMassLabel: 'Lean Mass', fatMassLabel: 'Fat Mass',
-    whtrLabel: 'Waist-to-Height Ratio', whrLabel: 'Waist-to-Hip Ratio', frameSizeLabel: 'Bone Frame Size',
-    somatotypeTitle: 'Estimated Somatotype',
+    chestLabel: 'Chest', armsLabel: 'Arms', legsLabel: 'Legs',
+    imcLabel: 'BMI', imcResultTitle: 'Body mass index',
+    imcResultDesc: 'Ratio of weight to height. A general reference, it does not measure fat directly.',
+    imcCats: { under: 'Underweight', normal: 'Normal weight', over: 'Overweight', obese: 'Obesity' },
+    idealWeightLabel: 'Estimated healthy weight',
+    bodyFatLabel: 'Body fat', leanMassLabel: 'Lean mass', muscleMassLabel: 'Muscle mass', fatMassLabel: 'Fat mass',
+    whtrLabel: 'Waist / height', whrLabel: 'Waist / hip', frameSizeLabel: 'Bone frame',
+    fatRanges: ['Essential / Athletic', 'Fitness', 'Acceptable', 'Above average', 'High'],
+    healthy: 'Healthy', moderateRisk: 'Moderate risk', highRisk: 'High risk', lowRisk: 'Low risk',
+    small: 'Small', medium: 'Medium', large: 'Large',
+    somatotypeTitle: 'Indicative somatotype (from BMI)',
     somatotypeDescs: {
-      ecto: 'Slim build, fast metabolism and difficulty gaining weight or muscle.',
-      meso: 'Athletic build, gains muscle relatively easily and maintains good definition.',
-      endo: 'Sturdier build, tends to store fat more easily and responds well to strength training.'
+      ecto: 'Slim build, gaining weight or muscle tends to be harder.',
+      meso: 'Medium or athletic build, responds well to training.',
+      endo: 'Sturdy build, responds well to strength training.'
     },
     somatotypes: { ecto: 'Ectomorph', meso: 'Mesomorph', endo: 'Endomorph' },
-    saveRecordBtn: "Save Today's Record",
-    savedToast: 'Record saved',
-    bmrCompareTitle: 'Basal Metabolic Rate Comparison',
-    bmrRecommendedTag: 'Recommended',
-    bmrNote: 'Mifflin-St Jeor is the most accurate formula per recent studies; Harris-Benedict is the classic reference.',
-    tdeeLabel: 'Total Daily Energy Expenditure',
-    waterLabel: 'Recommended hydration',
-    calorieGoalsTitle: 'Calorie Targets by Goal',
-    goalCut: 'Cutting', goalMaintainCal: 'Maintenance', goalBulk: 'Bulking',
-    strengthInputTitle: 'One-Rep Max (1RM) Calculator',
-    exerciseLabel: 'Exercise', exercisePlaceholder: 'E.g. Bench press',
-    liftedWeightLabel: 'Weight lifted', repsLabel: 'Reps performed',
-    percentTableTitle: 'Working Percentage Table',
-    percentColPct: '% 1RM', percentColWeight: 'Weight', percentColReps: 'Approx. reps',
-    maxHrLabel: 'Max Heart Rate', tanakaFormula: 'Tanaka formula (208 - 0.7 × age)',
-    hrZonesTitle: 'Cardiovascular Training Zones',
+    saveRecordBtn: 'Save record', savingBtn: 'Saving…', savedBtn: 'Saved',
+    savedToast: 'Record saved.',
+    localToast: 'Could not save to your account; kept on this device only.',
+    deletedToast: 'Record deleted.', deleteError: 'Could not delete. Try again.',
+    pendingTag: 'This device only', confirmDelete: 'Delete?',
+    bmrCompareTitle: 'Basal metabolic rate', bmrRecommendedTag: 'Recommended',
+    bmrNote: 'Mifflin-St Jeor is usually the most accurate; Harris-Benedict is the classic reference.',
+    tdeeLabel: 'Daily burn', waterLabel: 'Water',
+    calorieGoalsTitle: 'Pick your goal', goalCut: 'Lose fat', goalMaintainCal: 'Maintain', goalBulk: 'Build muscle',
+    macrosTitle: 'Macronutrients', proteinLabel: 'Protein', carbsLabel: 'Carbs', fatsLabel: 'Fats',
+    strengthInputTitle: 'One-rep max (1RM)', exerciseLabel: 'Exercise', exercisePlaceholder: 'E.g. Bench press',
+    liftedWeightLabel: 'Weight lifted', repsLabel: 'Reps',
+    relativeStrengthLabel: 'Relative strength', bodyWeightShort: 'body weight',
+    percentTableTitle: 'Working percentages',
+    maxHrLabel: 'Max heart rate', tanakaFormula: 'Tanaka formula (208 − 0.7 × age)',
+    hrZonesTitle: 'Training zones',
     zoneNames: { z1: 'Recovery', z2: 'Fat burn', z3: 'Aerobic', z4: 'Anaerobic', z5: 'Max effort' },
-    karvonenNote: 'Calculated with the Karvonen method using your resting heart rate.',
-    karvonenHint: 'Add your resting heart rate in the base profile for a more precise calculation (Karvonen method).',
-    emptyHistoryTitle: "You don't have any saved records yet",
-    emptyHistoryDesc: 'Go to the Composition tab and save your first record to start seeing your progress here.',
-    weightTrendTitle: 'Weight Trend',
-    historyListTitle: 'Saved Records',
-    deleteRecordBtn: 'Delete record',
-    disclaimer: 'These results are estimates based on standard formulas (Mifflin-St Jeor, Harris-Benedict, Devine, U.S. Navy, Epley, Brzycki, Tanaka, Karvonen) and do not replace a professional evaluation. Consult your trainer or doctor for a personalized plan.'
+    karvonenNote: 'Calculated with Karvonen using your resting heart rate.',
+    karvonenHint: 'Add your resting heart rate for a more precise result (Karvonen).',
+    emptyHistoryTitle: 'No records yet', emptyHistoryDesc: 'Save your first one to see your progress.',
+    firstRecordBtn: 'Create my first record',
+    weightTrendTitle: 'Weight trend', historyListTitle: 'Records', deleteRecordBtn: 'Delete record',
+    disclaimer: 'These are estimates from standard formulas and do not replace a professional evaluation.'
   }
 };
-
 const t = computed(() => traducciones[lang.value] || traducciones.es);
 
-/* ==================== ICONOS DE TABS ==================== */
-const iconPaths = {
-  composition: () => h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5 }, [
-    h('path', { d: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2' }), h('circle', { cx: 12, cy: 7, r: 4 })
-  ]),
-  metabolism: () => h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5 }, [
-    h('path', { d: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z' })
-  ]),
-  strength: () => h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5 }, [
-    h('path', { d: 'M6.5 6.5h11L21 21H3z' })
-  ]),
-  cardio: () => h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5 }, [
-    h('path', { d: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z' })
-  ]),
-  history: () => h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5 }, [
-    h('path', { d: 'M3 3v18h18' }), h('path', { d: 'M18.7 8l-5.1 5.1-4-4L3 15.5' })
-  ])
+const sinMovimiento = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// undefined/'' → NaN en un <input type=number> («The specified value NaN cannot be parsed»).
+const esNumero = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+const profile = reactive({ age: 22, gender: 'male', weight: 75, height: 175, activity: 'moderate', restingHR: null });
+const habits = reactive({ waterLiters: null, mealsSummary: '' });
+const measures = reactive({
+  neck: null, waist: null, hip: null, wrist: null,
+  chest: null, arms: null, legs: null,
+  bodyFatManual: null, muscleMassManual: null
+});
+const strength = reactive({ exercise: '', weight: null, reps: 5 });
+const macroGoal = ref('maintain');
+const clienteId = ref('default');
+const history = ref([]);
+const cargando = ref(true);
+const guardando = ref(false);
+const guardado = ref(false);
+const porBorrar = ref(null);
+
+const round = (n, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
+const limitar = (v, min, max, def) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.min(max, Math.max(min, n)) : def;
+};
+const enRango = (v, min, max) => {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= min && n <= max ? n : null;
 };
 
-const activeTab = ref('composition');
-const tabs = computed(() => [
-  { key: 'composition', label: t.value.tabComposition, iconRender: iconPaths.composition },
-  { key: 'metabolism', label: t.value.tabMetabolism, iconRender: iconPaths.metabolism },
-  { key: 'strength', label: t.value.tabStrength, iconRender: iconPaths.strength },
-  { key: 'cardio', label: t.value.tabCardio, iconRender: iconPaths.cardio },
-  { key: 'history', label: t.value.tabHistory, iconRender: iconPaths.history }
+const datos = computed(() => ({
+  age: limitar(profile.age, 10, 100, 22),
+  weight: limitar(profile.weight, 30, 250, 75),
+  height: limitar(profile.height, 100, 230, 175),
+  restingHR: enRango(profile.restingHR, 30, 120),
+  gender: profile.gender === 'female' ? 'female' : 'male'
+}));
+
+const camposPerfil = computed(() => [
+  { key: 'age', label: t.value.ageLabel, unit: t.value.years, min: 10, max: 100, step: 1, def: 22 },
+  { key: 'weight', label: t.value.weightLabel, unit: 'kg', min: 30, max: 250, step: 0.5, def: 75 },
+  { key: 'height', label: t.value.heightLabel, unit: 'cm', min: 100, max: 230, step: 1, def: 175 }
+]);
+const sumarAgua = (litros) => {
+  habits.waterLiters = Math.min(12, Math.max(0, round((Number(habits.waterLiters) || 0) + litros, 2)));
+};
+
+const tx = (es, en) => (lang.value === 'en' ? traducir(es, en) : es);
+const verTodos = ref(false);
+/** Aviso si un dato quedó fuera de lo posible (vacío no cuenta como error). */
+const fuera = (v, min, max) => (esNumero(v) && (Number(v) < Number(min) || Number(v) > Number(max)) ? tx(`Entre ${min} y ${max}`, `Between ${min} and ${max}`) : '');
+const secciones = computed(() => [['mbc-cuerpo', tx('Cuerpo', 'Body')], ['mbc-medidas', tx('Medidas', 'Measurements')], ['mbc-energia', tx('Calorías', 'Calories')], ['mbc-fuerza', t.value.tabStrength], ['mbc-corazon', tx('Corazón', 'Heart')], ['mbc-historial', tx('Registros', 'Records')]]);
+const irA = (id) => document.getElementById(id)?.scrollIntoView({ behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'start' });
+const camposMedidas = computed(() => [
+  { k: 'neck', l: t.value.neckLabel, u: 'cm', min: 20, max: 60 },
+  { k: 'chest', l: tx('Pecho', 'Chest'), u: 'cm', min: 20, max: 250 },
+  { k: 'waist', l: t.value.waistLabel, u: 'cm', min: 40, max: 200 },
+  { k: 'hip', l: t.value.hipLabel, u: 'cm', min: 40, max: 200 },
+  { k: 'arms', l: t.value.armsLabel, u: 'cm', min: 10, max: 150 },
+  { k: 'legs', l: t.value.legsLabel, u: 'cm', min: 10, max: 200 },
+  { k: 'wrist', l: t.value.wristLabel, u: 'cm', min: 10, max: 25 },
+  { k: 'bodyFatManual', l: t.value.bodyFatLabel, u: '%', min: 0, max: 100, p: comp.value.bodyFat !== null ? String(comp.value.bodyFat) : '' },
+  { k: 'muscleMassManual', l: t.value.muscleMassLabel, u: 'kg', min: 0, max: 300, p: comp.value.leanMass !== null ? String(comp.value.leanMass) : '' },
 ]);
 
-/* ==================== ESTADO ==================== */
-const profile = reactive({
-  age: 28, gender: 'male', weight: 75, height: 175, activity: 'moderate', restingHR: null
-});
-
-const measures = reactive({ neck: null, waist: null, hip: null, wrist: null });
-
-const strength = reactive({ exercise: '', weight: 80, reps: 5 });
-
-const activityFactors = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, veryActive: 1.9 };
-
-/* ==================== COMPOSICIÓN (reactivo) ==================== */
 const comp = computed(() => {
-  const { age, gender, weight, height } = profile;
-  const heightM = height / 100;
-  const imc = weight / (heightM * heightM);
+  const { gender, weight: w, height: hCm } = datos.value;
+  const m2 = (hCm / 100) ** 2;
+  const imc = w / m2;
+  const key = imc < 18.5 ? 'under' : imc < 25 ? 'normal' : imc < 30 ? 'over' : 'obese';
 
-  let imcCategoryKey = 'normal';
-  if (imc < 18.5) imcCategoryKey = 'under';
-  else if (imc < 25) imcCategoryKey = 'normal';
-  else if (imc < 30) imcCategoryKey = 'over';
-  else imcCategoryKey = 'obese';
+  const neck = enRango(measures.neck, 20, 60);
+  const waist = enRango(measures.waist, 40, 200);
+  const hip = enRango(measures.hip, 40, 200);
+  const wrist = enRango(measures.wrist, 10, 25);
+  const bodyFatManual = enRango(measures.bodyFatManual, 0, 100);
+  const muscleMassManual = enRango(measures.muscleMassManual, 0, 300);
 
-  const imcCategories = {
-    under: lang.value === 'es' ? 'Bajo peso' : 'Underweight',
-    normal: lang.value === 'es' ? 'Peso normal' : 'Normal weight',
-    over: lang.value === 'es' ? 'Sobrepeso' : 'Overweight',
-    obese: lang.value === 'es' ? 'Obesidad' : 'Obesity'
-  };
-
-  const idealWeightMin = Math.round(18.5 * heightM * heightM * 10) / 10;
-  const idealWeightMax = Math.round(24.9 * heightM * heightM * 10) / 10;
-
-  // Grasa corporal (Navy)
-  let bodyFat = null;
-  const { neck, waist, hip, wrist } = measures;
-  if (waist && neck && height) {
-    if (gender === 'male' && waist - neck > 0) {
-      bodyFat = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(height)) - 450;
-    } else if (gender === 'female' && hip && waist + hip - neck > 0) {
-      bodyFat = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.221 * Math.log10(height)) - 450;
+  let bodyFat = bodyFatManual;
+  if (bodyFat === null && waist && neck) {
+    if (gender === 'male' && waist > neck) {
+      bodyFat = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(hCm)) - 450;
+    } else if (gender === 'female' && hip && waist + hip > neck) {
+      bodyFat = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.221 * Math.log10(hCm)) - 450;
     }
-    if (bodyFat !== null) bodyFat = Math.max(Math.round(bodyFat * 10) / 10, 0);
+    if (bodyFat !== null) bodyFat = Math.min(70, Math.max(round(bodyFat), 0));
   }
 
   let bodyFatCategory = '';
   if (bodyFat !== null) {
-    const ranges = gender === 'male'
-      ? [[0, 6, 'Esencial/Atlético'], [6, 14, 'Fitness'], [14, 18, 'Aceptable'], [18, 25, 'Sobre el promedio'], [25, 100, 'Alto']]
-      : [[0, 14, 'Esencial/Atlético'], [14, 21, 'Fitness'], [21, 25, 'Aceptable'], [25, 32, 'Sobre el promedio'], [32, 100, 'Alto']];
-    const rangesEn = gender === 'male'
-      ? [[0, 6, 'Essential/Athletic'], [6, 14, 'Fitness'], [14, 18, 'Acceptable'], [18, 25, 'Above average'], [25, 100, 'High']]
-      : [[0, 14, 'Essential/Athletic'], [14, 21, 'Fitness'], [21, 25, 'Acceptable'], [25, 32, 'Above average'], [32, 100, 'High']];
-    const activeRanges = lang.value === 'es' ? ranges : rangesEn;
-    const found = activeRanges.find(([min, max]) => bodyFat >= min && bodyFat < max);
-    bodyFatCategory = found ? found[2] : '';
+    const cortes = gender === 'male' ? [6, 14, 18, 25] : [14, 21, 25, 32];
+    const i = cortes.findIndex((c) => bodyFat < c);
+    bodyFatCategory = t.value.fatRanges[i === -1 ? 4 : i];
   }
 
-  const leanMass = bodyFat !== null ? Math.round(weight * (1 - bodyFat / 100) * 10) / 10 : null;
-  const fatMass = bodyFat !== null ? Math.round((weight - leanMass) * 10) / 10 : null;
+  const leanMass = muscleMassManual !== null ? muscleMassManual : (bodyFat !== null ? round(w * (1 - bodyFat / 100)) : null);
+  const fatMass = bodyFat !== null ? round(w * (bodyFat / 100)) : null;
 
-  let whtr = null, whtrCategory = '';
-  if (waist) {
-    whtr = Math.round((waist / height) * 100) / 100;
-    whtrCategory = whtr < 0.5
-      ? (lang.value === 'es' ? 'Saludable' : 'Healthy')
-      : whtr < 0.6
-        ? (lang.value === 'es' ? 'Riesgo moderado' : 'Moderate risk')
-        : (lang.value === 'es' ? 'Riesgo elevado' : 'High risk');
-  }
+  const whtr = waist ? round(waist / hCm, 2) : null;
+  const whtrCategory = whtr === null ? '' : whtr < 0.5 ? t.value.healthy : whtr < 0.6 ? t.value.moderateRisk : t.value.highRisk;
 
-  let whr = null, whrCategory = '';
-  if (waist && hip) {
-    whr = Math.round((waist / hip) * 100) / 100;
-    const threshold = gender === 'male' ? 0.9 : 0.85;
-    whrCategory = whr <= threshold
-      ? (lang.value === 'es' ? 'Bajo riesgo' : 'Low risk')
-      : (lang.value === 'es' ? 'Riesgo elevado' : 'High risk');
-  }
+  const whr = waist && hip ? round(waist / hip, 2) : null;
+  const whrCategory = whr === null ? '' : whr <= (gender === 'male' ? 0.9 : 0.85) ? t.value.lowRisk : t.value.highRisk;
 
   let frameSize = null;
   if (wrist) {
-    const r = height / wrist;
-    const thresholds = gender === 'male' ? [10.4, 9.6] : [11, 10.1];
-    if (r > thresholds[0]) frameSize = lang.value === 'es' ? 'Pequeña' : 'Small';
-    else if (r >= thresholds[1]) frameSize = lang.value === 'es' ? 'Mediana' : 'Medium';
-    else frameSize = lang.value === 'es' ? 'Grande' : 'Large';
+    const r = hCm / wrist;
+    const [alto, bajo] = gender === 'male' ? [10.4, 9.6] : [11, 10.1];
+    frameSize = r > alto ? t.value.small : r >= bajo ? t.value.medium : t.value.large;
   }
-
-  let somatotypeKey = 'meso';
-  if (imc < 20) somatotypeKey = 'ecto';
-  else if (imc >= 26) somatotypeKey = 'endo';
 
   return {
     imc: imc.toFixed(1),
-    imcCategory: imcCategories[imcCategoryKey],
-    imcCategoryKey,
-    idealWeightMin, idealWeightMax,
-    bodyFat, bodyFatCategory,
-    leanMass, fatMass,
-    whtr, whtrCategory,
-    whr, whrCategory,
-    frameSize,
-    somatotype: t.value.somatotypes[somatotypeKey],
-    somatotypeDesc: t.value.somatotypeDescs[somatotypeKey]
+    imcCategory: t.value.imcCats[key],
+    imcCategoryKey: key,
+    idealWeightMin: round(18.5 * m2),
+    idealWeightMax: round(24.9 * m2),
+    bodyFat, bodyFatCategory, leanMass, fatMass, whtr, whtrCategory, whr, whrCategory, frameSize
   };
 });
 
-const imcColor = computed(() => {
-  const colors = { under: '#38bdf8', normal: '#4ade80', over: '#facc15', obese: '#f87171' };
-  return colors[comp.value.imcCategoryKey] || '#4ade80';
-});
-const imcRingStyle = computed(() => {
-  const imc = parseFloat(comp.value.imc) || 0;
-  const ratio = Math.min(imc / 40, 1);
-  return { background: `conic-gradient(${imcColor.value} ${ratio * 360}deg, rgba(255,255,255,0.08) ${ratio * 360}deg)` };
+const tonoImc = computed(() => ({ under: 'acento', normal: 'ok', over: 'aviso', obese: 'peligro' })[comp.value.imcCategoryKey]);
+const imcMarker = computed(() => {
+  const v = Number(comp.value.imc);
+  const tramos = [[10, 18.5], [18.5, 25], [25, 30], [30, 40]];
+  const i = tramos.findIndex(([, max]) => v < max);
+  if (i === -1) return 99;
+  const [min, max] = tramos[i];
+  return Math.max(1, i * 25 + ((v - min) / (max - min)) * 25);
 });
 
-/* ==================== METABOLISMO (reactivo) ==================== */
+const activityFactors = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, veryActive: 1.9 };
+
 const metab = computed(() => {
-  const { age, gender, weight, height, activity } = profile;
-
-  let bmrMifflin = 10 * weight + 6.25 * height - 5 * age;
-  bmrMifflin += gender === 'male' ? 5 : -161;
-
-  let bmrHarris;
-  if (gender === 'male') {
-    bmrHarris = 88.362 + 13.397 * weight + 4.799 * height - 5.677 * age;
-  } else {
-    bmrHarris = 447.593 + 9.247 * weight + 3.098 * height - 4.330 * age;
-  }
-
-  const factor = activityFactors[activity] || 1.2;
-  const tdee = Math.round(bmrMifflin * factor);
-  const waterMl = weight * 35 * (activity === 'active' || activity === 'veryActive' ? 1.1 : 1);
+  const { age, weight, height, gender } = datos.value;
+  const bmrMifflin = 10 * weight + 6.25 * height - 5 * age + (gender === 'male' ? 5 : -161);
+  const bmrHarris = gender === 'male'
+    ? 88.362 + 13.397 * weight + 4.799 * height - 5.677 * age
+    : 447.593 + 9.247 * weight + 3.098 * height - 4.33 * age;
+  const tdee = Math.round(bmrMifflin * (activityFactors[profile.activity] || 1.2));
+  const extra = ['active', 'veryActive'].includes(profile.activity) ? 1.1 : 1;
 
   return {
     bmrMifflin: Math.round(bmrMifflin),
     bmrHarris: Math.round(bmrHarris),
     tdee,
-    water: Math.round((waterMl / 1000) * 10) / 10,
+    water: round((weight * 35 * extra) / 1000),
     calorieCut: Math.round(tdee * 0.8),
     calorieMaintain: tdee,
     calorieBulk: Math.round(tdee * 1.15)
   };
 });
+const aguaPct = computed(() => Math.min(((Number(habits.waterLiters) || 0) / metab.value.water) * 100, 100));
 
-/* ==================== FUERZA / 1RM (reactivo) ==================== */
+const metas = computed(() => [
+  { key: 'cut', label: t.value.goalCut, kcal: metab.value.calorieCut },
+  { key: 'maintain', label: t.value.goalMaintainCal, kcal: metab.value.calorieMaintain },
+  { key: 'bulk', label: t.value.goalBulk, kcal: metab.value.calorieBulk }
+]);
+
+const macros = computed(() => {
+  const w = datos.value.weight;
+  const targetKcal = metas.value.find((g) => g.key === macroGoal.value).kcal;
+  const proteinG = Math.round(w * (macroGoal.value === 'cut' ? 2 : 1.8));
+  const fatsG = Math.round(w * 0.85);
+  const proteinKcal = proteinG * 4;
+  const fatsKcal = fatsG * 9;
+  const carbsKcal = Math.max(0, targetKcal - proteinKcal - fatsKcal);
+  return { proteinG, proteinKcal, fatsG, fatsKcal, carbsKcal, carbsG: Math.round(carbsKcal / 4), targetKcal };
+});
+
+const barrasMacros = computed(() => {
+  const m = macros.value;
+  const total = m.proteinKcal + m.carbsKcal + m.fatsKcal || 1;
+  return [
+    { label: t.value.proteinLabel, g: m.proteinG, kcal: m.proteinKcal, tone: 'var(--ui-primary)' },
+    { label: t.value.carbsLabel, g: m.carbsG, kcal: m.carbsKcal, tone: 'var(--ui-warning)' },
+    { label: t.value.fatsLabel, g: m.fatsG, kcal: m.fatsKcal, tone: 'var(--ui-success)' }
+  ].map((x) => ({ ...x, pct: Math.round((x.kcal / total) * 100) }));
+});
+
 const strengthResults = computed(() => {
-  const { weight, reps } = strength;
-  const w = weight || 0;
-  const r = Math.max(reps || 1, 1);
+  const w = limitar(strength.weight, 0, 500, 0);
+  const r = Math.round(limitar(strength.reps, 1, 15, 1));
   const epley = r === 1 ? w : w * (1 + r / 30);
-  const brzycki = r === 1 ? w : w * (36 / (37 - Math.min(r, 36)));
-  const oneRM = Math.round(((epley + brzycki) / 2) * 10) / 10;
-  return {
-    epley: Math.round(epley * 10) / 10,
-    brzycki: Math.round(brzycki * 10) / 10,
-    oneRM
-  };
+  const brzycki = r === 1 ? w : w * (36 / (37 - r));
+  const oneRM = round((epley + brzycki) / 2);
+  return { epley: round(epley), brzycki: round(brzycki), oneRM, relativeStrength: round(oneRM / datos.value.weight, 2) };
 });
 
-const repPercentMap = [
-  { reps: 1, pct: 100 }, { reps: 2, pct: 95 }, { reps: 3, pct: 93 }, { reps: 4, pct: 90 },
-  { reps: 5, pct: 87 }, { reps: 6, pct: 85 }, { reps: 8, pct: 80 }, { reps: 10, pct: 75 },
-  { reps: 12, pct: 70 }, { reps: 15, pct: 65 }
-];
-const percentTable = computed(() => {
-  const orm = strengthResults.value.oneRM;
-  return repPercentMap.map((row) => ({
-    pct: row.pct,
-    weight: Math.round(orm * (row.pct / 100) * 10) / 10,
-    reps: row.reps
-  }));
-});
+const percentTable = computed(() =>
+  [[100, 1], [95, 2], [93, 3], [90, 4], [87, 5], [85, 6], [80, 8], [75, 10], [70, 12], [65, 15]].map(([pct, reps]) => ({
+    pct, reps, weight: round(strengthResults.value.oneRM * (pct / 100))
+  }))
+);
 
-/* ==================== ZONAS CARDIACAS (reactivo) ==================== */
 const cardio = computed(() => {
-  const { age, restingHR } = profile;
+  const { age, restingHR } = datos.value;
   const maxHR = Math.round(208 - 0.7 * age);
-  const zoneDefs = [
-    { key: 'z1', pctMin: 50, pctMax: 60, color: '#38bdf8' },
-    { key: 'z2', pctMin: 60, pctMax: 70, color: '#4ade80' },
-    { key: 'z3', pctMin: 70, pctMax: 80, color: '#facc15' },
-    { key: 'z4', pctMin: 80, pctMax: 90, color: '#fb923c' },
-    { key: 'z5', pctMin: 90, pctMax: 100, color: '#f87171' }
-  ];
-
-  const zones = zoneDefs.map((z) => {
-    let bpmMin, bpmMax;
-    if (restingHR) {
-      bpmMin = Math.round((maxHR - restingHR) * (z.pctMin / 100) + restingHR);
-      bpmMax = Math.round((maxHR - restingHR) * (z.pctMax / 100) + restingHR);
-    } else {
-      bpmMin = Math.round(maxHR * (z.pctMin / 100));
-      bpmMax = Math.round(maxHR * (z.pctMax / 100));
-    }
-    return { ...z, name: t.value.zoneNames[z.key], bpmMin, bpmMax };
+  const base = restingHR || 0;
+  const bpm = (pct) => Math.round((maxHR - base) * (pct / 100) + base);
+  const colores = ['var(--ui-muted)', 'var(--ui-success)', 'var(--ui-accent)', 'var(--ui-warning)', 'var(--ui-danger)'];
+  const zones = colores.map((color, i) => {
+    const pctMin = 50 + i * 10;
+    const key = `z${i + 1}`;
+    return { key, color, pctMin, pctMax: pctMin + 10, name: t.value.zoneNames[key], bpmMin: bpm(pctMin), bpmMax: bpm(pctMin + 10) };
   });
-
-  return { maxHR, zones };
+  return { maxHR, zones, usaKarvonen: Boolean(restingHR) };
 });
 
-/* ==================== HISTORIAL ==================== */
-const history = ref([]);
-const savedToast = ref(false);
+const kpis = computed(() => [
+  { etiqueta: t.value.imcLabel, valor: comp.value.imc, nota: comp.value.imcCategory, tono: { ok: 'ok', aviso: 'aviso', peligro: 'peligro' }[tonoImc.value] },
+  { etiqueta: tx('Gastas al día', 'Daily burn'), valor: `${metab.value.tdee} kcal` },
+  { etiqueta: tx('Grasa corporal', 'Body fat'), valor: comp.value.bodyFat === null ? '—' : `${comp.value.bodyFat}%`, nota: comp.value.bodyFatCategory },
+  { etiqueta: tx('Fuerza máxima', 'Max strength'), valor: strengthResults.value.oneRM ? `${strengthResults.value.oneRM} kg` : '—' },
+]);
 
-const saveRecord = () => {
-  history.value.push({
+const statsComposicion = computed(() => {
+  const c = comp.value;
+  const v = (x, sufijo = '') => (x === null || x === undefined ? '—' : `${x}${sufijo}`);
+  return [
+    { label: t.value.bodyFatLabel, value: v(c.bodyFat, '%'), sub: c.bodyFatCategory },
+    { label: t.value.leanMassLabel, value: v(c.leanMass, ' kg'), sub: '' },
+    { label: t.value.fatMassLabel, value: v(c.fatMass, ' kg'), sub: '' },
+    { label: t.value.whtrLabel, value: v(c.whtr), sub: c.whtrCategory },
+    { label: t.value.whrLabel, value: v(c.whr), sub: c.whrCategory },
+    { label: t.value.frameSizeLabel, value: v(c.frameSize), sub: '' }
+  ].filter((x) => x.value !== '—');
+});
+
+const aFecha = (iso) => {
+  const s = String(iso);
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T00:00:00` : s.replace(' ', 'T'));
+};
+const formatear = (iso, opciones) => {
+  const d = aFecha(iso);
+  return Number.isNaN(d.getTime())
+    ? String(iso).slice(0, 10)
+    : d.toLocaleDateString(lang.value === 'es' ? 'es-MX' : 'en-US', opciones);
+};
+const formatShortDate = (iso) => formatear(iso, { day: 'numeric', month: 'short' });
+const formatFullDate = (iso) => formatear(iso, { day: '2-digit', month: 'short', year: 'numeric' });
+const ordenar = (lista) => [...lista].sort((a, b) => aFecha(a.date) - aFecha(b.date));
+
+const historialConDelta = computed(() =>
+  history.value
+    .map((entry, i, lista) => {
+      const previo = lista[i - 1];
+      const delta = previo?.weight && entry.weight ? round(entry.weight - previo.weight) : null;
+      return { ...entry, delta };
+    })
+    .reverse()
+);
+
+const puntosPeso = computed(() => history.value.filter((e) => Number(e.weight) > 0).slice(-12).map((e) => ({ etiqueta: formatShortDate(e.date), valor: Number(e.weight) })));
+const detalleRegistro = (e) => [
+  e.imc && `${t.value.imcLabel} ${e.imc}`, e.bodyFat != null && `${t.value.bodyFatLabel} ${e.bodyFat}%`, e.muscleMass != null && `${t.value.muscleMassLabel} ${e.muscleMass} kg`,
+  e.chest && `${tx('Pecho', 'Chest')} ${e.chest} cm`, e.waist && `${t.value.waistLabel} ${e.waist} cm`, e.arms && `${t.value.armsLabel} ${e.arms} cm`, e.legs && `${t.value.legsLabel} ${e.legs} cm`,
+  e.waterLiters && `${t.value.waterLabel} ${e.waterLiters} L`, e.oneRM && `${tx('Fuerza', 'Strength')} ${e.oneRM} kg`,
+].filter(Boolean).join(' · ');
+
+const claveLocal = () => `sahwa_body_calc_history_${clienteId.value}`;
+const guardarLocal = () => {
+  try { localStorage.setItem(claveLocal(), JSON.stringify(history.value)); } catch { /* ignorar */ }
+};
+const leerLocal = () => {
+  try {
+    const arr = JSON.parse(localStorage.getItem(claveLocal()) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+};
+
+const normalizarRegistroApi = (row) => {
+  const peso = Number(row.Peso ?? row.peso ?? 0) || 0;
+  const altura = Number(row.Altura ?? row.altura ?? 0) || 0;
+  const alturaCm = altura > 0 && altura < 3 ? altura * 100 : altura;
+  return {
+    id: row.ID_Medida ?? row.id,
+    date: row.Fecha_Medicion ?? row.fecha ?? new Date().toISOString(),
+    weight: peso,
+    imc: alturaCm > 0 && peso > 0 ? (peso / (alturaCm / 100) ** 2).toFixed(1) : null,
+    bodyFat: row.Grasa_Corporal ?? row.grasa_corporal ?? null,
+    muscleMass: row.Masa_Muscular ?? row.masa_muscular ?? null,
+    chest: row.Pecho ?? row.pecho ?? null,
+    waist: row.Cintura ?? row.cintura ?? null,
+    arms: row.Brazo ?? row.brazo ?? null,
+    legs: row.Piernas ?? row.piernas ?? null,
+    waterLiters: row.Agua_Litros ?? row.agua_litros ?? null,
+    mealsSummary: row.Comidas_Resumen ?? row.comidas_resumen ?? '',
+    caloriasMeta: row.Calorias_Meta ?? row.calorias_meta ?? null,
+    oneRM: row.One_RM ?? row.one_rm ?? null,
+    gender: row.Genero ?? row.genero ?? null,
+    age: row.Edad ?? row.edad ?? null
+  };
+};
+
+let timerGuardado;
+const saveRecord = async () => {
+  if (guardando.value || cargando.value) return;
+  guardando.value = true;
+
+  const { weight, height, age, gender } = datos.value;
+  const agua = Number(habits.waterLiters) > 0 ? Number(habits.waterLiters) : null;
+  const comidas = String(habits.mealsSummary || '').trim();
+  const pechoVal = enRango(measures.chest, 20, 250);
+  const cinturaVal = enRango(measures.waist, 40, 200);
+  const brazosVal = enRango(measures.arms, 10, 150);
+  const legsVal = enRango(measures.legs, 10, 200);
+  const grasaVal = comp.value.bodyFat;
+  const musculoVal = comp.value.leanMass;
+  const oneRMVal = strengthResults.value.oneRM > 0 ? strengthResults.value.oneRM : null;
+
+  const registro = {
     id: Date.now(),
     date: new Date().toISOString(),
-    weight: profile.weight,
+    weight,
     imc: comp.value.imc,
-    bodyFat: comp.value.bodyFat
-  });
-  savedToast.value = true;
-  setTimeout(() => { savedToast.value = false; }, 2200);
+    bodyFat: grasaVal,
+    muscleMass: musculoVal,
+    chest: pechoVal,
+    waist: cinturaVal,
+    arms: brazosVal,
+    legs: legsVal,
+    waterLiters: agua,
+    mealsSummary: comidas,
+    caloriasMeta: macros.value.targetKcal,
+    oneRM: oneRMVal,
+    gender,
+    age
+  };
+
+  try {
+    const resp = await solicitudMiembro('/api/member/calculos', {
+      method: 'POST',
+      body: JSON.stringify({
+        peso: weight,
+        altura: height / 100,
+        grasaCorporal: grasaVal,
+        masaMuscular: musculoVal,
+        pecho: pechoVal,
+        cintura: cinturaVal,
+        brazos: brazosVal,
+        legs: legsVal,
+        aguaLitros: agua,
+        caloriasMeta: registro.caloriasMeta,
+        comidasResumen: comidas || null,
+        oneRM: oneRMVal,
+        genero: gender,
+        edad: age
+      })
+    });
+    if (resp?.id_medida) registro.id = resp.id_medida;
+    history.value = [...history.value, registro];
+    guardarLocal();
+    guardado.value = true;
+    clearTimeout(timerGuardado);
+    timerGuardado = setTimeout(() => { guardado.value = false; }, 2200);
+    notify(t.value.savedToast, 'success');
+  } catch (e) {
+    console.error('Error al guardar en /api/member/calculos:', e);
+    registro.pending = true;
+    history.value = [...history.value, registro];
+    guardarLocal();
+    const detalle = e instanceof Error && e.message ? ` (${e.message})` : '';
+    notify(`${t.value.localToast}${detalle}`, 'warning', 6000);
+  } finally {
+    guardando.value = false;
+  }
 };
 
-const removeRecord = (id) => {
-  history.value = history.value.filter((e) => e.id !== id);
+let timerBorrado;
+const eliminandoId = ref(null);
+const pedirBorrado = async (entry) => {
+  if (eliminandoId.value !== null) return;
+  clearTimeout(timerBorrado);
+  if (porBorrar.value !== entry.id) {
+    porBorrar.value = entry.id;
+    timerBorrado = setTimeout(() => { porBorrar.value = null; }, 3000);
+    return;
+  }
+  porBorrar.value = null;
+  eliminandoId.value = entry.id;
+  try {
+    if (!entry.pending && Number(entry.id) < 1e12) {
+      await solicitudMiembro(`/api/member/calculos/${entry.id}`, { method: 'DELETE' });
+    }
+    history.value = history.value.filter((e) => e.id !== entry.id);
+    guardarLocal();
+    notify(t.value.deletedToast, 'info');
+  } catch {
+    notify(t.value.deleteError, 'error');
+  } finally {
+    eliminandoId.value = null;
+  }
 };
 
-const reversedHistory = computed(() => [...history.value].reverse());
-
-const deltaFor = (reversedIdx) => {
-  const list = reversedHistory.value;
-  if (reversedIdx >= list.length - 1) return null;
-  const current = list[reversedIdx];
-  const previous = list[reversedIdx + 1];
-  return Math.round((current.weight - previous.weight) * 10) / 10;
+const calcularEdad = (fecha) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fecha || '').trim());
+  if (!m) return null;
+  const [, y, mo, d] = m.map(Number);
+  const hoy = new Date();
+  let edad = hoy.getFullYear() - y;
+  if (hoy.getMonth() + 1 < mo || (hoy.getMonth() + 1 === mo && hoy.getDate() < d)) edad--;
+  return edad >= 10 && edad <= 100 ? edad : null;
 };
 
-const sparklineHeight = (weight) => {
-  const weights = history.value.map((e) => e.weight);
-  const min = Math.min(...weights);
-  const max = Math.max(...weights);
-  if (max === min) return 60;
-  return 20 + ((weight - min) / (max - min)) * 75;
+const ultimoNoNulo = (lista, campo) => {
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const v = lista[i]?.[campo];
+    if (v !== null && v !== undefined && v !== '') return v;
+  }
+  return null;
 };
 
-const formatShortDate = (iso) => {
-  const d = new Date(iso);
-  return d.toLocaleDateString(lang.value === 'es' ? 'es-ES' : 'en-US', { day: '2-digit', month: 'short' });
-};
-const formatFullDate = (iso) => {
-  const d = new Date(iso);
-  return d.toLocaleDateString(lang.value === 'es' ? 'es-ES' : 'en-US', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-};
+onMounted(async () => {
+  try {
+    const [estRes, perfilRes, calcRes] = await Promise.all(
+      ['/api/member/estadisticas', '/api/member/perfil', '/api/member/calculos'].map((url) =>
+        Promise.resolve(solicitudMiembro(url)).catch(() => null)
+      )
+    );
+    const c = estRes?.cliente || {};
+    const m = estRes?.medidas || {};
+    const p = perfilRes?.perfil || {};
+    if (c.id || p.id) clienteId.value = String(c.id || p.id);
+
+    const remotos = Array.isArray(calcRes?.registros) ? calcRes.registros.map(normalizarRegistroApi) : [];
+    const locales = leerLocal();
+    history.value = ordenar(remotos.length ? [...remotos, ...locales.filter((e) => e.pending)] : locales);
+
+    const edad = Number(c.edad ?? ultimoNoNulo(history.value, 'age') ?? calcularEdad(p.fechaNacimiento || p.Fecha_Nacimiento));
+    if (edad) profile.age = edad;
+
+    const genero = ultimoNoNulo(history.value, 'gender') || p.genero || p.Genero;
+    if (genero === 'female' || genero === 'femenino') profile.gender = 'female';
+    else if (genero === 'male' || genero === 'masculino') profile.gender = 'male';
+
+    const peso = Number(ultimoNoNulo(history.value, 'weight') ?? m.peso_actual ?? p.peso);
+    if (peso) profile.weight = peso;
+
+    const altura = Number(m.altura_m ?? p.altura);
+    if (altura) profile.height = Math.round(altura < 3 ? altura * 100 : altura);
+
+    const grasa = ultimoNoNulo(history.value, 'bodyFat') ?? p.grasaCorporal;
+    if (esNumero(grasa)) measures.bodyFatManual = Number(grasa);
+
+    const musculo = ultimoNoNulo(history.value, 'muscleMass') ?? p.masaMuscular;
+    if (esNumero(musculo)) measures.muscleMassManual = Number(musculo);
+
+    const pecho = ultimoNoNulo(history.value, 'chest') ?? p.pecho;
+    if (esNumero(pecho)) measures.chest = Number(pecho);
+
+    const cintura = ultimoNoNulo(history.value, 'waist') ?? p.cintura;
+    if (esNumero(cintura)) measures.waist = Number(cintura);
+
+    const brazos = ultimoNoNulo(history.value, 'arms') ?? p.brazos;
+    if (esNumero(brazos)) measures.arms = Number(brazos);
+
+    const legs = ultimoNoNulo(history.value, 'legs') ?? p.legs;
+    if (esNumero(legs)) measures.legs = Number(legs);
+
+    const oneRM = ultimoNoNulo(history.value, 'oneRM');
+    // Se guarda la fuerza máxima, así que equivale a una sola repetición.
+    if (Number(oneRM) > 0) { strength.weight = Number(oneRM); strength.reps = 1; }
+
+    // Agua y comida son del día: solo se recuperan si el último registro es de hoy.
+    const ultimo = history.value.at(-1);
+    if (ultimo && aFecha(ultimo.date).toDateString() === new Date().toDateString()) {
+      if (esNumero(ultimo.waterLiters)) habits.waterLiters = Number(ultimo.waterLiters);
+      if (ultimo.mealsSummary) habits.mealsSummary = String(ultimo.mealsSummary);
+    }
+  } catch {
+    history.value = ordenar(leerLocal());
+  } finally {
+    cargando.value = false;
+  }
+});
+
+onBeforeUnmount(() => {
+  clearTimeout(timerGuardado);
+  clearTimeout(timerBorrado);
+});
 </script>
 
+<template>
+  <NotificationSystem ref="toastRef" />
+  <div class="mp">
+    <FfEncabezado id="mbc-hero" icono="grafica" :titulo="tx('Calculadora', 'Body')" :acento="tx('corporal', 'calculator')" :detalle="tx('Escribe tus datos y guárdalos para ver tu avance.', 'Enter your data and save it to see your progress.')">
+      <FfButton :disabled="cargando" :cargando="guardando" :texto-cargando="t.savingBtn" @click="saveRecord">{{ guardado ? t.savedBtn : t.saveRecordBtn }}</FfButton>
+    </FfEncabezado>
+
+    <FfResumen :datos="kpis" />
+
+    <nav id="mbc-tabs" class="mp-chips" :aria-label="tx('Ir a', 'Go to')"><button v-for="s in secciones" :key="s[0]" type="button" class="mp-chip" @click="irA(s[0])">{{ s[1] }}</button></nav>
+
+    <div class="mp-fila">
+      <section id="mbc-profile" class="mp-panel mp-5">
+        <header class="mp-cab"><h2>{{ tx('Tus datos', 'Your data') }}</h2></header>
+        <div class="ca-dos ca-tres">
+          <FfField v-for="c in camposPerfil" :key="c.key" v-model="profile[c.key]" type="number" :inputmode="c.key === 'weight' ? 'decimal' : 'numeric'" :label="c.label" :suffix="c.unit" :min="c.min" :max="c.max" :step="c.key === 'weight' ? 0.1 : 1" :error="fuera(profile[c.key], c.min, c.max)" />
+          <FfSelector v-model="profile.gender" con-etiqueta :etiqueta="t.genderLabel" :opciones="[{ valor: 'male', texto: t.genderMale }, { valor: 'female', texto: t.genderFemale }]" />
+        </div>
+        <FfSelector v-model="profile.activity" con-etiqueta :etiqueta="t.activityLabel" :opciones="[{ valor: 'sedentary', texto: t.activitySedentary }, { valor: 'light', texto: t.activityLight }, { valor: 'moderate', texto: t.activityModerate }, { valor: 'active', texto: t.activityActive }, { valor: 'veryActive', texto: t.activityVeryActive }]" />
+      </section>
+
+      <section id="mbc-cuerpo" class="mp-panel mp-7">
+        <header class="mp-cab"><div><h2>{{ t.imcResultTitle }}</h2><p>{{ t.imcResultDesc }}</p></div></header>
+        <div class="ca-imc"><strong>{{ comp.imc }}</strong><span class="mp-etq" :class="tonoImc">{{ comp.imcCategory }}</span></div>
+        <div class="ca-escala" aria-hidden="true"><i></i><i></i><i></i><i></i><b :style="{ left: `${imcMarker}%` }"></b></div>
+        <ul class="mp-filas ca-pares">
+          <li><span>{{ t.idealWeightLabel }}</span><b>{{ comp.idealWeightMin }} – {{ comp.idealWeightMax }} kg</b></li>
+          <li v-for="s in statsComposicion" :key="s.label"><span>{{ s.label }}</span><b>{{ s.value }}<small v-if="s.sub">{{ s.sub }}</small></b></li>
+        </ul>
+        <p v-if="!statsComposicion.length" class="mp-sub">{{ tx('Agrega cuello y cintura para estimar tu grasa corporal.', 'Add neck and waist to estimate your body fat.') }}</p>
+      </section>
+    </div>
+
+    <section id="mbc-medidas" class="mp-panel">
+      <header class="mp-cab"><div><h2>{{ tx('Tus medidas', 'Your measurements') }}</h2><p>{{ tx('Son opcionales. Al guardar aparecen en tus estadísticas.', 'Optional. Once saved they show in your statistics.') }}</p></div></header>
+      <div class="ca-medidas"><FfField v-for="m in camposMedidas" :key="m.k" v-model="measures[m.k]" type="number" inputmode="decimal" step="0.1" :label="m.l" :suffix="m.u" :min="m.min" :max="m.max" :placeholder="m.p" :error="fuera(measures[m.k], m.min, m.max)" /></div>
+    </section>
+
+    <div class="mp-fila">
+      <section id="mbc-energia" class="mp-panel mp-7">
+        <header class="mp-cab"><div><h2>{{ tx('Calorías y nutrientes', 'Calories and nutrients') }}</h2><p>{{ tx(`En reposo gastas ${metab.bmrMifflin} kcal al día`, `At rest you burn ${metab.bmrMifflin} kcal a day`) }}</p></div></header>
+        <div class="ca-metas" role="radiogroup" :aria-label="t.calorieGoalsTitle"><button v-for="g in metas" :key="g.key" type="button" role="radio" :aria-checked="macroGoal === g.key" @click="macroGoal = g.key"><span>{{ g.label }}</span><strong>{{ g.kcal }}</strong><small>kcal</small></button></div>
+        <ul class="ca-barras"><li v-for="m in barrasMacros" :key="m.label"><p><span>{{ m.label }}</span><b>{{ m.g }} g</b></p><div class="mp-medidor"><i :style="{ width: `${m.pct}%`, background: m.tone }"></i></div><small>{{ m.kcal }} kcal, {{ m.pct }}%</small></li></ul>
+      </section>
+      <section class="mp-panel mp-5">
+        <header class="mp-cab"><div><h2>{{ t.waterIntakeLabel }}</h2><p>{{ tx('Tu meta es', 'Your goal is') }} {{ metab.water }} L</p></div></header>
+        <div class="ca-agua"><strong>{{ habits.waterLiters || 0 }} L</strong><div class="mp-medidor"><i :style="{ width: `${aguaPct}%`, background: 'var(--ui-accent)' }"></i></div></div>
+        <div class="mp-acciones"><FfButton variante="secundario" :disabled="!habits.waterLiters" @click="sumarAgua(-0.25)">−250 ml</FfButton><FfButton variante="secundario" @click="sumarAgua(0.25)">+250 ml</FfButton><FfButton variante="secundario" @click="sumarAgua(0.5)">+500 ml</FfButton></div>
+        <FfField v-model="habits.mealsSummary" as="textarea" oracion :rows="2" :maxlength="140" :label="tx('¿Qué comiste hoy?', 'What did you eat today?')" :placeholder="tx('Pollo con arroz, avena y huevo', 'Chicken and rice, oats and eggs')" :hint="`${habits.mealsSummary.length} ${tx('de', 'of')} 140`" />
+      </section>
+
+      <section id="mbc-fuerza" class="mp-panel mp-6">
+        <header class="mp-cab"><div><h2>{{ tx('Tu fuerza máxima', 'Your max strength') }}</h2><p>{{ tx('Lo más que podrías levantar una sola vez', 'The most you could lift once') }}</p></div></header>
+        <FfField v-model="strength.exercise" oracion :maxlength="60" :label="t.exerciseLabel" :placeholder="tx('Press de banca', 'Bench press')" />
+        <div class="ca-dos"><FfField v-model="strength.weight" type="number" inputmode="decimal" step="0.5" min="1" max="500" suffix="kg" :label="t.liftedWeightLabel" :error="fuera(strength.weight, 1, 500)" /><FfField v-model="strength.reps" type="number" inputmode="numeric" min="1" max="15" :label="t.repsLabel" :hint="tx('De 1 a 15', '1 to 15')" :error="fuera(strength.reps, 1, 15)" /></div>
+        <template v-if="strengthResults.oneRM">
+          <div class="ca-imc"><strong>{{ strengthResults.oneRM }} kg</strong><span class="mp-sub">{{ strengthResults.relativeStrength }} {{ tx('veces tu peso', 'times your weight') }}</span></div>
+          <div class="ca-tabla"><h3>{{ tx('Con cuánto trabajar', 'What to train with') }}</h3><ul><li v-for="f in percentTable" :key="f.pct"><b>{{ f.weight }} kg</b><span>{{ f.reps }} {{ tx(f.reps === 1 ? 'repetición' : 'repeticiones', 'reps') }}</span></li></ul></div>
+        </template>
+        <p v-else class="mp-vacio">{{ tx('Escribe el peso y las repeticiones que hiciste.', 'Enter the weight and reps you did.') }}</p>
+      </section>
+
+      <section id="mbc-corazon" class="mp-panel mp-6">
+        <header class="mp-cab"><div><h2>{{ t.hrZonesTitle }}</h2><p>{{ t.maxHrLabel }}: {{ cardio.maxHR }} {{ tx('latidos por minuto', 'beats per minute') }}</p></div></header>
+        <FfField v-model="profile.restingHR" type="number" inputmode="numeric" min="30" max="120" :label="tx('Latidos por minuto en reposo', 'Resting heart rate')" :placeholder="t.optionalPlaceholder" :hint="cardio.usaKarvonen ? '' : tx('Agrégalo para un cálculo más preciso.', 'Add it for a more precise result.')" :error="fuera(profile.restingHR, 30, 120)" />
+        <ul class="ca-zonas"><li v-for="(z, i) in cardio.zones" :key="z.key" :style="{ '--k': z.color }"><b>{{ i + 1 }}</b><div><strong>{{ z.name }}</strong><small>{{ z.pctMin }} {{ tx('a', 'to') }} {{ z.pctMax }}% {{ tx('de esfuerzo', 'effort') }}</small></div><span>{{ z.bpmMin }} – {{ z.bpmMax }}</span></li></ul>
+      </section>
+    </div>
+
+    <section id="mbc-historial" class="mp-panel">
+      <header class="mp-cab"><div><h2>{{ tx('Tus registros', 'Your records') }}</h2><p v-if="history.length">{{ history.length }} {{ t.recordsLabel }}</p></div><FfButton variante="secundario" :disabled="cargando" :cargando="guardando" @click="saveRecord">{{ guardado ? t.savedBtn : t.saveRecordBtn }}</FfButton></header>
+      <div v-if="cargando" class="mp-hueso" role="status"></div>
+      <div v-else-if="!history.length" class="mp-vacio"><strong>{{ t.emptyHistoryTitle }}</strong><span>{{ t.emptyHistoryDesc }}</span></div>
+      <template v-else>
+        <GraficaProgreso v-if="puntosPeso.length > 1" :datos="puntosPeso" unidad=" kg" :descripcion="t.weightTrendTitle" />
+        <ul class="mp-filas">
+          <li v-for="e in historialConDelta.slice(0, verTodos ? undefined : 5)" :key="e.id" class="ca-registro">
+            <div class="ca-cuando"><strong>{{ e.weight ? `${e.weight} kg` : '—' }}</strong><small>{{ formatFullDate(e.date) }}</small></div>
+            <div class="ca-que"><p>{{ detalleRegistro(e) }}</p><p v-if="e.mealsSummary">{{ e.mealsSummary }}</p><span v-if="e.pending" class="mp-etq aviso">{{ t.pendingTag }}</span></div>
+            <span v-if="e.delta" class="ca-delta">{{ e.delta > 0 ? '+' : '−' }}{{ Math.abs(e.delta) }} kg</span>
+            <FfButton v-if="porBorrar === e.id" variante="peligro" @click="pedirBorrado(e)">{{ t.confirmDelete }}</FfButton>
+            <button v-else type="button" class="mp-redondo" :aria-label="`${t.deleteRecordBtn}: ${formatFullDate(e.date)}`" :disabled="eliminandoId === e.id" @click="pedirBorrado(e)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg></button>
+          </li>
+        </ul>
+        <button v-if="history.length > 5" type="button" class="mp-enlace ca-mas" @click="verTodos = !verTodos">{{ verTodos ? tx('Ver menos', 'Show less') : tx(`Ver los ${history.length}`, `Show all ${history.length}`) }}</button>
+      </template>
+    </section>
+    <p class="mp-sub">{{ t.disclaimer }}</p>
+  </div>
+</template>
+
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@400;600;700&display=swap');
-
-.saas-dashboard-wrapper {
-  background: var(--bg-custom, #0a0a0a);
-  min-height: 100vh;
-  color: var(--color-texto-general, #f5f5f4);
-  font-family: 'Inter', sans-serif;
-  display: flex;
-  flex-direction: column;
-}
-
-.dashboard-main-container {
-  flex: 1;
-  max-width: 1180px;
-  margin: 0 auto;
-  width: 100%;
-  padding: 40px clamp(16px, 3vw, 32px) 60px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.glass-card {
-  background: var(--bg-cards, #121212);
-  border: 1px solid var(--border-cards, rgba(255, 255, 255, 0.08));
-  border-radius: var(--app-border-radius, 22px);
-  padding: 26px 28px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
-  position: relative;
-  overflow: hidden;
-}
-
-.header-card { display: flex; flex-direction: column; gap: 14px; }
-.header-card::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-  background: linear-gradient(90deg, var(--color-botones, #1c4fd6), #60a5fa, var(--color-botones, #1c4fd6));
-}
-.header-top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-.gym-badge-tag {
-  font-family: 'Oswald', sans-serif; font-size: 0.68rem;
-  background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);
-  color: var(--color-highlight, #60a5fa); padding: 5px 12px; border-radius: 50px;
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
-}
-.header-counter-pill {
-  display: flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px 12px; border-radius: 50px;
-  font-size: 0.75rem; font-weight: 600; color: rgba(245, 245, 244, 0.7);
-}
-.header-counter-pill svg { color: var(--color-highlight, #3b82f6); }
-.header-titles { display: flex; flex-direction: column; gap: 8px; }
-.main-heading {
-  font-family: 'Anton', sans-serif; font-size: 2.1rem; font-weight: 400; margin: 0;
-  color: var(--color-titulos, #ffffff); letter-spacing: 0.3px; line-height: 1.1; text-transform: uppercase;
-}
-.highlight-color { color: var(--color-highlight, #3b82f6); }
-.hero-desc { font-size: 0.9rem; color: rgba(245, 245, 244, 0.6); margin: 0; font-weight: 500; line-height: 1.5; max-width: 560px; }
-
-.profile-panel { display: flex; flex-direction: column; gap: 16px; }
-.panel-title-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-.panel-title {
-  font-family: 'Oswald', sans-serif; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.6px; color: rgba(245, 245, 244, 0.75); display: flex; align-items: center; gap: 8px;
-}
-.panel-title svg { color: var(--color-highlight, #3b82f6); }
-.panel-hint { font-size: 0.72rem; color: rgba(245, 245, 244, 0.4); }
-
-.fields-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
-.input-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.input-group label {
-  font-family: 'Oswald', sans-serif; font-size: 0.68rem; font-weight: 600; color: rgba(245, 245, 244, 0.55);
-  text-transform: uppercase; letter-spacing: 0.3px;
-}
-.styled-input, .styled-select {
-  width: 100%; background: rgba(255, 255, 255, 0.035); border: 1.5px solid rgba(255, 255, 255, 0.1);
-  color: #fff; padding: 11px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; outline: none;
-  box-sizing: border-box; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-}
-.styled-select {
-  appearance: none; cursor: pointer;
-  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.364%22%20height%3D%22292.364%22%3E%3Cpath%20fill%3D%22%2360a5fa%22%20d%3D%22M287.9 69.8c-4.3-4.3-11.3-4.3-15.6 0L146.1 195.8 20 69.8c-4.3-4.3-11.3-4.3-15.6 0s-4.3 11.3 0 15.6l133.4 133.4c4.3 4.3 11.3 4.3 15.6 0l133.5-133.4c4.3-4.3 4.3-11.3 0-15.6z%22%2F%3E%3C%2Fsvg%3E");
-  background-repeat: no-repeat; background-position: right 14px center; background-size: 9px auto; padding-right: 34px;
-}
-.styled-input:hover, .styled-select:hover { border-color: rgba(59, 130, 246, 0.4); }
-.styled-input:focus, .styled-select:focus {
-  border-color: var(--color-highlight, #3b82f6); background-color: rgba(59, 130, 246, 0.05);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-}
-.styled-select option { background: #141414; color: #fff; }
-
-.tab-strip-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.tab-strip-btn {
-  background: rgba(255, 255, 255, 0.035); border: 1.5px solid rgba(255, 255, 255, 0.1);
-  color: rgba(245, 245, 244, 0.65); font-family: 'Oswald', sans-serif; font-size: 0.76rem; font-weight: 700;
-  padding: 10px 16px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;
-  transition: all 0.18s ease; white-space: nowrap;
-}
-.tab-strip-btn:hover { border-color: rgba(59, 130, 246, 0.4); color: #fff; transform: translateY(-1px); }
-.tab-strip-btn.active {
-  background: var(--color-botones, #3b82f6); border-color: var(--color-botones, #3b82f6);
-  color: var(--color-texto-botones, #fff); box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
-}
-
-.tab-content { display: flex; flex-direction: column; gap: 18px; }
-
-.imc-hero-card { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
-.imc-ring-wrapper { flex-shrink: 0; }
-.imc-ring { width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.4s ease; }
-.imc-ring-inner { width: 104px; height: 104px; border-radius: 50%; background: var(--bg-cards, #121212); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.imc-value { font-family: 'Anton', sans-serif; font-size: 1.8rem; color: #fff; line-height: 1; }
-.imc-unit { font-size: 0.68rem; text-transform: uppercase; color: rgba(245, 245, 244, 0.5); font-weight: 700; letter-spacing: 0.4px; margin-top: 2px; }
-
-.imc-info { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; }
-.imc-category-badge {
-  align-self: flex-start; font-family: 'Oswald', sans-serif; font-size: 0.7rem; font-weight: 700; padding: 4px 12px;
-  border-radius: 20px; border: 1px solid; text-transform: uppercase; letter-spacing: 0.4px;
-}
-.imc-info h3 { margin: 0; font-family: 'Oswald', sans-serif; font-size: 1.1rem; color: var(--color-titulos, #fff); }
-.imc-info p { margin: 0; font-size: 0.82rem; color: rgba(245, 245, 244, 0.6); line-height: 1.55; }
-.ideal-weight-row {
-  display: flex; align-items: center; gap: 10px; margin-top: 4px; background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07); padding: 10px 14px; border-radius: 12px; flex-wrap: wrap;
-}
-.ideal-weight-label { font-size: 0.75rem; color: rgba(245, 245, 244, 0.55); font-weight: 600; }
-.ideal-weight-value { font-family: 'Oswald', sans-serif; font-size: 0.95rem; color: #4ade80; font-weight: 700; }
-
-.metrics-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-.metric-result-card {
-  background: var(--bg-cards, #121212); border: 1px solid var(--border-cards, rgba(255, 255, 255, 0.08));
-  border-radius: var(--app-border-radius, 16px); padding: 16px 18px; display: flex; align-items: center; gap: 14px;
-  box-shadow: 0 10px 24px rgba(0,0,0,0.3);
-}
-.metric-icon-box {
-  width: 40px; height: 40px; border-radius: 12px; background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.25); color: var(--color-highlight, #3b82f6);
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-.metric-icon-box.accent-icon { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.3); color: #34d399; }
-.metric-icon-box.info-icon { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.3); color: #38bdf8; }
-.metric-icon-box.warning-icon { background: rgba(250, 204, 21, 0.1); border-color: rgba(250, 204, 21, 0.3); color: #facc15; }
-.metric-icon-box.success-icon { background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.3); color: #4ade80; }
-.metric-icon-box.neutral-icon { background: rgba(148, 163, 184, 0.1); border-color: rgba(148, 163, 184, 0.3); color: #94a3b8; }
-.metric-result-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.metric-result-value { font-family: 'Oswald', sans-serif; font-size: 1.1rem; font-weight: 700; color: #fff; }
-.metric-result-label { font-size: 0.68rem; text-transform: uppercase; color: rgba(245, 245, 244, 0.5); font-weight: 600; letter-spacing: 0.3px; }
-.metric-result-sub { font-size: 0.68rem; color: var(--color-highlight, #60a5fa); font-weight: 600; margin-top: 1px; }
-
-.somatotype-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.somatotype-badge {
-  background: var(--color-botones, #3b82f6); color: var(--color-texto-botones, #fff); font-family: 'Oswald', sans-serif;
-  font-size: 0.85rem; font-weight: 700; padding: 8px 16px; border-radius: 10px; flex-shrink: 0;
-}
-.somatotype-row p { margin: 0; font-size: 0.82rem; color: rgba(245, 245, 244, 0.65); line-height: 1.6; }
-
-.section-subtitle {
-  font-family: 'Oswald', sans-serif; font-size: 0.95rem; font-weight: 700; text-transform: uppercase;
-  color: var(--color-titulos, #fff); margin: 0 0 16px; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px;
-}
-.subtitle-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-highlight, #3b82f6); box-shadow: 0 0 6px var(--color-highlight, #3b82f6); flex-shrink: 0; }
-.subtitle-dot.pink { background: #f472b6; box-shadow: 0 0 6px #f472b6; }
-
-.save-record-row { display: flex; align-items: center; gap: 14px; }
-.btn-save-record {
-  background: var(--color-botones, #3b82f6); color: var(--color-texto-botones, white); border: none;
-  padding: 13px 22px; border-radius: 12px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 0.82rem;
-  text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 9px; cursor: pointer;
-  transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease; box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
-}
-.btn-save-record:hover { filter: brightness(1.08); transform: translateY(-2px); }
-.saved-toast { font-size: 0.78rem; font-weight: 700; color: #34d399; }
-.fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
-
-.bmr-compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 12px; }
-.bmr-formula-box {
-  background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 14px;
-  padding: 16px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
-}
-.bmr-formula-box.secondary { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.1); }
-.bmr-formula-name { font-family: 'Oswald', sans-serif; font-size: 0.8rem; font-weight: 700; color: rgba(245, 245, 244, 0.7); }
-.bmr-formula-value { font-family: 'Anton', sans-serif; font-size: 1.5rem; color: #fff; }
-.bmr-formula-tag {
-  font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
-  background: rgba(74, 222, 128, 0.15); color: #4ade80; padding: 2px 8px; border-radius: 20px;
-}
-.bmr-note { font-size: 0.78rem; color: rgba(245, 245, 244, 0.45); line-height: 1.5; margin: 0; }
-
-.calorie-goals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
-.calorie-goal-box {
-  border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  border: 1px solid; text-align: center;
-}
-.calorie-goal-box.cut { background: rgba(56, 189, 248, 0.07); border-color: rgba(56, 189, 248, 0.3); }
-.calorie-goal-box.maintain { background: rgba(74, 222, 128, 0.07); border-color: rgba(74, 222, 128, 0.3); }
-.calorie-goal-box.bulk { background: rgba(250, 204, 21, 0.07); border-color: rgba(250, 204, 21, 0.3); }
-.goal-label { font-family: 'Oswald', sans-serif; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: rgba(245, 245, 244, 0.6); letter-spacing: 0.4px; }
-.goal-value { font-family: 'Anton', sans-serif; font-size: 1.4rem; color: #fff; }
-.goal-sub { font-size: 0.72rem; color: rgba(245, 245, 244, 0.4); font-weight: 600; }
-
-.orm-hero-card { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
-.orm-ring {
-  width: 120px; height: 120px; border-radius: 50%; flex-shrink: 0;
-  background: conic-gradient(var(--color-botones, #3b82f6), #60a5fa);
-  display: flex; align-items: center; justify-content: center;
-}
-.orm-ring-inner {
-  width: 96px; height: 96px; border-radius: 50%; background: var(--bg-cards, #121212);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-}
-.orm-value { font-family: 'Anton', sans-serif; font-size: 1.5rem; color: #fff; }
-.orm-unit { font-size: 0.62rem; text-transform: uppercase; color: rgba(245, 245, 244, 0.5); font-weight: 700; margin-top: 2px; }
-.orm-formula-list { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 160px; }
-.orm-formula-item {
-  display: flex; justify-content: space-between; background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07); padding: 10px 14px; border-radius: 10px; font-size: 0.85rem;
-}
-.orm-formula-item span { color: rgba(245, 245, 244, 0.6); }
-.orm-formula-item strong { color: #fff; font-family: 'Oswald', sans-serif; }
-
-.percent-table { display: flex; flex-direction: column; gap: 6px; }
-.percent-row {
-  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 10px 12px; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.02); font-size: 0.82rem; color: rgba(245, 245, 244, 0.7);
-}
-.percent-row.percent-header {
-  font-family: 'Oswald', sans-serif; font-size: 0.68rem; text-transform: uppercase; font-weight: 700;
-  color: rgba(245, 245, 244, 0.45); background: none; padding: 0 12px;
-}
-.percent-row:not(.percent-header) span:first-child { color: var(--color-highlight, #60a5fa); font-weight: 700; }
-
-.hr-hero-card { display: flex; justify-content: center; }
-.hr-max-box { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-.hr-max-value { font-family: 'Anton', sans-serif; font-size: 2.6rem; color: #f87171; line-height: 1; }
-.hr-max-label { font-family: 'Oswald', sans-serif; font-size: 0.85rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.4px; }
-.hr-max-formula { font-size: 0.75rem; color: rgba(245, 245, 244, 0.45); }
-
-.hr-zones-list { display: flex; flex-direction: column; gap: 12px; }
-.hr-zone-row { display: grid; grid-template-columns: 150px 1fr 110px; align-items: center; gap: 12px; }
-.hr-zone-label-col { display: flex; align-items: center; gap: 10px; }
-.hr-zone-color-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-.hr-zone-name { display: block; font-family: 'Oswald', sans-serif; font-size: 0.82rem; font-weight: 700; color: #fff; }
-.hr-zone-pct { display: block; font-size: 0.7rem; color: rgba(245, 245, 244, 0.45); }
-.hr-zone-bar-track { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
-.hr-zone-bar-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
-.hr-zone-bpm { font-family: 'Oswald', sans-serif; font-size: 0.8rem; color: rgba(245, 245, 244, 0.7); text-align: right; }
-
-.waiting-box { text-align: center; padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; color: rgba(245, 245, 244, 0.6); }
-.waiting-icon-ring {
-  width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); color: var(--color-highlight, #3b82f6);
-}
-.waiting-box h3 { margin: 0; color: #fff; font-family: 'Anton', sans-serif; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.3px; }
-.waiting-box p { margin: 0; font-size: 0.85rem; max-width: 340px; line-height: 1.5; }
-
-.sparkline-row { display: flex; align-items: flex-end; gap: 10px; height: 140px; overflow-x: auto; padding-bottom: 4px; }
-.sparkline-bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 34px; height: 100%; justify-content: flex-end; }
-.sparkline-bar-track { width: 18px; flex: 1; display: flex; align-items: flex-end; background: rgba(255,255,255,0.04); border-radius: 6px; overflow: hidden; }
-.sparkline-bar-fill { width: 100%; border-radius: 6px; background: linear-gradient(180deg, #60a5fa, var(--color-botones, #3b82f6)); transition: height 0.5s ease; }
-.sparkline-date { font-size: 0.62rem; color: rgba(245, 245, 244, 0.4); white-space: nowrap; }
-
-.history-entries { display: flex; flex-direction: column; gap: 10px; }
-.history-entry-row {
-  display: flex; align-items: center; gap: 14px; background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07); padding: 12px 16px; border-radius: 14px; flex-wrap: wrap;
-}
-.history-entry-date { font-size: 0.78rem; color: rgba(245, 245, 244, 0.55); flex: 1 1 160px; min-width: 0; }
-.history-entry-stats { display: flex; gap: 14px; flex-wrap: wrap; }
-.history-stat { font-size: 0.8rem; color: rgba(245, 245, 244, 0.6); }
-.history-stat strong { color: #fff; font-family: 'Oswald', sans-serif; }
-.history-delta {
-  display: flex; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 700; padding: 4px 10px;
-  border-radius: 20px; flex-shrink: 0;
-}
-.history-delta.down { color: #38bdf8; background: rgba(56, 189, 248, 0.1); }
-.history-delta.up { color: #fb923c; background: rgba(251, 146, 60, 0.1); }
-.history-delta.flat { color: rgba(245, 245, 244, 0.5); background: rgba(255,255,255,0.05); }
-.history-delete-btn {
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(245, 245, 244, 0.5);
-  width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0; transition: all 0.2s ease;
-}
-.history-delete-btn:hover { color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
-
-.disclaimer-text { font-size: 0.75rem; color: rgba(245, 245, 244, 0.4); line-height: 1.6; text-align: center; max-width: 700px; margin: 6px auto 0; }
-
-@media (max-width: 640px) {
-  .dashboard-main-container { padding: 16px 10px 40px; gap: 16px; }
-  .glass-card { padding: 20px 18px; }
-  .main-heading { font-size: 1.5rem; }
-  .fields-grid { grid-template-columns: 1fr 1fr; }
-  .imc-hero-card, .orm-hero-card { flex-direction: column; text-align: center; }
-  .imc-info { align-items: center; }
-  .imc-category-badge { align-self: center; }
-  .ideal-weight-row { justify-content: center; }
-  .metrics-cards-grid { grid-template-columns: 1fr 1fr; }
-  .hr-zone-row { grid-template-columns: 1fr; gap: 6px; }
-  .hr-zone-bpm { text-align: left; }
-  .percent-row { grid-template-columns: 1fr 1fr 1fr; font-size: 0.76rem; }
-  .tab-strip-row { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
-}
-@media (max-width: 420px) {
-  .fields-grid { grid-template-columns: 1fr; }
-  .metrics-cards-grid { grid-template-columns: 1fr; }
+.mp section { scroll-margin-top: 92px; }
+.ca-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 14px; }
+.ca-medidas { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+.ca-imc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; }
+.ca-imc strong { color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 3rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.ca-imc .mp-etq { font-size: 0.95rem; }
+.ca-escala { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-block: 6px; }
+.ca-escala i { height: 10px; border-radius: 9px; background: var(--ui-accent); }
+.ca-escala i:nth-child(2) { background: var(--ui-success); } .ca-escala i:nth-child(3) { background: var(--ui-warning); } .ca-escala i:nth-child(4) { background: var(--ui-danger); }
+.ca-escala b { position: absolute; top: 0; width: 8px; height: 22px; border: 2px solid var(--ui-surface); border-radius: 9px; background: var(--ui-title); transform: translateX(-50%); }
+.ca-pares > li { justify-content: space-between; }
+.ca-pares b { color: var(--ui-title); font-weight: 600; text-align: right; }
+.ca-pares small { display: block; color: var(--ui-muted); font-size: 0.87rem; font-weight: 400; }
+.ca-metas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ca-metas button { min-width: 0; min-height: 92px; display: grid; justify-items: center; align-content: center; padding: 10px 6px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: none; color: var(--ui-text); font: inherit; cursor: pointer; }
+.ca-metas strong { color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ca-metas small { color: var(--ui-muted); font-size: 0.86rem; }
+.ca-metas [aria-checked='true'] { border-color: var(--ui-primary); background: color-mix(in srgb, var(--ui-primary) 17%, transparent); }
+.ca-barras { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ca-barras p { display: flex; justify-content: space-between; margin: 0 0 6px; }
+.ca-barras b { color: var(--ui-title); }
+.ca-barras small { display: block; margin-top: 4px; color: var(--ui-muted); font-size: 0.88rem; }
+.ca-agua { display: grid; gap: 10px; }
+.ca-agua strong { color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 2.2rem; font-weight: 600; line-height: 1; }
+.ca-tabla h3 { margin: 0 0 10px; color: var(--ui-title); font-family: var(--ff-font-body); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.ca-tabla ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ca-tabla li { display: grid; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ui-text) 6%, transparent); }
+.ca-tabla b { color: var(--ui-title); font-variant-numeric: tabular-nums; }
+.ca-tabla span { color: var(--ui-muted); font-size: 0.86rem; }
+.ca-zonas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ca-zonas li { display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 12px; background: color-mix(in srgb, var(--k) 14%, transparent); }
+.ca-zonas li > b { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--k) 32%, transparent); color: var(--ui-title); }
+.ca-zonas div { flex: 1; min-width: 0; }
+.ca-zonas strong { display: block; color: var(--ui-title); font-weight: 600; }
+.ca-zonas small { color: var(--ui-text); font-size: 0.87rem; }
+.ca-zonas span { color: var(--ui-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ca-cuando { flex: 0 0 120px; }
+.ca-cuando strong { display: block; color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 1.2rem; font-weight: 600; }
+.ca-cuando small { color: var(--ui-muted); font-size: 0.87rem; }
+.ca-que { flex: 1; min-width: 0; font-size: 0.93rem; line-height: 1.5; }
+.ca-que p { margin: 0; overflow-wrap: anywhere; }
+.ca-delta { flex: none; color: var(--ui-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ca-mas { align-self: flex-start; }
+@media (max-width: 760px) {
+  .ca-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .ca-tres > .ff-sel { grid-column: 1 / -1; }
+  #mbc-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding-inline: 14px; scrollbar-width: none; }
+  #mbc-tabs .mp-chip { flex: none; }
+  .ca-registro { flex-wrap: wrap; gap: 8px 12px; }
+  .ca-cuando { flex: 1; }
+  .ca-que { order: 9; flex: 1 1 100%; }
 }
 </style>

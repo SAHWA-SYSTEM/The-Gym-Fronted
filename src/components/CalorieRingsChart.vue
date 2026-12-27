@@ -169,17 +169,17 @@ const anillos = computed(() =>
 }
 
 .chart-titulo {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: rgba(245, 245, 244, 0.8);
+  color: color-mix(in srgb, var(--m-title) 80%, transparent);
 }
 
 .chart-avg-badge {
-  background: rgba(249, 115, 22, 0.12);
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: color-mix(in srgb, var(--m-orange) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m-orange) 30%, transparent);
   padding: 3px 10px;
   border-radius: 20px;
   display: flex;
@@ -188,17 +188,17 @@ const anillos = computed(() =>
 }
 
 .avg-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 10px;
-  color: #fdba74;
+  color: var(--m-hl);
   font-weight: 500;
 }
 
 .avg-value {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 11px;
   font-weight: 800;
-  color: #fb923c;
+  color: var(--m-orange);
 }
 .avg-value small {
   font-size: 8px;
@@ -254,7 +254,7 @@ const anillos = computed(() =>
   transform: scale(1.15);
 }
 .ring-svg-wrap.mejor {
-  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.45));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m-amber) 45%, transparent));
 }
 
 .ring-svg {
@@ -299,7 +299,7 @@ const anillos = computed(() =>
 }
 
 .ring-value {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 8.5px;
   font-weight: 800;
   color: #fff;
@@ -307,14 +307,14 @@ const anillos = computed(() =>
 }
 
 .ring-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 9px;
-  color: rgba(245, 245, 244, 0.4);
+  color: color-mix(in srgb, var(--m-title) 40%, transparent);
   font-weight: 600;
   transition: color 0.2s ease;
 }
 .ring-label.activo {
-  color: #fb923c;
+  color: var(--m-orange);
 }
 
 .stats-footer {
@@ -330,34 +330,34 @@ const anillos = computed(() =>
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 11px;
-  color: rgba(245, 245, 244, 0.6);
+  color: color-mix(in srgb, var(--m-title) 60%, transparent);
 }
 
 .mejor-info strong {
-  color: #facc15;
+  color: var(--m-amber);
   font-weight: 700;
 }
 .stat-highlight {
-  color: rgba(245, 245, 244, 0.4);
+  color: color-mix(in srgb, var(--m-title) 40%, transparent);
   font-size: 10px;
 }
 
 .total-info {
   font-size: 10.5px;
-  color: rgba(245, 245, 244, 0.45);
+  color: color-mix(in srgb, var(--m-title) 45%, transparent);
 }
 .total-info strong {
-  color: rgba(245, 245, 244, 0.9);
+  color: color-mix(in srgb, var(--m-title) 90%, transparent);
 }
 
 .dot-mejor {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #facc15;
-  box-shadow: 0 0 8px #facc15;
+  background: var(--m-amber);
+  box-shadow: 0 0 8px var(--m-amber);
   flex-shrink: 0;
 }
 

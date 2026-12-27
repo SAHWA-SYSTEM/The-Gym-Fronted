@@ -233,7 +233,7 @@ const siluetaPath = `M 50 8 a 11 11 0 1 0 0.1 0 Z
   padding: 10px 6px 4px;
   border-radius: 16px;
   overflow: hidden;
-  --color-actual: #4ade80;
+  --color-actual: var(--m-green);
 }
 
 .gauge-bg-decor {
@@ -278,7 +278,7 @@ const siluetaPath = `M 50 8 a 11 11 0 1 0 0.1 0 Z
   margin-top: 2px;
 }
 .gauge-category {
-  font-family: 'Oswald', 'Inter', sans-serif;
+  font-family: var(--ff-font-heading);
   font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -286,7 +286,7 @@ const siluetaPath = `M 50 8 a 11 11 0 1 0 0.1 0 Z
 }
 .gauge-caption {
   font-size: 10.5px;
-  color: rgba(245, 245, 244, 0.55);
+  color: color-mix(in srgb, var(--m-title) 55%, transparent);
   font-weight: 500;
 }
 
@@ -303,7 +303,7 @@ const siluetaPath = `M 50 8 a 11 11 0 1 0 0.1 0 Z
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: rgba(245, 245, 244, 0.4);
+  color: color-mix(in srgb, var(--m-title) 40%, transparent);
 }
 
 .gauge-size-sm .gauge-svg { max-width: 170px; }

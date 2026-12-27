@@ -1,0 +1,57 @@
+/* =========================================================
+   SAHWA · PANEL DEL ENTRENADOR — VARIABLES DE DISEÑO
+   Se derivan de los tokens --m-* (tema elegido por el usuario), así que siguen
+   el tema y nunca fijan colores de marca. Todas las pantallas del coach usan estas.
+========================================================= */
+.coach {
+  /* Color con significado fijo */
+  --c-accion: var(--m-action);            /* rosa-rojo: la acción principal de la pantalla */
+  --c-on-accion: var(--m-on-action);
+  --c-acento: var(--m-hl);                /* naranja/durazno: identidad, datos destacados */
+  --c-ok: var(--m-green);                 /* activo */
+  --c-pend: var(--m-amber);               /* pendiente / por vencer */
+  --c-off: var(--m-red);                  /* inactivo / vencido */
+  --c-neutro: var(--m-neutral);
+
+  /* Superficies: tres alturas, sin degradados */
+  --c-fondo: var(--m-bg);
+  --c-s1: var(--m-card);                                                   /* tarjeta normal */
+  --c-s2: color-mix(in srgb, var(--m-title) 4%, var(--m-card));            /* tarjeta destacada */
+  --c-s3: color-mix(in srgb, var(--m-title) 8%, var(--m-card));            /* elementos dentro de tarjeta */
+  --c-borde: color-mix(in srgb, var(--m-text) 11%, transparent);
+  --c-borde-fuerte: color-mix(in srgb, var(--m-text) 20%, transparent);
+
+  /* Texto */
+  --c-titulo: var(--m-title);
+  --c-texto: var(--m-text);
+  --c-texto-2: var(--m-text-2);
+  --c-texto-3: var(--m-text-3);
+
+  /* Espaciado (múltiplos de 4) */
+  --c-sp-1: 4px; --c-sp-2: 8px; --c-sp-3: 12px; --c-sp-4: 16px;
+  --c-sp-5: 24px; --c-sp-6: 32px; --c-sp-7: 48px;
+  --c-gap: clamp(12px, 1.6vw, 18px);
+
+  /* Radios */
+  --c-r-sm: 10px; --c-r-md: 14px; --c-r-lg: 20px; --c-r-xl: 26px; --c-r-pill: 999px;
+
+  /* Sombras: solo para elevación, nunca brillos de color */
+  --c-sh-1: 0 1px 0 color-mix(in srgb, var(--m-title) 5%, transparent) inset, 0 6px 16px -10px rgba(0, 0, 0, .6);
+  --c-sh-2: 0 1px 0 color-mix(in srgb, var(--m-title) 7%, transparent) inset, 0 18px 36px -22px rgba(0, 0, 0, .8);
+  --c-sh-3: 0 28px 60px -28px rgba(0, 0, 0, .9);
+
+  /* Tipografía: títulos condensados en mayúsculas, cifras tabulares */
+  --c-font-titulo: var(--m-font-display);
+  --c-font-texto: var(--m-font-body);
+  --c-fs-xs: .72rem; --c-fs-sm: .82rem; --c-fs-md: .95rem; --c-fs-lg: 1.15rem;
+  --c-fs-xl: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+  --c-fs-cifra: clamp(2rem, 1.4rem + 2vw, 2.9rem);
+  --c-fs-hero: clamp(2.1rem, 1.2rem + 3.6vw, 3.6rem);
+  --c-tracking-titulo: .02em;
+  --c-tracking-etiqueta: .1em;
+
+  /* Movimiento: 150–400 ms, solo transform y opacity */
+  --c-dur-1: 150ms; --c-dur-2: 250ms; --c-dur-3: 400ms;
+  --c-ease: var(--m-ease, cubic-bezier(.22, 1, .36, 1));
+  --c-ease-press: cubic-bezier(.3, 0, .2, 1);
+}

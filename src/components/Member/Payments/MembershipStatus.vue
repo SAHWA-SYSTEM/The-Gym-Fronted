@@ -1,1050 +1,276 @@
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+// Membresía y pagos del socio: estado, desglose del plan, adeudo, pago en línea (Stripe Checkout sobre la cuenta
+// del gimnasio) y la alternativa de pagar en recepción. Los montos siempre los calcula el backend.
+import { traducir } from '@/i18n/traducir';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import '../miembro.css';
+import FfEncabezado from '@/components/ui/FfEncabezado.vue';
+import FfButton from '@/components/ui/FfButton.vue';
 import NotificationSystem from '../../Modals/NotificationSystem.vue';
-import HeadingMember from '../HeadingMember.vue';
+import CobroAutomaticoCard from './CobroAutomaticoCard.vue';
+import { solicitudMiembro } from '../memberSesion.js';
+import { operacionIdempotente } from '@/utils/apiCliente';
 
-/* ---------------- IDIOMA (es/en) ---------------- */
-const currentLang = ref(localStorage.getItem('member-idioma') || 'es');
-const handleLangChange = (e) => {
-  if (e.detail && e.detail.idioma) currentLang.value = e.detail.idioma;
-};
-onMounted(() => window.addEventListener('idioma-changed', handleLangChange));
-onUnmounted(() => window.removeEventListener('idioma-changed', handleLangChange));
+// Clave X-Idempotency-Key: un doble clic o reintento no cobra dos veces (utils/apiCliente).
+const opCheckout = operacionIdempotente();
 
-const traducciones = {
-  es: {
-    pageTitlePrefix: 'Portal de',
-    pageTitleHighlight: 'Pagos',
-    pageSubtitle: 'Realiza el pago de tu membresía de forma rápida, segura y mantén tu cuenta al día.',
-    statusActive: 'ACTIVA',
-    statusExpiringSoon: 'POR VENCER',
-    statusExpired: 'VENCIDA',
-    daysRemaining: 'días restantes',
-    daysOverdue: 'días de atraso',
-    dueDate: 'Vence el',
-    reviewPill: 'Transferencia en revisión',
-    choosePlan: '1. Selecciona tu plan de pago',
-    save: 'AHORRA',
-    totalToPay: 'Total a pagar',
-    surcharge: 'recargo por atraso',
-    paymentMethod: '2. Elige tu método de pago',
-    selectOption: 'Selecciona una opción',
-    cardOption: 'Tarjeta de crédito / débito',
-    transferOption: 'Transferencia bancaria',
-    cardNumberLabel: 'Número de tarjeta',
-    expiryLabel: 'Vencimiento (MM/AA)',
-    cvvLabel: 'CVV / CVC',
-    viewBankDetailsBtn: 'Ver datos bancarios para depósito',
-    bankDetailsTitle: 'Datos bancarios',
-    bankDetailsSubtitle: 'Realiza tu depósito o transferencia a la siguiente cuenta',
-    bankNameLabel: 'Banco',
-    accountHolderLabel: 'Titular de la cuenta',
-    accountNumberLabel: 'Número de cuenta',
-    clabeLabel: 'CLABE interbancaria',
-    conceptLabel: 'Concepto de pago',
-    copyBtn: 'Copiar',
-    copiedToast: 'Copiado al portapapeles',
-    closeBtn: 'Cerrar',
-    gotItBtn: 'Ya realicé la transferencia',
-    transferReferenceLabel: 'Número de folio o referencia',
-    transferReferencePlaceholder: 'Ej. 00123456',
-    transferNote: 'Importante: Después de realizar tu transferencia, ingresa el folio o número de autorización para agilizar la validación por parte de administración.',
-    submitTransferBtn: 'Enviar comprobante de pago',
-    payButton: 'Pagar membresía ahora',
-    processingLabel: 'Procesando pago seguro…',
-    selectPaymentTypeError: 'Selecciona un método de pago',
-    formInvalidError: 'Por favor verifica que los datos de tu tarjeta estén completos y correctos',
-    folioRequiredError: 'Ingresa el número de folio de tu transferencia',
-    paymentConfirmedToast: '¡Pago confirmado con éxito!',
-    transferPendingToast: 'Comprobante enviado. Tu pago se encuentra en proceso de verificación.',
-    cashNote: '¿Prefieres efectivo? Los pagos en efectivo se reciben directamente en recepción del centro deportivo.',
-    accountStatement: 'Resumen de Cuenta',
-    nextCut: 'Próximo Corte',
-    newCut: 'Nuevo Corte (Al Pagar)',
-    pendingBalance: 'Saldo Pendiente',
-  },
-  en: {
-    pageTitlePrefix: 'Payment',
-    pageTitleHighlight: 'Portal',
-    pageSubtitle: 'Pay your membership quickly, securely, and keep your account up to date.',
-    statusActive: 'ACTIVE',
-    statusExpiringSoon: 'EXPIRING SOON',
-    statusExpired: 'EXPIRED',
-    daysRemaining: 'days remaining',
-    daysOverdue: 'days overdue',
-    dueDate: 'Due on',
-    reviewPill: 'Transfer under review',
-    choosePlan: '1. Select your payment plan',
-    save: 'SAVE',
-    totalToPay: 'Total to pay',
-    surcharge: 'late fee',
-    paymentMethod: '2. Choose your payment method',
-    selectOption: 'Select an option',
-    cardOption: 'Credit / debit card',
-    transferOption: 'Bank transfer',
-    cardNumberLabel: 'Card number',
-    expiryLabel: 'Expiry (MM/YY)',
-    cvvLabel: 'CVV / CVC',
-    viewBankDetailsBtn: 'View bank details for deposit',
-    bankDetailsTitle: 'Bank details',
-    bankDetailsSubtitle: 'Make your deposit or transfer to the following account',
-    bankNameLabel: 'Bank',
-    accountHolderLabel: 'Account holder',
-    accountNumberLabel: 'Account number',
-    clabeLabel: 'CLABE / IBAN',
-    conceptLabel: 'Reference concept',
-    copyBtn: 'Copy',
-    copiedToast: 'Copied to clipboard',
-    closeBtn: 'Close',
-    gotItBtn: 'I have made the transfer',
-    transferReferenceLabel: 'Transfer reference or folio',
-    transferReferencePlaceholder: 'e.g. 00123456',
-    transferNote: 'Important: After making your transfer, enter the reference folio so administration can quickly verify your payment.',
-    submitTransferBtn: 'Submit proof of payment',
-    payButton: 'Pay membership now',
-    processingLabel: 'Processing secure payment…',
-    selectPaymentTypeError: 'Select a payment method',
-    formInvalidError: 'Please check that your card details are complete and correct',
-    folioRequiredError: 'Enter your transfer reference folio',
-    paymentConfirmedToast: 'Payment successfully confirmed!',
-    transferPendingToast: 'Proof submitted. Your payment is pending verification.',
-    cashNote: 'Prefer cash? Cash payments are accepted directly at the facility reception desk.',
-    accountStatement: 'Account Summary',
-    nextCut: 'Next Cut',
-    newCut: 'New Cut (Upon Payment)',
-    pendingBalance: 'Pending Balance',
-  },
-};
-
-const t = computed(() => traducciones[currentLang.value] || traducciones.es);
+const route = useRoute();
+const router = useRouter();
+const lang = ref(localStorage.getItem('member-idioma') || 'es');
+const tx = (es, en) => (lang.value === 'en' ? traducir(es, en) : es);
+const onLang = (e) => { if (e.detail?.idioma) lang.value = e.detail.idioma; };
 const toastRef = ref(null);
+const notify = (m, type = 'success') => toastRef.value?.notify(m, type, 4500);
 
-const socio = reactive({
-  nombre: 'ANA SOFÍA',
-  apellido: 'TORRES',
-  id: 'GymAth045',
+const datos = ref(null);
+const cargando = ref(true);
+const errorApi = ref('');
+
+const locale = computed(() => (lang.value === 'en' ? 'en-US' : 'es-MX'));
+const dinero = (n) => Number(n || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+const fecha = (iso, opts = { day: '2-digit', month: 'short', year: 'numeric' }) => {
+  if (!iso) return '—';
+  const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? String(iso).slice(0, 10) : d.toLocaleDateString(locale.value, opts);
+};
+
+const m = computed(() => datos.value?.membresia || {});
+const dias = computed(() => (m.value.dias_restantes ?? null));
+const pendiente = computed(() => Math.max(0, Number(m.value.saldo_pendiente || 0)));
+const aFavor = computed(() => Math.max(0, Number(m.value.saldo_a_favor || 0)));
+const cobros = computed(() => datos.value?.cobros_pendientes || []);
+const pagoLinea = computed(() => datos.value?.pago_en_linea || { disponible: false, opciones: [] });
+const recepcion = computed(() => datos.value?.pago_en_recepcion || {});
+const recientes = computed(() => (datos.value?.pagos || []).slice(0, 5));
+
+const estado = computed(() => {
+  const e = String(m.value.estado || '').toLowerCase();
+  if (dias.value === null && !e) return { label: tx('Sin datos', 'No data'), tono: 'neutral' };
+  if (e.startsWith('pendiente')) return { label: tx('Pendiente de pago', 'Payment pending'), tono: 'warn' };
+  if ((dias.value !== null && dias.value < 0) || /inactivo|vencid/.test(e)) return { label: tx('Vencida', 'Expired'), tono: 'danger' };
+  if (dias.value !== null && dias.value <= 5) return { label: tx('Por vencer', 'Expiring soon'), tono: 'warn' };
+  return { label: tx('Activa', 'Active'), tono: 'ok' };
+});
+const periodoTexto = computed(() => {
+  const p = String(m.value.periodo || '').toLowerCase();
+  const meses = Number(m.value.cantidad_meses || 1);
+  const mapa = { mensual: meses > 1 ? tx(`Cada ${meses} meses`, `Every ${meses} months`) : tx('Mensual', 'Monthly'), quincenal: tx('Quincenal', 'Biweekly'), semanal: tx('Semanal', 'Weekly'), diario: tx('Visita / día', 'Day pass'), promocion: tx('Promoción', 'Promotion') };
+  return mapa[p] || (m.value.periodo || '—');
 });
 
-const iniciales = computed(() => {
-  const a = socio.nombre?.trim()?.[0] || '';
-  const b = socio.apellido?.trim()?.[0] || '';
-  return (a + b).toUpperCase();
-});
+/* Barra: parte del periodo que queda (30 días como referencia para mensual). */
+const baseDias = computed(() => ({ quincenal: 15, semanal: 7, diario: 1 }[String(m.value.periodo || '').toLowerCase()] || 30 * Number(m.value.cantidad_meses || 1)));
+const avance = computed(() => (dias.value === null ? 0 : Math.round(100 * Math.min(1, Math.max(0, dias.value / baseDias.value)))));
 
-const fechaVencimiento = ref(new Date(Date.now() + 6 * 24 * 60 * 60 * 1000));
-const duracionCicloDias = ref(30);
-const transferenciaEnRevision = ref(false);
+async function cargar(silencioso = false) {
+  if (!silencioso) cargando.value = true;
+  errorApi.value = '';
+  try { datos.value = await solicitudMiembro('/api/member/pagos'); }
+  catch (e) { errorApi.value = e?.message || tx('No pudimos cargar tu membresía.', 'We could not load your membership.'); }
+  finally { cargando.value = false; }
+}
 
-const diasRestantes = computed(() => {
-  const ms = fechaVencimiento.value.getTime() - Date.now();
-  return Math.ceil(ms / (1000 * 60 * 60 * 24));
-});
-
-const estadoMembresia = computed(() => {
-  if (diasRestantes.value < 0) return { label: t.value.statusExpired, color: '#ef4444' };
-  if (diasRestantes.value <= 5) return { label: t.value.statusExpiringSoon, color: '#f59e0b' };
-  return { label: t.value.statusActive, color: '#4ade80' };
-});
-
-const localeActual = computed(() => (currentLang.value === 'en' ? 'en-US' : 'es-MX'));
-const fechaFormateada = computed(() =>
-  fechaVencimiento.value.toLocaleDateString(localeActual.value, { day: '2-digit', month: 'short', year: 'numeric' })
-);
-
-const nuevoCorteCalculado = computed(() => {
-  const base = diasRestantes.value < 0 ? new Date() : fechaVencimiento.value;
-  const nuevaFecha = new Date(base.getTime());
-  nuevaFecha.setDate(nuevaFecha.getDate() + (plan.value?.dias || 30));
-  return nuevaFecha.toLocaleDateString(localeActual.value, { day: '2-digit', month: 'short', year: 'numeric' });
-});
-
-const RADIO = 54;
-const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
-const progresoRestante = computed(() => {
-  const pct = Math.min(1, Math.max(0, diasRestantes.value / duracionCicloDias.value));
-  return pct;
-});
-const dashOffset = computed(() => CIRCUNFERENCIA * (1 - progresoRestante.value));
-
-const planesBase = [
-  { id: 'mensual', nombreEs: 'Mensual', nombreEn: 'Monthly', precio: 450, dias: 30, ahorro: null },
-  { id: 'trimestral', nombreEs: 'Trimestral', nombreEn: 'Quarterly', precio: 1230, dias: 90, ahorro: '10%' },
-  { id: 'semestral', nombreEs: 'Semestral', nombreEn: 'Biannual', precio: 2250, dias: 180, ahorro: '17%' },
-  { id: 'anual', nombreEs: 'Anual', nombreEn: 'Annual', precio: 4050, dias: 365, ahorro: '25%' },
-];
-const planes = computed(() =>
-  planesBase.map(p => ({ ...p, nombre: currentLang.value === 'en' ? p.nombreEn : p.nombreEs }))
-);
-const planSeleccionado = ref('mensual');
-const plan = computed(() => planes.value.find(p => p.id === planSeleccionado.value));
-
-const recargoPorVencida = computed(() => (diasRestantes.value < 0 ? 50 : 0));
-const totalAPagar = computed(() => (plan.value ? plan.value.precio + recargoPorVencida.value : 0));
-const saldoPendiente = computed(() => (diasRestantes.value < 0 ? 50 : 0));
-
-const tipoPago = ref('');
-const numeroTarjeta = ref('');
-const vencimientoTarjeta = ref('');
-const cvvTarjeta = ref('');
-const folioTransferencia = ref('');
-const modalDatosBancarios = ref(false);
-const campoCopiado = ref('');
-
-const numeroTarjetaFormateado = computed({
-  get: () => numeroTarjeta.value,
-  set: (val) => {
-    const digits = val.replace(/\D/g, '').slice(0, 16);
-    numeroTarjeta.value = digits.replace(/(.{4})/g, '$1 ').trim();
-  }
-});
-
-const vencimientoTarjetaFormateado = computed({
-  get: () => vencimientoTarjeta.value,
-  set: (val) => {
-    let cleaned = val.replace(/\D/g, '').slice(0, 4);
-    if (cleaned.length >= 3) {
-      vencimientoTarjeta.value = cleaned.slice(0, 2) + '/' + cleaned.slice(2);
-    } else {
-      vencimientoTarjeta.value = cleaned;
-    }
-  }
-});
-
-const datosBancarios = computed(() => ({
-  banco: 'BBVA México',
-  titular: 'Iron Fit Center S.A. de C.V.',
-  cuenta: '0123456789',
-  clabe: '012180001234567895',
-  concepto: `Membresia ${socio.id}`,
-}));
-
-const copiarDato = async (valor, campo) => {
+/* ---------------- Pago en línea ---------------- */
+const pagando = ref('');
+async function pagar(opcion) {
+  if (pagando.value || !opcion?.en_linea) return;
+  pagando.value = opcion.concepto;
   try {
-    await navigator.clipboard.writeText(valor);
-  } catch {
-    const temp = document.createElement('textarea');
-    temp.value = valor;
-    document.body.appendChild(temp);
-    temp.select();
-    document.execCommand('copy');
-    document.body.removeChild(temp);
+    const r = await solicitudMiembro('/api/member/pagos/checkout', { method: 'POST', headers: opCheckout.cabeceras(), body: JSON.stringify({ concepto: opcion.concepto }) });
+    opCheckout.renovar(); // cobro hecho: la siguiente operación usa otra clave
+    const url = String(r?.checkout_url || '');
+    // Solo se sale de la app hacia la página de pago segura de Stripe.
+    if (!/^https:\/\/checkout\.stripe\.com\//.test(url)) throw new Error(tx('No se pudo abrir la página de pago.', 'Could not open the payment page.'));
+    sessionStorage.setItem('member_checkout_session', String(r.session_id || ''));
+    window.location.assign(url);
+  } catch (e) {
+    notify(e?.message || tx('No se pudo iniciar el pago.', 'Could not start the payment.'), 'error');
+  } finally {
+    pagando.value = '';
   }
-  campoCopiado.value = campo;
-  toastRef.value?.notify(t.value.copiedToast, 'success');
-  setTimeout(() => { if (campoCopiado.value === campo) campoCopiado.value = ''; }, 1500);
-};
+}
 
-const procesando = ref(false);
-
-const formularioTarjetaValido = computed(() =>
-  numeroTarjeta.value.replace(/\s/g, '').length === 16
-  && vencimientoTarjeta.value.length === 5
-  && cvvTarjeta.value.length >= 3
-);
-
-const seleccionarPlan = (id) => {
-  planSeleccionado.value = id;
-};
-
-const pagarConTarjeta = () => {
-  if (!formularioTarjetaValido.value) {
-    toastRef.value?.notify(t.value.formInvalidError, 'error');
-    return;
+/* Regreso desde Stripe: ?pago=exito&session_id=… → se confirma con el backend (webhook o consulta directa). */
+const resultado = ref(null); // { tipo: 'verificando'|'pagado'|'pendiente'|'cancelado'|'expirado', monto, folio, vence }
+let temporizador = null;
+async function verificarPago(session, intento = 0) {
+  try {
+    const r = await solicitudMiembro(`/api/member/pagos/checkout/${encodeURIComponent(session)}/estado`);
+    if (r.estado === 'pagado') {
+      resultado.value = { tipo: 'pagado', monto: r.monto, folio: r.folio, vence: r.membresia?.fecha_vencimiento };
+      sessionStorage.removeItem('member_checkout_session');
+      await cargar(true);
+      return;
+    }
+    if (r.estado === 'expirado') { resultado.value = { tipo: 'expirado' }; return; }
+    if (intento < 12) { temporizador = setTimeout(() => verificarPago(session, intento + 1), 2500); return; }
+    resultado.value = { tipo: 'pendiente', monto: r.monto };
+  } catch (e) {
+    resultado.value = { tipo: 'pendiente' };
   }
-  procesando.value = true;
-  setTimeout(() => {
-    procesando.value = false;
-    aplicarRenovacion();
-    numeroTarjeta.value = '';
-    vencimientoTarjeta.value = '';
-    cvvTarjeta.value = '';
-    tipoPago.value = '';
-    toastRef.value?.notify(`${t.value.paymentConfirmedToast} (${plan.value.nombre})`, 'success');
-  }, 1200);
-};
+}
+function limpiarQuery() {
+  const q = { ...route.query };
+  delete q.pago; delete q.session_id;
+  void router.replace({ query: q });
+}
 
-const enviarComprobanteTransferencia = () => {
-  if (!folioTransferencia.value.trim()) {
-    toastRef.value?.notify(t.value.folioRequiredError, 'error');
-    return;
+onMounted(async () => {
+  window.addEventListener('idioma-changed', onLang);
+  const pago = String(route.query.pago || '');
+  const session = String(route.query.session_id || '');
+  await cargar();
+  if (pago === 'exito' && /^cs_(test|live)_[A-Za-z0-9]+$/.test(session)) {
+    resultado.value = { tipo: 'verificando' };
+    limpiarQuery();
+    void verificarPago(session);
+  } else if (pago === 'cancelado') {
+    resultado.value = { tipo: 'cancelado' };
+    limpiarQuery();
   }
-  procesando.value = true;
-  setTimeout(() => {
-    procesando.value = false;
-    transferenciaEnRevision.value = true;
-    folioTransferencia.value = '';
-    tipoPago.value = '';
-    toastRef.value?.notify(t.value.transferPendingToast, 'success');
-  }, 1000);
-};
+});
+onUnmounted(() => {
+  window.removeEventListener('idioma-changed', onLang);
+  if (temporizador) clearTimeout(temporizador);
+});
 
-const aplicarRenovacion = () => {
-  const base = diasRestantes.value < 0 ? new Date() : fechaVencimiento.value;
-  const nuevaFecha = new Date(base.getTime());
-  nuevaFecha.setDate(nuevaFecha.getDate() + plan.value.dias);
-  fechaVencimiento.value = nuevaFecha;
-  duracionCicloDias.value = plan.value.dias;
+const etiquetaPago = (p) => {
+  const e = String(p.estado || '').toLowerCase();
+  if (/pagad|paid/.test(e)) return { t: tx('Pagado', 'Paid'), c: 'ok' };
+  if (/pend|revis/.test(e)) return { t: tx('En revisión', 'Under review'), c: 'warn' };
+  return { t: tx('Registrado', 'Recorded'), c: 'neutral' };
 };
+const metodoTexto = (mt) => ({ Stripe: tx('Tarjeta en línea', 'Online card'), Efectivo: tx('Efectivo', 'Cash'), Transferencia: tx('Transferencia', 'Transfer'), Tarjeta: tx('Tarjeta', 'Card') }[mt] || mt || '—');
 </script>
 
 <template>
-  <HeadingMember>
-    <NotificationSystem ref="toastRef" />
+  <NotificationSystem ref="toastRef" />
+  <div class="mp">
+    <FfEncabezado icono="pagos" :titulo="tx('Tu', 'Your')" :acento="tx('membresía', 'membership')" :detalle="tx('Tu próximo corte, lo que debes y tus pagos.', 'Your next cut-off, what you owe and your payments.')">
+      <FfButton id="tutorial-refresh-status" variante="secundario" :disabled="cargando" @click="cargar()"><template #icono><svg class="mp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5" /></svg></template><span>{{ tx('Actualizar', 'Refresh') }}</span></FfButton>
+    </FfEncabezado>
 
-    <main class="main-content">
-      <div class="page-container">
-
-        <div class="view-header-flex">
-          <div class="view-header">
-            <h1 class="title">{{ t.pageTitlePrefix }} <span class="highlight-text">{{ t.pageTitleHighlight }}</span></h1>
-            <span class="title-underline"></span>
-            <p class="subtitle">{{ t.pageSubtitle }}</p>
-          </div>
-        </div>
-
-        <div class="membership-grid">
-
-          <!-- Columna Izquierda: Estado del Atleta -->
-          <div id="tutorial-member-status-card" class="status-card">
-            <div class="avatar-ring-wrapper">
-              <svg class="progress-ring" viewBox="0 0 120 120">
-                <circle class="progress-ring__bg" cx="60" cy="60" r="54" />
-                <circle
-                  class="progress-ring__value"
-                  cx="60" cy="60" r="54"
-                  :style="{
-                    stroke: estadoMembresia.color,
-                    strokeDasharray: `${2 * Math.PI * 54}px`,
-                    strokeDashoffset: `${dashOffset}px`
-                  }"
-                />
-              </svg>
-              <div class="avatar-circle">
-                <span class="avatar-initials">{{ iniciales }}</span>
-              </div>
-            </div>
-
-            <h2 class="member-name">{{ socio.nombre }} <span class="highlight-text">{{ socio.apellido }}</span></h2>
-            <p class="user-id">ID: {{ socio.id }}</p>
-
-            <div class="status-badge" :style="{ background: estadoMembresia.color }">
-              {{ estadoMembresia.label }}
-            </div>
-
-            <div v-if="transferenciaEnRevision" class="review-pill">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              {{ t.reviewPill }}
-            </div>
-
-            <div class="dias-restantes">
-              <span class="dias-numero" :style="{ color: estadoMembresia.color }">
-                {{ diasRestantes >= 0 ? diasRestantes : Math.abs(diasRestantes) }}
-              </span>
-              <span class="dias-label">{{ diasRestantes >= 0 ? t.daysRemaining : t.daysOverdue }}</span>
-            </div>
-
-            <div class="vencimiento-row">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span>{{ t.dueDate }} <strong>{{ fechaFormateada }}</strong></span>
-            </div>
-          </div>
-
-          <!-- Columna Derecha: Panel de Transacción y Pagos -->
-          <div class="payment-card">
-
-            <!-- Fechas de Corte -->
-            <div id="tutorial-billing-cuts" class="account-info-grid">
-              <div class="info-box-date">
-                <span class="info-box-label">{{ t.nextCut }}</span>
-                <div class="info-box-val-row">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  <span>{{ fechaFormateada }}</span>
-                </div>
-              </div>
-              <div class="info-box-date highlight-box">
-                <span class="info-box-label">{{ t.newCut }}</span>
-                <div class="info-box-val-row">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                  <span>{{ nuevoCorteCalculado }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Selector de Planes -->
-            <div class="section-subtitle-small">
-              <span class="subtitle-dot"></span>{{ t.choosePlan }}
-            </div>
-
-            <div id="tutorial-payment-plans" class="planes-grid">
-              <button
-                v-for="p in planes"
-                :key="p.id"
-                type="button"
-                class="plan-chip"
-                :class="{ active: planSeleccionado === p.id }"
-                @click="seleccionarPlan(p.id)"
-              >
-                <span v-if="p.ahorro" class="plan-tag">{{ t.save }} {{ p.ahorro }}</span>
-                <span class="plan-nombre">{{ p.nombre }}</span>
-                <span class="plan-precio">${{ p.precio.toFixed(2) }}</span>
-              </button>
-            </div>
-
-            <!-- Resumen Financiero y Estado de Cuenta -->
-            <div class="account-statement-header">
-              <span class="statement-title">{{ t.accountStatement }}</span>
-              <span v-if="saldoPendiente > 0" class="badge-pending">{{ t.pendingBalance }}: ${{ saldoPendiente.toFixed(2) }}</span>
-            </div>
-
-            <div id="tutorial-account-summary" class="styled-box">
-              <div class="amount-info">
-                <span class="amount-label">{{ t.totalToPay }}</span>
-                <div class="amount-row">
-                  <span class="currency">$</span>
-                  <span class="amount-val">{{ totalAPagar.toFixed(2) }}</span>
-                </div>
-              </div>
-              <div class="recargo-container">
-                <span v-if="recargoPorVencida" class="red">+ $50 {{ t.surcharge }}</span>
-                <span class="mensual-text">{{ plan?.nombre }}</span>
-              </div>
-            </div>
-
-            <!-- Selección del Método de Pago -->
-            <div id="tutorial-payment-method-select" class="input-group">
-              <label>{{ t.paymentMethod }}</label>
-              <div class="input-wrapper select-wrapper-container">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="input-icon">
-                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                  <line x1="1" y1="10" x2="23" y2="10"></line>
-                </svg>
-                <select v-model="tipoPago" class="custom-select">
-                  <option disabled value="">{{ t.selectOption }}</option>
-                  <option value="Tarjeta">{{ t.cardOption }}</option>
-                  <option value="Transferencia">{{ t.transferOption }}</option>
-                </select>
-                <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
-            </div>
-
-            <transition name="fade-slide">
-              <!-- Formulario de Tarjeta -->
-              <div v-if="tipoPago === 'Tarjeta'" class="card-fields">
-                <div class="input-group">
-                  <label>{{ t.cardNumberLabel }}</label>
-                  <div class="input-wrapper input-with-icon-simple">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="input-icon">
-                      <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                      <line x1="1" y1="10" x2="23" y2="10"></line>
-                    </svg>
-                    <input type="text" v-model="numeroTarjetaFormateado" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric">
-                  </div>
-                </div>
-
-                <div class="payment-details-grid">
-                  <div class="input-group">
-                    <label>{{ t.expiryLabel }}</label>
-                    <input type="text" v-model="vencimientoTarjetaFormateado" placeholder="MM/AA" maxlength="5" inputmode="numeric">
-                  </div>
-                  <div class="input-group">
-                    <label>{{ t.cvvLabel }}</label>
-                    <input type="password" v-model="cvvTarjeta" placeholder="•••" maxlength="4" inputmode="numeric">
-                  </div>
-                </div>
-
-                <div class="action-buttons">
-                  <button
-                    id="tutorial-pay-action-btn"
-                    class="btn-primary"
-                    :disabled="!formularioTarjetaValido || procesando"
-                    :class="{ disabled: !formularioTarjetaValido || procesando }"
-                    @click="pagarConTarjeta"
-                  >
-                    <span v-if="!procesando">{{ t.payButton }}</span>
-                    <span v-else>{{ t.processingLabel }}</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Formulario de Transferencia Bancaria -->
-              <div v-else-if="tipoPago === 'Transferencia'" class="card-fields">
-                <button type="button" class="btn-bank-details" @click="modalDatosBancarios = true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="10" width="18" height="10" rx="1"></rect>
-                    <path d="M3 10l9-6 9 6"></path>
-                    <line x1="7" y1="14" x2="7" y2="16"></line>
-                    <line x1="12" y1="14" x2="12" y2="16"></line>
-                    <line x1="17" y1="14" x2="17" y2="16"></line>
-                  </svg>
-                  {{ t.viewBankDetailsBtn }}
-                </button>
-
-                <div class="input-group">
-                  <label>{{ t.transferReferenceLabel }}</label>
-                  <div class="input-wrapper input-with-icon-simple">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="input-icon">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="7 10 12 15 17 10"></polyline>
-                      <line x1="12" y1="15" x2="12" y2="3"></line>
-                    </svg>
-                    <input type="text" v-model="folioTransferencia" :placeholder="t.transferReferencePlaceholder">
-                  </div>
-                </div>
-                <p class="transfer-note">{{ t.transferNote }}</p>
-
-                <div class="action-buttons">
-                  <button
-                    id="tutorial-pay-action-btn"
-                    class="btn-primary"
-                    :disabled="!folioTransferencia.trim() || procesando"
-                    :class="{ disabled: !folioTransferencia.trim() || procesando }"
-                    @click="enviarComprobanteTransferencia"
-                  >
-                    <span v-if="!procesando">{{ t.submitTransferBtn }}</span>
-                    <span v-else>{{ t.processingLabel }}</span>
-                  </button>
-                </div>
-              </div>
-            </transition>
-
-            <p class="cash-note">{{ t.cashNote }}</p>
-          </div>
-        </div>
+    <div v-if="resultado" class="mp-nota me-resultado" :class="{ pagado: 'ok', cancelado: 'aviso', expirado: 'peligro' }[resultado.tipo]" role="status">
+      <div>
+        <strong v-if="resultado.tipo === 'pagado'">{{ tx('Pago recibido', 'Payment received') }}: {{ dinero(resultado.monto) }}</strong>
+        <strong v-else>{{ { verificando: tx('Confirmando tu pago…', 'Confirming your payment…'), cancelado: tx('Pago cancelado', 'Payment cancelled'), expirado: tx('La sesión de pago expiró', 'The payment session expired') }[resultado.tipo] || tx('Tu pago está en proceso', 'Your payment is processing') }}</strong>
+        <p v-if="resultado.tipo === 'pagado'">{{ tx('Folio', 'Reference') }} {{ resultado.folio || '—' }}<template v-if="resultado.vence">. {{ tx('Nuevo corte', 'New cut-off') }}: {{ fecha(resultado.vence) }}</template></p>
+        <p v-else-if="resultado.tipo === 'cancelado'">{{ tx('No se hizo ningún cargo. Puedes intentarlo de nuevo cuando quieras.', 'No charge was made. You can try again anytime.') }}</p>
+        <p v-else-if="resultado.tipo === 'expirado'">{{ tx('No se hizo ningún cargo. Inicia el pago otra vez.', 'No charge was made. Start the payment again.') }}</p>
+        <p v-else-if="resultado.tipo === 'pendiente'">{{ tx('Stripe aún no confirma el cobro. Se verá aquí en unos minutos.', 'Stripe has not confirmed yet. It will show up here in a few minutes.') }}</p>
       </div>
+      <button v-if="resultado.tipo !== 'verificando'" type="button" class="mp-redondo" :aria-label="tx('Cerrar', 'Close')" @click="resultado = null"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+    </div>
 
-      <!-- Modal de Datos Bancarios -->
-      <transition name="pop">
-        <div v-if="modalDatosBancarios" class="modal-wrapper" @click.self="modalDatosBancarios = false">
-          <div class="bank-modal">
-            <h3 class="bank-modal-title">{{ t.bankDetailsTitle }}</h3>
-            <p class="bank-modal-subtitle">{{ t.bankDetailsSubtitle }}</p>
+    <template v-if="cargando && !datos"><div class="mp-hueso"></div><div class="mp-hueso"></div></template>
+    <div v-else-if="errorApi && !datos" class="mp-vacio" role="alert"><span>{{ errorApi }}</span><FfButton variante="secundario" @click="cargar()">{{ tx('Reintentar', 'Retry') }}</FfButton></div>
 
-            <div class="bank-field">
-              <div class="bank-field-info">
-                <span class="bank-field-label">{{ t.bankNameLabel }}</span>
-                <span class="bank-field-value">{{ datosBancarios.banco }}</span>
-              </div>
-            </div>
-            <div class="bank-field">
-              <div class="bank-field-info">
-                <span class="bank-field-label">{{ t.accountHolderLabel }}</span>
-                <span class="bank-field-value">{{ datosBancarios.titular }}</span>
-              </div>
-            </div>
-            <div class="bank-field">
-              <div class="bank-field-info">
-                <span class="bank-field-label">{{ t.accountNumberLabel }}</span>
-                <span class="bank-field-value mono">{{ datosBancarios.cuenta }}</span>
-              </div>
-              <button class="btn-copy" @click="copiarDato(datosBancarios.cuenta, 'cuenta')">
-                {{ campoCopiado === 'cuenta' ? '✓' : t.copyBtn }}
-              </button>
-            </div>
-            <div class="bank-field">
-              <div class="bank-field-info">
-                <span class="bank-field-label">{{ t.clabeLabel }}</span>
-                <span class="bank-field-value mono">{{ datosBancarios.clabe }}</span>
-              </div>
-              <button class="btn-copy" @click="copiarDato(datosBancarios.clabe, 'clabe')">
-                {{ campoCopiado === 'clabe' ? '✓' : t.copyBtn }}
-              </button>
-            </div>
-            <div class="bank-field">
-              <div class="bank-field-info">
-                <span class="bank-field-label">{{ t.conceptLabel }}</span>
-                <span class="bank-field-value mono">{{ datosBancarios.concepto }}</span>
-              </div>
-              <button class="btn-copy" @click="copiarDato(datosBancarios.concepto, 'concepto')">
-                {{ campoCopiado === 'concepto' ? '✓' : t.copyBtn }}
-              </button>
-            </div>
-
-            <div class="action-buttons">
-              <button class="btn-primary" @click="modalDatosBancarios = false">{{ t.gotItBtn }}</button>
-            </div>
-          </div>
+    <template v-else-if="datos">
+      <section id="tutorial-member-status-card" class="mp-panel me-estado" :class="estado.tono">
+        <div class="me-dias">
+          <strong>{{ dias === null ? '—' : Math.abs(dias) }}</strong>
+          <span>{{ dias !== null && dias < 0 ? tx(Math.abs(dias) === 1 ? 'día de atraso' : 'días de atraso', 'days overdue') : tx(dias === 1 ? 'día restante' : 'días restantes', 'days left') }}</span>
         </div>
-      </transition>
-    </main>
-  </HeadingMember>
+        <div class="me-plan">
+          <span class="mp-etq" :class="{ ok: 'ok', warn: 'aviso', danger: 'peligro' }[estado.tono]">{{ estado.label }}</span>
+          <h2>{{ m.plan || tx('Sin plan asignado', 'No plan assigned') }}</h2>
+          <p>{{ [periodoTexto, m.precio != null && dinero(m.precio), datos.gimnasio?.nombre].filter(Boolean).join(' · ') }}</p>
+          <div class="mp-medidor" :class="{ warn: 'aviso', danger: 'peligro' }[estado.tono]"><i :style="{ width: `${avance}%` }"></i></div>
+          <p>{{ tx('Próximo corte', 'Next cut-off') }}: <b>{{ fecha(m.fecha_vencimiento, { day: 'numeric', month: 'long', year: 'numeric' }) }}</b></p>
+        </div>
+      </section>
+
+      <div class="mp-fila">
+        <div class="mp-7 me-col">
+          <section id="tutorial-payment-plans" class="mp-panel">
+            <header class="mp-cab"><div><h2>{{ tx('Pagar en línea', 'Pay online') }}</h2><p>{{ tx('Con tarjeta de crédito o débito', 'With a credit or debit card') }}</p></div></header>
+            <article v-for="o in pagoLinea.opciones || []" :key="o.concepto" class="me-opcion">
+              <div><strong>{{ o.concepto === 'pendiente' ? tx('Saldo pendiente', 'Balance due') : tx('Siguiente periodo por adelantado', 'Next period in advance') }}</strong><small>{{ o.concepto === 'pendiente' ? tx('Cubre membresía y recargos actuales.', 'Covers current membership and late fees.') : tx('Tu fecha de corte se recorre un periodo.', 'Your cut-off moves one period ahead.') }}</small></div>
+              <b>{{ dinero(o.monto) }}</b>
+              <FfButton :variante="o.concepto === 'pendiente' || pagoLinea.opciones.length === 1 ? 'primario' : 'secundario'" :disabled="!o.en_linea || !!pagando" :cargando="pagando === o.concepto" :texto-cargando="tx('Abriendo pago seguro…', 'Opening secure checkout…')" @click="pagar(o)">{{ tx('Pagar', 'Pay') }} {{ dinero(o.monto) }}</FfButton>
+            </article>
+            <p v-if="!pagoLinea.opciones?.length" class="mp-sub">{{ tx('No tienes pagos por hacer en este momento.', 'You have nothing to pay right now.') }}</p>
+            <p v-if="pagoLinea.motivo" class="mp-nota aviso"><span>{{ pagoLinea.motivo }}</span></p>
+            <p v-else-if="pagoLinea.disponible" class="mp-sub">{{ tx('Pago procesado por Stripe. SAHWA no guarda los datos de tu tarjeta.', 'Processed by Stripe. SAHWA never stores your card details.') }}</p>
+          </section>
+
+          <section id="tutorial-account-summary" class="mp-panel">
+            <header class="mp-cab"><div><h2>{{ pendiente > 0 ? tx('Lo que debes', 'What you owe') : tx('Estás al corriente', 'You are up to date') }}</h2><p v-if="pendiente <= 0">{{ tx('No tienes adeudos.', 'You have no balance due.') }}</p></div></header>
+            <ul v-if="cobros.length" class="mp-filas">
+              <li v-for="c in cobros" :key="c.id" class="me-par"><span>{{ fecha(c.periodo_inicio, { day: '2-digit', month: 'short' }) }} – {{ fecha(c.periodo_fin, { day: '2-digit', month: 'short' }) }}<small v-if="c.recargo > 0">{{ tx('Recargo', 'Late fee') }}: {{ dinero(c.recargo) }}</small></span><b>{{ dinero(Number(c.membresia || 0) + Number(c.recargo || 0)) }}</b></li>
+              <li v-if="aFavor > 0" class="me-par"><span>{{ tx('Saldo a favor', 'Credit') }}</span><b>− {{ dinero(aFavor) }}</b></li>
+            </ul>
+            <p v-if="pendiente > 0" class="me-total"><span>{{ tx('Total pendiente', 'Total due') }}</span><strong>{{ dinero(Math.max(0, pendiente - aFavor)) }}</strong></p>
+            <p v-else-if="aFavor > 0" class="mp-sub">{{ tx('Tienes a favor', 'You have a credit of') }} {{ dinero(aFavor) }}.</p>
+          </section>
+
+          <section class="mp-panel">
+            <header class="mp-cab"><h2>{{ tx('Últimos pagos', 'Recent payments') }}</h2><RouterLink class="mp-enlace" to="/Member/payments-history">{{ tx('Ver todos', 'View all') }}</RouterLink></header>
+            <p v-if="!recientes.length" class="mp-sub">{{ tx('Aún no hay pagos registrados.', 'No payments recorded yet.') }}</p>
+            <ul v-else class="mp-filas">
+              <li v-for="p in recientes" :key="p.id" class="me-par"><span class="me-pago">{{ p.origen === 'clase' ? p.concepto : (p.plan || tx('Membresía', 'Membership')) }}<small>{{ fecha(p.fecha) }}, {{ metodoTexto(p.metodo).toLowerCase() }}</small></span><span class="me-monto"><b>{{ dinero(p.monto) }}</b><small :class="etiquetaPago(p).c">{{ etiquetaPago(p).t }}</small></span></li>
+            </ul>
+          </section>
+        </div>
+
+        <aside class="mp-5 me-col">
+          <section id="tutorial-billing-cuts" class="mp-panel">
+            <header class="mp-cab"><h2>{{ tx('Tu plan', 'Your plan') }}</h2></header>
+            <ul class="mp-filas">
+              <li class="me-par"><span>{{ tx('Plan', 'Plan') }}</span><b>{{ m.plan || '—' }}</b></li>
+              <li class="me-par"><span>{{ tx('Se paga', 'Billed') }}</span><b>{{ periodoTexto }}</b></li>
+              <li class="me-par"><span>{{ tx('Precio', 'Price') }}</span><b>{{ m.precio == null ? '—' : dinero(m.precio) }}</b></li>
+              <li class="me-par"><span>{{ tx('Socio desde', 'Member since') }}</span><b>{{ fecha(m.fecha_inscripcion) }}</b></li>
+            </ul>
+          </section>
+          <CobroAutomaticoCard :lang="lang" @notify="notify" @changed="cargar(true)" />
+          <section class="mp-panel">
+            <header class="mp-cab"><h2>{{ tx('Pagar en recepción', 'Pay at the front desk') }}</h2></header>
+            <p class="mp-sub">{{ tx('Di tu nombre en recepción y tu membresía se actualiza al momento.', 'Give your name at the front desk and your membership updates right away.') }}</p>
+            <ul class="mp-datos"><li v-if="recepcion.direccion || recepcion.sede"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg><span>{{ [recepcion.sede, recepcion.direccion].filter(Boolean).join(', ') }}</span></li></ul>
+            <div v-if="recepcion.metodos?.length" class="mp-etqs"><span v-for="mt in recepcion.metodos" :key="mt" class="mp-etq">{{ mt }}</span></div>
+          </section>
+        </aside>
+      </div>
+    </template>
+  </div>
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap');
-
-* { box-sizing: border-box; }
-
-.main-content {
-  min-height: calc(100vh - 80px);
-  background: transparent;
-  color: var(--color-texto-general, #f5f5f4);
-  font-family: 'Inter', sans-serif;
-  padding: 24px 32px;
-  position: relative;
-}
-
-.page-container { max-width: 1100px; margin: 0 auto; }
-
-.view-header-flex { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-.view-header { flex: 1; min-width: 240px; }
-.title { font-family: 'Anton', sans-serif; font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--color-titulos, #fff); margin: 0; letter-spacing: 1px; text-transform: uppercase; }
-.highlight-text { color: var(--color-highlight, #3b82f6); }
-.title-underline {
-  display: block;
-  width: 70px;
-  height: 4px;
-  margin: 6px 0 10px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--color-highlight, #3b82f6), transparent);
-}
-.subtitle { font-size: 0.95rem; color: rgba(245, 245, 244, 0.85); margin: 0; line-height: 1.5; font-weight: 500; }
-
-@keyframes floatCard {
-  0% { transform: translateY(0px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(59, 130, 246, 0.1); }
-  50% { transform: translateY(-8px); box-shadow: 0 25px 45px rgba(0, 0, 0, 0.7), 0 0 25px rgba(59, 130, 246, 0.2); }
-  100% { transform: translateY(0px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(59, 130, 246, 0.1); }
-}
-
-.membership-grid {
-  display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 24px;
-  align-items: start;
-}
-
-.status-card, .payment-card {
-  background: var(--bg-cards, rgba(18, 18, 18, 0.85));
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--border-cards, rgba(255, 255, 255, 0.15));
-  border-radius: var(--app-border-radius, 24px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-  position: relative;
-}
-
-.status-card {
-  padding: 32px 26px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  animation: floatCard 4s ease-in-out infinite;
-  will-change: transform;
-}
-
-.avatar-ring-wrapper { position: relative; width: 160px; height: 160px; margin-bottom: 20px; }
-.progress-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.progress-ring__bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 6; }
-.progress-ring__value { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease; }
-
-.avatar-circle {
-  position: absolute;
-  top: 10px; left: 10px; right: 10px; bottom: 10px;
-  background: var(--bg-input, #09090b);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 25px rgba(59, 130, 246, 0.25);
-}
-.avatar-initials { font-family: 'Anton', sans-serif; font-size: 2.4rem; color: var(--color-highlight, #3b82f6); letter-spacing: 1px; }
-
-.member-name { 
-  font-family: 'Inter', sans-serif; 
-  font-size: 1.35rem; 
-  font-weight: 800;
-  color: var(--color-titulos, #fff); 
-  margin: 0 0 6px 0; 
-  line-height: 1.2; 
-  letter-spacing: 0.5px; 
-  text-transform: uppercase; 
-}
-.user-id { margin: 0 0 16px 0; color: rgba(245, 245, 244, 0.9); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.5px; }
-
-.status-badge {
-  padding: 8px 28px;
-  border-radius: var(--app-border-radius, 20px);
-  font-weight: 700;
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.95rem;
-  color: #ffffff;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 12px;
-}
-
-.review-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-family: 'Oswald', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-.dias-restantes { display: flex; flex-direction: column; align-items: center; margin-bottom: 14px; }
-.dias-numero { font-family: 'Anton', sans-serif; font-size: 2.6rem; line-height: 1; }
-.dias-label { font-family: 'Oswald', sans-serif; font-size: 0.9rem; color: rgba(245, 245, 244, 0.8); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
-
-.vencimiento-row { display: flex; align-items: center; gap: 8px; color: rgba(245, 245, 244, 0.85); font-size: 0.9rem; font-weight: 500; }
-.vencimiento-row strong { color: #fff; font-weight: 700; }
-
-.payment-card { padding: 32px; }
-
-.account-info-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-bottom: 22px;
-}
-.info-box-date {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border-line, rgba(255, 255, 255, 0.12));
-  border-radius: 12px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.highlight-box {
-  border-color: rgba(59, 130, 246, 0.5);
-  background: rgba(59, 130, 246, 0.08);
-}
-.info-box-label {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  color: rgba(245, 245, 244, 0.75);
-  letter-spacing: 0.5px;
-  font-weight: 600;
-}
-.info-box-val-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #fff;
-}
-.info-box-val-row svg { color: var(--color-highlight, #3b82f6); flex-shrink: 0; }
-
-.account-statement-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.statement-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--color-highlight, #3b82f6);
-  letter-spacing: 0.5px;
-}
-.badge-pending {
-  background: rgba(239, 68, 68, 0.2);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-family: 'Oswald', sans-serif;
-  font-weight: 700;
-}
-
-.section-subtitle-small {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--color-highlight, #3b82f6);
-  margin-bottom: 14px;
-  letter-spacing: 0.5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.subtitle-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-highlight, #3b82f6); box-shadow: 0 0 8px var(--color-highlight, #3b82f6); flex-shrink: 0; }
-
-.planes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
-
-.plan-chip {
-  position: relative;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border-line, rgba(255, 255, 255, 0.12));
-  border-radius: var(--app-border-radius, 12px);
-  padding: 16px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: var(--color-texto-general, #f5f5f4);
-}
-.plan-chip:hover { border-color: var(--color-highlight, #3b82f6); }
-.plan-chip.active { border-color: var(--color-highlight, #3b82f6); background: rgba(59, 130, 246, 0.1); }
-.plan-tag {
-  position: absolute;
-  top: -8px;
-  background: var(--color-highlight, #3b82f6);
-  color: #fff;
-  font-size: 0.65rem;
-  font-family: 'Oswald', sans-serif;
-  padding: 2px 6px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-.plan-nombre { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: rgba(245, 245, 244, 0.8); }
-.plan-precio { font-family: 'Anton', sans-serif; font-size: 1.15rem; color: #fff; letter-spacing: 0.5px; }
-
-/* Caja de Total a Pagar */
-.styled-box {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border-line, rgba(255, 255, 255, 0.12));
-  border-radius: var(--app-border-radius, 14px);
-  padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 22px;
-}
-.amount-info { display: flex; flex-direction: column; gap: 2px; }
-.amount-label { font-family: 'Oswald', sans-serif; font-size: 0.85rem; text-transform: uppercase; color: rgba(245, 245, 244, 0.75); letter-spacing: 0.5px; }
-.amount-row { display: flex; align-items: flex-start; gap: 4px; }
-.currency { font-family: 'Anton', sans-serif; font-size: 1.2rem; color: var(--color-highlight, #3b82f6); margin-top: 2px; }
-.amount-val { font-family: 'Anton', sans-serif; font-size: 2rem; color: #fff; line-height: 1; letter-spacing: 1px; }
-.recargo-container { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.red { color: #f87171; font-size: 0.8rem; font-weight: 700; font-family: 'Oswald', sans-serif; text-transform: uppercase; }
-.mensual-text { font-size: 0.85rem; font-weight: 600; color: rgba(245, 245, 244, 0.7); text-transform: uppercase; }
-
-/* Grupos de Inputs y Select */
-.input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-.input-group label { font-family: 'Oswald', sans-serif; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; color: var(--color-highlight, #3b82f6); letter-spacing: 0.5px; }
-.input-wrapper { position: relative; display: flex; align-items: center; }
-.input-icon { position: absolute; left: 14px; color: rgba(245, 245, 244, 0.4); pointer-events: none; }
-.select-wrapper-container { position: relative; width: 100%; }
-.custom-select {
-  width: 100%;
-  background: var(--bg-input, #09090b);
-  border: 1px solid var(--border-line, rgba(255, 255, 255, 0.15));
-  border-radius: 12px;
-  padding: 12px 14px 12px 44px;
-  color: var(--color-texto-general, #f5f5f4);
-  font-family: 'Inter', sans-serif;
-  font-size: 0.95rem;
-  appearance: none;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-.custom-select:focus { outline: none; border-color: var(--color-highlight, #3b82f6); }
-.select-arrow { position: absolute; right: 14px; color: rgba(245, 245, 244, 0.5); pointer-events: none; }
-
-.card-fields { display: flex; flex-direction: column; gap: 14px; animation: fadeIn 0.3s ease; }
-.input-with-icon-simple input { padding-left: 44px !important; }
-.payment-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.card-fields input {
-  width: 100%;
-  background: var(--bg-input, #09090b);
-  border: 1px solid var(--border-line, rgba(255, 255, 255, 0.15));
-  border-radius: 12px;
-  padding: 12px 14px;
-  color: var(--color-texto-general, #f5f5f4);
-  font-family: 'Inter', sans-serif;
-  font-size: 0.95rem;
-}
-.card-fields input:focus { outline: none; border-color: var(--color-highlight, #3b82f6); }
-
-.btn-bank-details {
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px dashed var(--color-highlight, #3b82f6);
-  color: var(--color-highlight, #3b82f6);
-  padding: 12px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-family: 'Oswald', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: background 0.2s ease;
-}
-.btn-bank-details:hover { background: rgba(59, 130, 246, 0.2); }
-.transfer-note { font-size: 0.8rem; color: rgba(245, 245, 244, 0.7); line-height: 1.4; margin: 0; }
-:deep(.notification-container),
-:deep(.toast-container) {
-  width: calc(100% - 32px) !important;
-  max-width: 480px !important;
-  box-sizing: border-box !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  right: auto !important;
-  margin: 0 auto !important;
-}
-.action-buttons { display: flex; gap: 12px; margin-top: 6px; }
-.btn-primary {
-  flex: 1;
-  background: var(--color-highlight, #3b82f6);
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: background 0.2s ease, opacity 0.2s ease;
-}
-.btn-primary:hover:not(.disabled) { background: #2563eb; }
-.btn-primary.disabled { opacity: 0.5; cursor: not-allowed; }
-
-.cash-note { font-size: 0.8rem; color: rgba(245, 245, 244, 0.6); text-align: center; margin-top: 18px; line-height: 1.4; }
-
-/* Modal de Datos Bancarios */
-.modal-wrapper {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-}
-.bank-modal {
-  background: var(--bg-cards, #121212);
-  border: 1px solid var(--border-cards, rgba(255, 255, 255, 0.2));
-  border-radius: 20px;
-  padding: 28px;
-  width: 100%;
-  max-width: 440px;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.bank-modal-title { font-family: 'Anton', sans-serif; font-size: 1.5rem; color: #fff; margin: 0; letter-spacing: 0.5px; text-transform: uppercase; }
-.bank-modal-subtitle { font-size: 0.85rem; color: rgba(245, 245, 244, 0.75); margin: 0 0 4px 0; line-height: 1.4; }
-.bank-field {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.bank-field-info { display: flex; flex-direction: column; gap: 2px; }
-.bank-field-label { font-size: 0.75rem; font-family: 'Oswald', sans-serif; text-transform: uppercase; color: rgba(245, 245, 244, 0.6); letter-spacing: 0.5px; }
-.bank-field-value { font-size: 0.95rem; font-weight: 600; color: #fff; }
-.bank-field-value.mono { font-family: monospace; letter-spacing: 1px; color: var(--color-highlight, #3b82f6); }
-.btn-copy {
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid rgba(59, 130, 246, 0.4);
-  color: var(--color-highlight, #3b82f6);
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-family: 'Oswald', sans-serif;
-  text-transform: uppercase;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-.btn-copy:hover { background: rgba(59, 130, 246, 0.3); }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pop {
-  0% { opacity: 0; transform: scale(0.95); }
-  100% { opacity: 1; transform: scale(1); }
-}
-.pop-enter-active { animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-.pop-leave-active { animation: pop 0.2s reverse ease-in; }
-
-/* Estilos responsivos */
-@media (max-width: 900px) {
-  .membership-grid { grid-template-columns: 1fr; }
-  .status-card { animation: none; }
-}
-
-@media (max-width: 600px) {
-  .main-content { padding: 16px 12px; }
-  .payment-card { padding: 20px 16px; }
-  .planes-grid { grid-template-columns: repeat(2, 1fr); }
-  .account-info-grid { grid-template-columns: 1fr; }
-  .member-name { font-size: 1.2rem; }
-}
-/* =========================================
-   ESTILOS RESPONSIVOS PARA MÓVIL
-   ========================================= */
-
-@media (max-width: 768px) {
-  .main-content {
-    padding: 16px 12px;
-  }
-
-  /* La rejilla principal pasa a una sola columna */
-  .membership-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  /* Reducir padding de las tarjetas principales en móvil */
-  .status-card, .payment-card {
-    padding: 20px 16px;
-  }
-
-  /* El selector de planes pasa a 2 columnas en lugar de 4 */
-  .planes-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  /* Las fechas de corte se acomodan mejor */
-  .account-info-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  /* En pantallas muy pequeñas, los planes pasan a 1 columna o mantienen 2 compactas */
-  .planes-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .payment-details-grid {
-    grid-template-columns: 1fr;
-  }
+.me-resultado { justify-content: space-between; }
+.me-resultado > .mp-redondo { margin: -6px -8px -6px 0; border: 0; }
+.me-estado { --tono: var(--ui-success); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px 32px; background: radial-gradient(420px 260px at 0 0, color-mix(in srgb, var(--tono) 20%, transparent), transparent 75%), var(--ui-surface); }
+.me-estado.warn { --tono: var(--ui-warning); }
+.me-estado.danger { --tono: var(--ui-danger); }
+.me-estado.neutral { --tono: var(--ui-accent); }
+.me-dias { display: grid; justify-items: center; min-width: 130px; }
+.me-dias strong { color: var(--ui-title); font-family: var(--ff-font-heading); font-size: clamp(3.4rem, 2.6rem + 3vw, 5rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.me-dias span { color: color-mix(in srgb, var(--tono) 65%, var(--ui-title)); font-weight: 600; }
+.me-plan { flex: 1 1 280px; min-width: 0; display: grid; gap: 8px; }
+.me-plan h2 { margin: 0; color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 1.6rem; font-weight: 600; line-height: 1.15; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.me-plan p { margin: 0; color: var(--ui-muted); font-size: 0.95rem; }
+.me-plan b { color: var(--ui-title); font-weight: 600; }
+.me-col { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; }
+.me-opcion { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 16px; border-radius: var(--ui-radius); background: color-mix(in srgb, var(--ui-text) 6%, transparent); }
+.me-opcion strong { display: block; color: var(--ui-title); font-weight: 600; }
+.me-opcion small { color: var(--ui-muted); font-size: 0.88rem; line-height: 1.4; }
+.me-opcion > b { color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.me-opcion > .ff-ui-btn { grid-column: 1 / -1; }
+.me-par { justify-content: space-between; }
+.me-par > span { min-width: 0; color: var(--ui-text); overflow-wrap: anywhere; }
+.me-par small { display: block; color: var(--ui-muted); font-size: 0.87rem; }
+.me-par b { color: var(--ui-title); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.me-pago { color: var(--ui-title) !important; font-weight: 600; }
+.me-pago small { font-weight: 400; }
+.me-monto { flex: none; text-align: right; }
+.me-monto .ok { color: var(--ui-success); }
+.me-monto .warn { color: var(--ui-warning); }
+.me-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding-top: 14px; border-top: 1px solid var(--ui-border-strong); color: var(--ui-title); font-weight: 600; }
+.me-total strong { font-family: var(--ff-font-heading); font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .me-col { gap: 16px; }
+  .me-estado { gap: 16px; }
+  .me-dias { min-width: 0; width: 100%; }
 }
 </style>

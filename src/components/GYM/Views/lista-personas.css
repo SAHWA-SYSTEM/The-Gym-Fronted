@@ -1,0 +1,26 @@
+/* Pantallas de Clientes y Personal: espacio, buscador y estados. */
+.vp, .vp * { box-sizing: border-box; }
+.vp { width: 100%; max-width: 1400px; margin: 0 auto; padding: 28px 32px 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; color: var(--ui-text); }
+.vp-filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.vp-filtros.solo { grid-template-columns: minmax(0, 1fr); }
+.vp-buscar { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 0 8px 0 16px; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius); background: var(--ui-surface); transition: border-color var(--ui-dur) var(--ui-ease), box-shadow var(--ui-dur) var(--ui-ease); }
+.vp-buscar:focus-within { border-color: var(--ui-accent); box-shadow: var(--ui-ring); }
+.vp-buscar svg { width: 19px; height: 19px; flex: none; fill: none; stroke: var(--ui-muted); stroke-width: 2; stroke-linecap: round; }
+.vp .vp-buscar input:not(#ff):not(#emb) { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: transparent; box-shadow: none; outline: none; color: var(--ui-title); font-size: 0.95rem; }
+.vp .vp-tarifa select:not(#ff):not(#emb) { height: 52px; min-width: 190px; padding: 0 38px 0 16px; border: 1px solid var(--ui-border-strong); background-color: var(--ui-surface); color: var(--ui-title); font-size: 0.88rem; font-weight: 600; }
+.vp .ff-pager { margin-bottom: 0; }
+.vp-esqueleto { display: grid; gap: 10px; }
+.vp-esqueleto i { height: 68px; border-radius: var(--ui-radius-lg); background: var(--ui-surface); animation: vp-pulso 1.4s ease-in-out infinite alternate; }
+@keyframes vp-pulso { from { opacity: 0.9; } to { opacity: 0.45; } }
+.vp-vacio { border: 1px dashed var(--ui-border-strong); border-radius: var(--ui-radius-lg); }
+.vp-aviso { margin: 0; font-size: 0.92rem; line-height: 1.6; }
+.modal-wrapper { position: fixed; z-index: 9999; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.pop-enter-active, .pop-leave-active { transition: opacity 0.2s ease; }
+.pop-enter-from, .pop-leave-to { opacity: 0; }
+@media (max-width: 899px) { .vp { padding: 20px 20px 40px; } }
+@media (max-width: 640px) {
+  .vp { padding: 16px 12px 28px; gap: 14px; }
+  .vp-filtros { grid-template-columns: minmax(0, 1fr); }
+  .vp .vp-tarifa select:not(#ff):not(#emb) { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .vp-esqueleto i { animation: none; } }

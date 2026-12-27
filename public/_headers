@@ -1,0 +1,41 @@
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=(self), publickey-credentials-get=(self), publickey-credentials-create=(self)
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://js.stripe.com https://accounts.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://nominatim.openstreetmap.org https://accounts.google.com https://cloudflareinsights.com; frame-src 'self' https://www.google.com https://maps.google.com https://accounts.google.com https://checkout.stripe.com https://js.stripe.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests;
+
+# GIFs y miniaturas del catálogo de ejercicios: nombres con hash, nunca cambian. La app nativa los pide aquí
+# (src/utils/medios.ts).
+/videos/*
+  Cache-Control: public, max-age=2592000, immutable
+
+/images/*
+  Cache-Control: public, max-age=2592000, immutable
+
+# Modelos de reconocimiento facial (src/utils/rostro.ts): se descargan solo al abrir la cámara facial.
+/models/*
+  Cache-Control: public, max-age=604800
+
+# Metadatos y entrada SPA sin caché persistente para recibir actualizaciones al instante.
+/
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/index.html
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/version.json
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/push-sw.js
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: no-cache, must-revalidate
+
+# Catálogo público de ejercicios: la app nativa (https://localhost, capacitor://localhost) lo descarga de aquí
+# con fetch (src/utils/catalogoEjercicios.ts). Información pública y sin credenciales: CORS abierto.
+/data/exercises.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600

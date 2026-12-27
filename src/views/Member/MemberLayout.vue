@@ -1,58 +1,49 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-// import Heading from '../../components/Member/HeadingMember.vue';
-import Sidebar from '../../components/Member/Sidebar.vue';
+import { onMounted, watch } from 'vue'
+import { useRoute, useRouter, RouterView } from 'vue-router'
+import { dashboardRoutes } from '@/router'
+// Navegación del socio: el mismo contenedor que el resto de los roles (GymShell), con sus secciones,
+// su QR de acceso, sus notificaciones, Web Push (alcance member) e «Instalar aplicación».
+import GymShell from '@/components/GYM/Shell/GymShell.vue'
+// Tokens de diseño compartidos por todas las vistas del miembro.
+import '@/components/Member/memberTheme.css'
 
-const route = useRoute();
-const router = useRouter();
+const route = useRoute()
+const router = useRouter()
+const REQUIRED_ROLE = 'Member'
 
-// Define el rol requerido estrictamente para este layout de miembros
-const REQUIRED_ROLE = 'Member';
-
-// Función centralizada para verificar permisos y bloquear accesos indebidos
 const verifySecurityAccess = () => {
-  const userRole = localStorage.getItem('user_role');
+  const token = sessionStorage.getItem('auth_token')
+  const userRole = sessionStorage.getItem('user_role')?.trim()
 
-  // Si no hay rol o el rol no coincide exactamente con el permitido, expulsión total
-  if (!userRole || userRole !== REQUIRED_ROLE) {
-    localStorage.removeItem('user_role');
-    router.replace({ name: 'home' });
+  if (!token || !userRole) {
+    sessionStorage.removeItem('auth_token')
+    sessionStorage.removeItem('user_role')
+    sessionStorage.removeItem('gym_account')
+    void router.replace({ name: 'login' })
+    return
   }
-};
 
-// Validar seguridad al cargar el componente por primera vez
-onMounted(() => {
-  verifySecurityAccess();
-});
-
-// Vigilar cambios en la ruta por si intentan navegar internamente de forma anómala
-watch(
-  () => route.fullPath,
-  () => {
-    verifySecurityAccess();
+  if (userRole !== REQUIRED_ROLE) {
+    // Mismo criterio que el guard global: un usuario con otro rol va a su propio dashboard
+    // (antes se le mandaba al login y el guard lo regresaba, provocando un rebote).
+    const propio = dashboardRoutes[userRole]
+    void router.replace(propio && router.hasRoute(propio) ? { name: propio } : { name: 'login' })
   }
-);
+}
 
-// Extrae el nombre de la ruta para pasárselo al Heading automáticamente
-const currentRouteName = computed(() => {
-  return (route.name as string)?.replace('member-', '').replace('-', ' ') || 'Dashboard';
-});
+onMounted(verifySecurityAccess)
+watch(() => route.fullPath, verifySecurityAccess)
 </script>
 
 <template>
-  <!-- Contenedor blindado: Protege la vista completa del miembro -->
-  <div class="member-layout">
-    <!-- <aside class="sidebar-container">
-      <Sidebar /> 
-    </aside>-->
-
-    <div class="main-wrapper">
-      <Heading :title="currentRouteName" />
-
-      <main class="content-area">
-        <router-view />
-      </main>
+  <GymShell role="Member">
+    <div class="member-layout app-wrapper">
+      <RouterView />
     </div>
-  </div>
+  </GymShell>
 </template>
+<style scoped>
+/* .app-wrapper conserva el pulido global de las vistas del socio (polish.css); el espacio de las barras lo da .sh-main. */
+.member-layout { display: flex; flex: 1; flex-direction: column; width: 100%; min-width: 0; }
+</style>

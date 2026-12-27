@@ -1,83 +1,95 @@
 <template>
   <div class="activity-wrapper">
-    <div class="activity-panel">
-
+    <div class="activity-panel" role="dialog" aria-modal="true" :aria-label="t('agendaKicker')">
       <!-- ================= HEADER ================= -->
       <header class="panel-header">
         <div class="header-left">
           <div class="calendar-icon">
             <svg viewBox="0 0 24 24">
-              <path d="M6 2v3M18 2v3M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/>
-              <path d="M7 13h3v3H7z"/>
+              <path d="M6 2v3M18 2v3M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z" />
+              <path d="M7 13h3v3H7z" />
             </svg>
           </div>
-
           <div>
             <span class="header-kicker">{{ t('agendaKicker') }}</span>
-
             <h2>
               {{ isEdit ? t('editTitle') : t('newTitle') }}
               <span>{{ isEdit ? t('editHighlight') : t('newHighlight') }}</span>
             </h2>
-
-            <p>
-              {{ isEdit ? t('editSubtitle') : t('newSubtitle') }}
-            </p>
+            <p>{{ isEdit ? t('editSubtitle') : t('newSubtitle') }}</p>
           </div>
         </div>
-
         <button
           type="button"
           class="close-btn"
-          @click="$emit('close')"
           :title="t('closeTooltip')"
           :aria-label="t('closeTooltip')"
+          @click="!props.saving && $emit('close')"
         >
-          <svg viewBox="0 0 24 24">
-            <path d="M6 6l12 12M18 6 6 18"/>
-          </svg>
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </header>
 
-      <form class="activity-form" @submit.prevent="guardarActividad">
-
-        <!-- ================= DÍA ================= -->
+      <form class="activity-form" :class="{ 'is-saving': props.saving }" @submit.prevent="guardarActividad">
+        <!-- ================= 01 DÍA ================= -->
         <section class="form-section">
           <div class="section-title">
             <div class="section-number">01</div>
-
             <div>
               <h3>{{ t('daySectionTitle') }}</h3>
               <p>{{ t('daySectionDescription') }}</p>
             </div>
           </div>
 
-          <div class="days-grid">
-            <button
-              v-for="(day, index) in currentDays"
-              :key="day"
-              type="button"
-              class="day-card"
-              :class="{ active: form.dia === daysEs[index] }"
-              @click="form.dia = daysEs[index]"
-            >
-              <span>{{ shortDay(day) }}</span>
-              <strong>{{ day }}</strong>
-
-              <div class="day-check">
-                <svg viewBox="0 0 24 24">
-                  <path d="m6 12 4 4 8-8"/>
-                </svg>
+          <div class="day-picker">
+            <div class="field date-field">
+              <label for="act-date">{{ t('eventDateLabel') }}</label>
+              <div class="input-control">
+                <div class="field-icon">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6 2v3M18 2v3M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z" />
+                  </svg>
+                </div>
+                <input
+                  id="act-date"
+                  v-model="form.fecha"
+                  type="date"
+                  :min="todayLocal"
+                  :disabled="isEdit && isPastEvent"
+                  required
+                  class="date-input"
+                />
               </div>
-            </button>
+            </div>
+
+            <div class="field weekday-field">
+              <span class="field-title">{{ t('weekdayLabel') }}</span>
+              <div class="days-grid" role="group" :aria-label="t('weekdayLabel')">
+                <button
+                  v-for="(day, index) in currentDays"
+                  :key="day"
+                  type="button"
+                  class="day-card"
+                  :class="{ active: form.dia === daysEs[index] }"
+                  :title="day"
+                  :aria-label="day"
+                  :aria-pressed="form.dia === daysEs[index]"
+                  :disabled="isPastEvent"
+                  @click="selectDay(index)"
+                >
+                  <span>{{ shortDay(day) }}</span>
+                  <strong>{{ day }}</strong>
+                </button>
+              </div>
+            </div>
           </div>
+          <small v-if="isPastEvent" class="field-error">{{ t('pastEventLocked') }}</small>
         </section>
 
-        <!-- ================= INFORMACIÓN ================= -->
+        <!-- ================= 02 INFORMACIÓN ================= -->
         <section class="form-section">
           <div class="section-title">
             <div class="section-number">02</div>
-
             <div>
               <h3>{{ t('infoSectionTitle') }}</h3>
               <p>{{ t('infoSectionDescription') }}</p>
@@ -85,113 +97,83 @@
           </div>
 
           <div class="fields-grid">
-
             <div class="field field-large">
-              <label for="act-name">
-                {{ t('activityNameLabel') }}
-              </label>
-
+              <label for="act-name">{{ t('activityNameLabel') }}</label>
               <div class="input-control">
                 <div class="field-icon">
                   <svg viewBox="0 0 24 24">
-                    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+                    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
                   </svg>
                 </div>
-
                 <input
                   id="act-name"
                   v-model="form.nombre"
                   type="text"
                   :placeholder="t('activityNamePlaceholder')"
                   required
-                >
+                />
               </div>
             </div>
 
             <div class="field">
-              <label for="act-cat">
-                {{ t('categoryLabel') }}
-              </label>
-
+              <label for="act-cat">{{ t('categoryLabel') }}</label>
               <div class="select-control">
-                <span
-                  class="category-dot"
-                  :style="{ background: selectedCategoryColor }"
-                ></span>
-
+                <span class="category-dot" :style="{ background: selectedCategoryColor }"></span>
                 <select
                   id="act-cat"
                   v-model="form.categoria"
                   class="category-select"
-                  required
+                  :disabled="isPastEvent"
+                  @change="customCategory = ''"
                 >
-                  <option disabled value="">
-                    {{ t('selectCategoryPlaceholder') }}
-                  </option>
-
-                  <optgroup
-                    v-for="group in categoryGroups"
-                    :key="group.key"
-                    :label="groupLabel(group)"
-                  >
-                    <option
-                      v-for="cat in group.items"
-                      :key="cat.key"
-                      :value="cat.key"
-                    >
+                  <option disabled value="">{{ t('selectCategoryPlaceholder') }}</option>
+                  <optgroup v-for="group in categoryGroups" :key="group.key" :label="groupLabel(group)">
+                    <option v-for="cat in group.items" :key="cat.key" :value="cat.key">
                       {{ catLabel(cat.key) }}
                     </option>
                   </optgroup>
+                  <option v-for="cat in customCategories" :key="cat" :value="cat">{{ cat }}</option>
                 </select>
+                <svg class="select-arrow" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg>
+              </div>
 
-                <svg class="select-arrow" viewBox="0 0 24 24">
-                  <path d="m7 10 5 5 5-5"/>
-                </svg>
+              <div class="custom-category">
+                <label for="custom-cat">{{ t('customCategoryLabel') }}</label>
+                <div class="input-control">
+                  <div class="field-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                  </div>
+                  <input
+                    id="custom-cat"
+                    v-model.trim="customCategory"
+                    maxlength="60"
+                    :placeholder="t('customCategoryPlaceholder')"
+                    :disabled="isPastEvent"
+                    @input="onCustomCategory"
+                  />
+                </div>
               </div>
             </div>
 
             <div class="field">
-              <label for="act-level">
-                {{ t('levelLabel') }}
-              </label>
-
+              <label for="act-level">{{ t('levelLabel') }}</label>
               <div class="select-control">
-                <select
-                  id="act-level"
-                  v-model="form.nivel"
-                  required
-                >
-                  <option disabled value="">
-                    {{ t('selectLevelPlaceholder') }}
-                  </option>
-
-                  <option value="Principiante">
-                    {{ t('levelBeginner') }}
-                  </option>
-
-                  <option value="Intermedio">
-                    {{ t('levelIntermediate') }}
-                  </option>
-
-                  <option value="Avanzado">
-                    {{ t('levelAdvanced') }}
-                  </option>
+                <select id="act-level" v-model="form.nivel" required>
+                  <option disabled value="">{{ t('selectLevelPlaceholder') }}</option>
+                  <option value="Principiante">{{ t('levelBeginner') }}</option>
+                  <option value="Intermedio">{{ t('levelIntermediate') }}</option>
+                  <option value="Avanzado">{{ t('levelAdvanced') }}</option>
                 </select>
-
-                <svg class="select-arrow" viewBox="0 0 24 24">
-                  <path d="m7 10 5 5 5-5"/>
-                </svg>
+                <svg class="select-arrow" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg>
               </div>
             </div>
-
           </div>
         </section>
 
-        <!-- ================= HORARIO ================= -->
+        <!-- ================= 03 HORARIO ================= -->
         <section class="form-section schedule-section">
           <div class="section-title">
             <div class="section-number">03</div>
-
             <div>
               <h3>{{ t('scheduleSectionTitle') }}</h3>
               <p>{{ t('scheduleSectionDescription') }}</p>
@@ -199,136 +181,102 @@
           </div>
 
           <div class="schedule-card">
-
             <div class="schedule-time">
               <div class="time-icon">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="9"/>
-                  <path d="M12 7v5l3 2"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
               </div>
-
               <div class="time-field">
-                <label for="act-start">
-                  {{ t('startTimeLabel') }}
-                </label>
-
-                <input
-                  id="act-start"
-                  v-model="form.inicio"
-                  type="time"
-                  required
-                >
+                <label for="act-start">{{ t('startTimeLabel') }}</label>
+                <input id="act-start" v-model="form.inicio" type="time" required />
               </div>
             </div>
 
             <div class="time-connector">
               <span></span>
-
-              <strong
-                :class="{ invalid: durationText === t('invalidSchedule') }"
-              >
-                {{ durationText }}
-              </strong>
-
+              <strong :class="{ invalid: durationText === t('invalidSchedule') }">{{ durationText }}</strong>
               <span></span>
             </div>
 
             <div class="schedule-time">
               <div class="time-icon end">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="9"/>
-                  <path d="M12 7v5l3 2"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
               </div>
-
               <div class="time-field">
-                <label for="act-end">
-                  {{ t('endTimeLabel') }}
-                </label>
-
-                <input
-                  id="act-end"
-                  v-model="form.fin"
-                  type="time"
-                  required
-                >
+                <label for="act-end">{{ t('endTimeLabel') }}</label>
+                <input id="act-end" v-model="form.fin" type="time" required />
               </div>
             </div>
-
           </div>
         </section>
 
-        <!-- ================= RESPONSABLE ================= -->
+        <!-- ================= 04 RESPONSABLE ================= -->
         <section class="form-section">
           <div class="section-title">
             <div class="section-number">04</div>
-
             <div>
               <h3>{{ t('instructorSectionTitle') }}</h3>
               <p>{{ t('instructorSectionDescription') }}</p>
             </div>
           </div>
 
-          <div class="fields-grid two-columns">
-
+          <div class="fields-grid">
             <div class="field">
-              <label for="act-instructor">
-                {{ t('instructorLabel') }}
-              </label>
-
-              <div class="input-control">
-                <div class="field-icon">
-                  <svg viewBox="0 0 24 24">
-                    <circle cx="12" cy="8" r="4"/>
-                    <path d="M4 21a8 8 0 0 1 16 0"/>
-                  </svg>
-                </div>
-
-                <input
-                  id="act-instructor"
-                  v-model="form.instructor"
-                  type="text"
-                  :placeholder="t('instructorPlaceholder')"
-                  required
-                >
-              </div>
+              <SelectorInstructor
+                v-model="form.instructor"
+                v-model:instructor-id="form.instructor_id"
+                :sede-id="props.sedeId"
+                :label="t('instructorLabel')"
+                :placeholder="t('instructorPlaceholder')"
+              />
             </div>
 
             <div class="field">
-              <label for="act-capacity">
-                {{ t('capacityLabel') }}
-              </label>
-
+              <label for="act-capacity">{{ t('capacityLabel') }}</label>
               <div class="input-control">
                 <div class="field-icon">
                   <svg viewBox="0 0 24 24">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
                   </svg>
                 </div>
-
                 <input
                   id="act-capacity"
                   v-model.number="form.capacidad"
                   type="number"
+                  inputmode="numeric"
                   min="1"
                   step="1"
                   :placeholder="t('capacityPlaceholder')"
                   required
-                >
+                />
               </div>
             </div>
-
+            <div class="field field-large">
+              <label for="act-price">{{ t('priceLabel') }}</label>
+              <div class="input-control">
+                <div class="field-icon"><span style="font-weight:800;font-size:16px">$</span></div>
+                <input
+                  id="act-price"
+                  v-model.number="form.precio"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="999999.99"
+                  step="0.01"
+                  required
+                  :placeholder="t('pricePlaceholder')"
+                />
+              </div>
+              <small class="price-hint">{{ t('priceHint') }}</small>
+            </div>
           </div>
         </section>
 
-        <!-- ================= UBICACIÓN ================= -->
+        <!-- ================= 05 UBICACIÓN ================= -->
         <section class="form-section">
           <div class="section-title">
             <div class="section-number">05</div>
-
             <div>
               <h3>{{ t('locationSectionTitle') }}</h3>
               <p>{{ t('locationSectionDescription') }}</p>
@@ -336,34 +284,26 @@
           </div>
 
           <div class="fields-grid">
-
             <div class="field field-large">
-              <label for="act-location">
-                {{ t('locationLabel') }}
-              </label>
-
+              <label for="act-location">{{ t('locationLabel') }}</label>
               <div class="input-control">
                 <div class="field-icon">
                   <svg viewBox="0 0 24 24">
-                    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
-                    <circle cx="12" cy="10" r="2.5"/>
+                    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                    <circle cx="12" cy="10" r="2.5" />
                   </svg>
                 </div>
-
                 <input
                   id="act-location"
                   v-model="form.ubicacion"
                   type="text"
                   :placeholder="t('locationPlaceholder')"
-                >
+                />
               </div>
             </div>
 
             <div class="field field-large">
-              <label for="act-notes">
-                {{ t('descriptionLabel') }}
-              </label>
-
+              <label for="act-notes">{{ t('descriptionLabel') }}</label>
               <textarea
                 id="act-notes"
                 v-model="form.descripcion"
@@ -371,88 +311,258 @@
                 rows="3"
               ></textarea>
             </div>
-
           </div>
         </section>
 
-        <!-- ================= RESUMEN ================= -->
-        <div class="event-summary">
-          <div
-            class="summary-color"
-            :style="{ background: selectedCategoryColor }"
-          ></div>
-
-          <div class="summary-icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M6 2v3M18 2v3M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/>
-            </svg>
+        <!-- ================= 06 MULTIMEDIA ================= -->
+        <section class="form-section">
+          <div class="section-title">
+            <div class="section-number">06</div>
+            <div>
+              <h3>{{ t('mediaTitle') }}</h3>
+              <p>{{ t('mediaHint') }}</p>
+            </div>
           </div>
 
-          <div class="summary-content">
-            <span>{{ t('previewTitle') }}</span>
+          <div class="fields-grid">
+            <!-- Fotografías -->
+            <div class="field">
+              <span class="field-title">{{ t('imagesLabel') }}</span>
+              <div class="upload">
+                <label
+                  class="dropzone"
+                  :class="{ disabled: isPastEvent, filled: pendingImages.length }"
+                  for="act-images"
+                >
+                  <span class="drop-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                  </span>
+                  <span class="drop-text">
+                    <strong>{{ pendingImages.length ? t('changeFiles') : t('imagesChoose') }}</strong>
+                    <small>{{ t('imagesLimit') }}</small>
+                  </span>
+                </label>
+                <input
+                  id="act-images"
+                  ref="imagesInput"
+                  class="sr-only"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  :disabled="isPastEvent"
+                  @change="selectImages"
+                />
 
-            <strong>
-              {{ form.nombre || t('previewActivityPlaceholder') }}
-            </strong>
+                <ul v-if="pendingImages.length" class="file-list">
+                  <li v-for="(file, i) in pendingImages" :key="file.name + i" class="file-chip">
+                    <img class="file-thumb" :src="pendingPreviews[i]" :alt="file.name" />
+                    <span class="file-info">
+                      <strong>{{ file.name }}</strong>
+                      <small>{{ formatSize(file.size) }}</small>
+                    </span>
+                    <button
+                      type="button"
+                      class="file-remove"
+                      :title="t('removeFile')"
+                      :aria-label="t('removeFile')"
+                      @click="removeImage(i)"
+                    >
+                      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
 
-            <p>
-              {{ selectedDayDisplay || t('previewDayPlaceholder') }}
+            <!-- Video -->
+            <div class="field">
+              <span class="field-title">{{ t('videoLabel') }}</span>
+              <div class="upload">
+                <label
+                  class="dropzone"
+                  :class="{ disabled: isPastEvent, filled: pendingVideo }"
+                  for="act-video"
+                >
+                  <span class="drop-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="2" y="6" width="14" height="12" rx="2" />
+                      <path d="m22 8-6 4 6 4V8Z" />
+                    </svg>
+                  </span>
+                  <span class="drop-text">
+                    <strong>{{ pendingVideo ? t('changeFiles') : t('videoChoose') }}</strong>
+                    <small>{{ t('videoLimit') }}</small>
+                  </span>
+                </label>
+                <input
+                  id="act-video"
+                  ref="videoInput"
+                  class="sr-only"
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  :disabled="isPastEvent"
+                  @change="selectVideo"
+                />
 
-              <template v-if="form.inicio">
-                · {{ formatTime(form.inicio) }}
-              </template>
-
-              <template v-if="form.fin">
-                — {{ formatTime(form.fin) }}
-              </template>
-
-              <template v-if="form.instructor">
-                · {{ form.instructor }}
-              </template>
-            </p>
+                <ul v-if="pendingVideo" class="file-list">
+                  <li class="file-chip">
+                    <span class="file-thumb file-thumb-icon">
+                      <svg viewBox="0 0 24 24">
+                        <rect x="2" y="6" width="14" height="12" rx="2" />
+                        <path d="m22 8-6 4 6 4V8Z" />
+                      </svg>
+                    </span>
+                    <span class="file-info">
+                      <strong>{{ pendingVideo.name }}</strong>
+                      <small>{{ formatSize(pendingVideo.size) }}</small>
+                    </span>
+                    <button
+                      type="button"
+                      class="file-remove"
+                      :title="t('removeFile')"
+                      :aria-label="t('removeFile')"
+                      @click="removeVideo"
+                    >
+                      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
 
-          <div
-            v-if="form.categoria"
-            class="summary-category"
-          >
-            <i :style="{ background: selectedCategoryColor }"></i>
-            {{ catLabel(form.categoria) }}
+          <!-- Archivos ya guardados -->
+          <div v-if="form.imagenes.length || form.video_url" class="saved-media">
+            <div class="saved-head">
+              <span class="field-title">{{ t('currentFiles') }}</span>
+              <small v-if="replacing" class="replace-note">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5h.01" /></svg>
+                {{ t('replaceNote') }}
+              </small>
+            </div>
+
+            <div class="media-previews">
+              <a
+                v-for="(url, i) in form.imagenes"
+                :key="url"
+                :href="form.imagenes_vista[i] || url"
+                target="_blank"
+                rel="noopener"
+                class="media-thumb"
+                :title="t('imageLabel') + ' ' + (i + 1)"
+              >
+                <img
+                  :src="form.imagenes_vista[i] || url"
+                  :alt="t('imageLabel') + ' ' + (i + 1)"
+                  loading="lazy"
+                  @error="onSavedImageError"
+                />
+                <span class="media-overlay">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  </svg>
+                </span>
+              </a>
+
+              <a
+                v-if="form.video_url"
+                :href="form.video_vista || form.video_url"
+                target="_blank"
+                rel="noopener"
+                class="media-thumb video-tile"
+                :title="t('viewVideo')"
+              >
+                <span class="play-circle">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+                <span class="video-label">{{ t('viewVideo') }}</span>
+              </a>
+            </div>
           </div>
+        </section>
+
+        <!-- ================= VISTA PREVIA + ANUNCIO PNG ================= -->
+        <div class="event-summary" :style="{ '--event-color': selectedCategoryColor }">
+          <div class="summary-accent"></div>
+
+          <div class="summary-top">
+            <span class="summary-label">{{ t('previewTitle') }}</span>
+            <div class="summary-right">
+              <span v-if="effectiveCategory" class="summary-category">
+                <i></i>
+                {{ catLabel(effectiveCategory) }}
+              </span>
+              <button
+                type="button"
+                class="poster-btn"
+                :disabled="generandoAnuncio || !form.nombre.trim()"
+                @click="descargarAnuncioPng"
+              >
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+                <span>{{ generandoAnuncio ? t('generatingPoster') : t('downloadPosterBtn') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <strong class="summary-name">{{ form.nombre || t('previewActivityPlaceholder') }}</strong>
+
+          <p class="price-preview">
+            {{ Number(form.precio) > 0
+              ? '$' + Number(form.precio).toLocaleString(settings.idioma === 'en' ? 'en-US' : 'es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN'
+              : (settings.idioma === 'en' ? 'Free admission' : 'Entrada gratuita') }}
+          </p>
+          <ul class="summary-meta">
+            <li>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <span>
+                {{ selectedDayDisplay || t('previewDayPlaceholder') }}
+                <template v-if="form.fecha"> ({{ form.fecha }})</template>
+                <template v-if="form.inicio"> · {{ formatTime(form.inicio) }}</template>
+                <template v-if="form.fin"> — {{ formatTime(form.fin) }}</template>
+              </span>
+            </li>
+            <li v-if="form.instructor">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              <span>{{ form.instructor }}</span>
+            </li>
+            <li v-if="form.ubicacion">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              <span>{{ form.ubicacion }}</span>
+            </li>
+            <li v-if="form.capacidad">
+              <svg viewBox="0 0 24 24">
+                <circle cx="9" cy="7" r="4" />
+                <path d="M2 21a7 7 0 0 1 14 0M17 11a4 4 0 0 1 5 4v6" />
+              </svg>
+              <span>{{ form.capacidad }} {{ t('peopleWord') }}</span>
+            </li>
+          </ul>
         </div>
 
         <!-- ================= FOOTER ================= -->
         <footer class="form-footer">
-          <button
-            type="button"
-            class="cancel-btn"
-            @click="$emit('close')"
-          >
+          <button type="button" class="cancel-btn" @click="!props.saving && $emit('close')">
             {{ t('cancelBtn') }}
           </button>
-
           <button
             type="submit"
             class="save-btn"
+            :aria-busy="props.saving"
+            :disabled="props.saving || enviando || generandoAnuncio || isPastEvent"
           >
-            <svg
-              v-if="isEdit"
-              viewBox="0 0 24 24"
-            >
-              <path d="m5 12 4 4L19 6"/>
-            </svg>
-
-            <svg
-              v-else
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-
-            {{ isEdit ? t('saveChangesBtn') : t('saveActivityBtn') }}
+            <span v-if="props.saving || generandoAnuncio" class="save-spinner" aria-hidden="true"></span>
+            <svg v-if="isEdit && !props.saving && !generandoAnuncio" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+            <svg v-else-if="!props.saving && !generandoAnuncio" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+            {{ generandoAnuncio ? t('generatingPoster') : props.saving ? t('savingBtn') : isEdit ? t('saveChangesBtn') : t('saveActivityBtn') }}
           </button>
         </footer>
-
       </form>
     </div>
 
@@ -464,115 +574,115 @@
         :role="toast.type === 'error' ? 'alert' : 'status'"
       >
         <div class="toast-icon">
-          <svg
-            v-if="toast.type === 'success'"
-            viewBox="0 0 24 24"
-          >
-            <path d="m5 12 4 4L19 6"/>
-          </svg>
-
-          <svg
-            v-else
-            viewBox="0 0 24 24"
-          >
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 8v5M12 17h.01"/>
-          </svg>
+          <svg v-if="toast.type === 'success'" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+          <svg v-else viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 17h.01" /></svg>
         </div>
-
         <div>
           <strong>
             {{
               toast.type === 'success'
-                ? (isEdit ? t('toastUpdatedTitle') : t('toastSavedTitle'))
+                ? isEdit ? t('toastUpdatedTitle') : t('toastSavedTitle')
                 : t('errorTitle')
             }}
           </strong>
-
           <span>{{ toast.message }}</span>
         </div>
       </div>
     </transition>
-
   </div>
 </template>
 
 <script setup>
-import { reactive, watch, computed, onMounted, onUnmounted } from 'vue';
+import SelectorInstructor from '@/components/GYM/Eventos/SelectorInstructor.vue';
+import { reactive, ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { categoryGroups, categoryColor, categoryLabel } from './scheduleCategories.ts';
+import { validateImageFile, validateVideoFile } from '@/utils/security';
 
 const props = defineProps({
+  saving: { type: Boolean, default: false },
   initialData: { type: Object, default: null },
-  validator: { type: Function, default: null }
+  validator: { type: Function, default: null },
+  customCategories: { type: Array, default: () => [] },
+  sedeId: { type: Number, default: null }
 });
 
 const emit = defineEmits(['close', 'save']);
 
+const enviando = ref(false);
+const generandoAnuncio = ref(false);
+
 /* ==================== IDIOMA ==================== */
-const settings = reactive({
-  idioma: localStorage.getItem('owner-idioma') || 'es'
-});
-
-const normalizeLanguage = (value) => String(value || '').toLowerCase().startsWith('en') ? 'en' : 'es';
-
-const syncLanguage = () => {
-  settings.idioma = normalizeLanguage(localStorage.getItem('owner-idioma') || 'es');
-};
-
+const readLanguage = () => localStorage.getItem('GYM_ACCOUNT-idioma') || localStorage.getItem('owner-idioma') || 'es';
+const settings = reactive({ idioma: readLanguage() });
+const normalizeLanguage = (value) => (String(value || '').toLowerCase().startsWith('en') ? 'en' : 'es');
+const syncLanguage = () => { settings.idioma = normalizeLanguage(readLanguage()); };
 const handleLanguageChange = (event) => {
-  const nextLanguage = normalizeLanguage(
-    event.detail?.idioma ||
-    localStorage.getItem('owner-idioma') ||
-    'es'
-  );
-
+  const nextLanguage = normalizeLanguage(event.detail?.idioma || readLanguage());
   settings.idioma = nextLanguage;
-  localStorage.setItem('owner-idioma', nextLanguage);
+  localStorage.setItem('GYM_ACCOUNT-idioma', nextLanguage);
 };
 
 const catLabel = (key) => categoryLabel(key, settings.idioma);
-const groupLabel = (group) => settings.idioma === 'en' ? group.en : group.es;
+const groupLabel = (group) => (settings.idioma === 'en' ? group.en : group.es);
 
 /* ==================== TRADUCCIONES ==================== */
 const translations = {
   es: {
-    agendaKicker: 'AGENDA DE ACTIVIDADES',
-    newTitle: 'Nueva',
-    newHighlight: 'Actividad',
-    newSubtitle: 'Programa una clase dentro del calendario del gimnasio.',
+    eventDateLabel: 'Fecha exacta del evento',
+    weekdayLabel: 'Día de la semana',
+    pastEventLocked: 'Este evento ya pasó y no puede modificarse.',
+    customCategoryLabel: 'O escribe una nueva categoría',
+    customCategoryPlaceholder: 'Ej. Torneo de fuerza',
+    mediaTitle: 'Imágenes y videos',
+    mediaHint: 'La primera foto se usa para el anuncio PNG descargable (no se guarda en Cloudflare). Los archivos subidos se eliminan 7 días después del evento.',
+    imagesLabel: 'Fotografías',
+    imagesLimit: 'Hasta 3 fotos, máximo 3 MB por foto.',
+    imagesChoose: 'Elegir fotografías',
+    videoLabel: 'Video',
+    videoLimit: 'MP4 o WEBM, máximo 15 MB.',
+    videoChoose: 'Elegir video',
+    changeFiles: 'Cambiar selección',
+    removeFile: 'Quitar archivo',
+    currentFiles: 'Archivos actuales',
+    replaceNote: 'Los archivos nuevos reemplazarán a los actuales al guardar.',
+    imageLabel: 'Imagen',
+    viewVideo: 'Ver video',
+    peopleWord: 'personas',
+    pastDateError: 'No puedes agendar ni modificar eventos pasados.',
+    agendaKicker: 'AGENDA DE EVENTOS',
+    newTitle: 'Nuevo',
+    newHighlight: 'Evento',
+    newSubtitle: 'Programa un evento dentro del calendario del gimnasio.',
     editTitle: 'Editar',
-    editHighlight: 'Actividad',
-    editSubtitle: 'Modifica los datos de la clase en el calendario.',
+    editHighlight: 'Evento',
+    editSubtitle: 'Modifica los datos del evento en el calendario.',
     closeTooltip: 'Cerrar',
     daySectionTitle: 'Selecciona el día',
-    daySectionDescription: 'Indica cuándo aparecerá la actividad en la agenda.',
-    infoSectionTitle: 'Información de la actividad',
-    infoSectionDescription: 'Define el tipo de clase y su nivel.',
-    scheduleSectionTitle: 'Horario de la clase',
+    daySectionDescription: 'Indica cuándo aparecerá el evento en la agenda.',
+    infoSectionTitle: 'Información del evento',
+    infoSectionDescription: 'Define el tipo de evento y su nivel.',
+    scheduleSectionTitle: 'Horario del evento',
     scheduleSectionDescription: 'Establece el bloque que ocupará dentro de la agenda.',
-    instructorSectionTitle: 'Instructor y disponibilidad',
-    instructorSectionDescription: 'Define quién impartirá la actividad y el cupo disponible.',
+    instructorSectionTitle: 'Responsable y cupo',
+    instructorSectionDescription: 'Define quién dirigirá el evento y el cupo disponible.',
     locationSectionTitle: 'Ubicación y notas',
-    locationSectionDescription: 'Agrega información adicional para identificar la clase.',
-    activityNameLabel: 'Nombre de Actividad',
-    activityNamePlaceholder: 'Ej. CrossFit Funcional',
+    locationSectionDescription: 'Agrega información adicional para identificar el evento.',
+    activityNameLabel: 'Nombre del evento',
+    activityNamePlaceholder: 'Ej. Torneo de CrossFit',
     categoryLabel: 'Categoría',
     selectCategoryPlaceholder: 'Seleccionar categoría...',
-    yoga: 'Yoga',
-    spinning: 'Spinning',
-    crossfit: 'CrossFit',
-    boxing: 'Boxeo',
-    pilates: 'Pilates',
-    zumba: 'Zumba',
     levelLabel: 'Nivel',
     selectLevelPlaceholder: 'Seleccionar nivel...',
     levelBeginner: 'Principiante',
     levelIntermediate: 'Intermedio',
     levelAdvanced: 'Avanzado',
-    instructorLabel: 'Instructor',
+    instructorLabel: 'Responsable',
     instructorPlaceholder: 'Ej. Marisol Reyes',
-    capacityLabel: 'Capacidad',
+    capacityLabel: 'Cupo',
     capacityPlaceholder: 'Ej. 20 personas',
+    priceLabel: 'Precio de entrada (MXN)',
+    pricePlaceholder: 'Ej. 150.00',
+    priceHint: 'Escribe 0 para un evento gratuito. Si tiene precio, el socio reserva en la app y paga al escanear su QR en recepción.',
     startTimeLabel: 'Hora de inicio',
     endTimeLabel: 'Hora de término',
     locationLabel: 'Ubicación / Aula',
@@ -580,58 +690,78 @@ const translations = {
     descriptionLabel: 'Descripción / Notas',
     descriptionPlaceholder: 'Indicaciones, material requerido o información adicional...',
     previewTitle: 'VISTA PREVIA EN LA AGENDA',
-    previewActivityPlaceholder: 'Nombre de la actividad',
+    previewActivityPlaceholder: 'Nombre del evento',
     previewDayPlaceholder: 'Día sin seleccionar',
+    downloadPosterBtn: 'Descargar anuncio PNG',
+    generatingPoster: 'Generando...',
+    posterDownloaded: 'Anuncio PNG descargado.',
     cancelBtn: 'Cancelar',
-    saveActivityBtn: 'Agendar actividad',
+    saveActivityBtn: 'Agendar evento',
     saveChangesBtn: 'Guardar cambios',
+    savingBtn: 'Guardando…',
     invalidSchedule: 'Horario inválido',
-    selectDayError: 'Selecciona el día de la actividad.',
+    selectDayError: 'Selecciona el día del evento.',
     endTimeError: 'La hora de término debe ser posterior a la hora de inicio.',
-    toastSavedTitle: 'Actividad registrada',
-    toastUpdatedTitle: 'Actividad actualizada',
-    errorTitle: 'Error',
-    toastSaved: 'La actividad fue agregada correctamente a la agenda.',
-    toastUpdated: 'Los cambios de la actividad se guardaron correctamente.'
+    toastSavedTitle: 'Evento registrado',
+    toastUpdatedTitle: 'Evento actualizado',
+    errorTitle: 'Error'
   },
   en: {
-    agendaKicker: 'ACTIVITY SCHEDULE',
+    eventDateLabel: 'Event date',
+    weekdayLabel: 'Day of the week',
+    pastEventLocked: 'This event is in the past and cannot be edited.',
+    customCategoryLabel: 'Or write a new category',
+    customCategoryPlaceholder: 'E.g. Strength competition',
+    mediaTitle: 'Images and videos',
+    mediaHint: 'The first photo is used for the downloadable PNG poster (not stored in Cloudflare). Uploaded files are deleted 7 days after the event.',
+    imagesLabel: 'Photos',
+    imagesLimit: 'Up to 3 photos, max 3 MB each.',
+    imagesChoose: 'Choose photos',
+    videoLabel: 'Video',
+    videoLimit: 'MP4 or WEBM, max 15 MB.',
+    videoChoose: 'Choose video',
+    changeFiles: 'Change selection',
+    removeFile: 'Remove file',
+    currentFiles: 'Current files',
+    replaceNote: 'New files will replace the current ones when you save.',
+    imageLabel: 'Image',
+    viewVideo: 'View video',
+    peopleWord: 'people',
+    pastDateError: 'You cannot schedule or edit past events.',
+    agendaKicker: 'EVENT SCHEDULE',
     newTitle: 'New',
-    newHighlight: 'Activity',
-    newSubtitle: 'Schedule a class in the gym calendar.',
+    newHighlight: 'Event',
+    newSubtitle: 'Schedule an event in the gym calendar.',
     editTitle: 'Edit',
-    editHighlight: 'Activity',
-    editSubtitle: 'Modify the class information in the calendar.',
+    editHighlight: 'Event',
+    editSubtitle: 'Modify the event information in the calendar.',
     closeTooltip: 'Close',
     daySectionTitle: 'Select the day',
-    daySectionDescription: 'Choose when the activity will appear in the schedule.',
-    infoSectionTitle: 'Activity information',
-    infoSectionDescription: 'Define the class type and level.',
-    scheduleSectionTitle: 'Class schedule',
+    daySectionDescription: 'Choose when the event will appear in the schedule.',
+    infoSectionTitle: 'Event information',
+    infoSectionDescription: 'Define the event type and level.',
+    scheduleSectionTitle: 'Event time',
     scheduleSectionDescription: 'Set the time block the class will occupy in the schedule.',
-    instructorSectionTitle: 'Instructor and availability',
-    instructorSectionDescription: 'Define who will teach the activity and the available capacity.',
+    instructorSectionTitle: 'Host and capacity',
+    instructorSectionDescription: 'Define who will host the event and the available capacity.',
     locationSectionTitle: 'Location and notes',
-    locationSectionDescription: 'Add additional information to identify the class.',
-    activityNameLabel: 'Activity Name',
-    activityNamePlaceholder: 'E.g. Functional CrossFit',
+    locationSectionDescription: 'Add additional information to identify the event.',
+    activityNameLabel: 'Event name',
+    activityNamePlaceholder: 'E.g. CrossFit tournament',
     categoryLabel: 'Category',
     selectCategoryPlaceholder: 'Select category...',
-    yoga: 'Yoga',
-    spinning: 'Spinning',
-    crossfit: 'CrossFit',
-    boxing: 'Boxing',
-    pilates: 'Pilates',
-    zumba: 'Zumba',
     levelLabel: 'Level',
     selectLevelPlaceholder: 'Select level...',
     levelBeginner: 'Beginner',
     levelIntermediate: 'Intermediate',
     levelAdvanced: 'Advanced',
-    instructorLabel: 'Instructor',
+    instructorLabel: 'Host',
     instructorPlaceholder: 'E.g. Marisol Reyes',
     capacityLabel: 'Capacity',
     capacityPlaceholder: 'E.g. 20 people',
+    priceLabel: 'Entry price (MXN)',
+    pricePlaceholder: 'E.g. 150.00',
+    priceHint: 'Enter 0 for a free event. Paid events are booked in the app and paid when scanning the QR at reception.',
     startTimeLabel: 'Start time',
     endTimeLabel: 'End time',
     locationLabel: 'Location / Room',
@@ -639,19 +769,21 @@ const translations = {
     descriptionLabel: 'Description / Notes',
     descriptionPlaceholder: 'Instructions, required equipment or additional information...',
     previewTitle: 'SCHEDULE PREVIEW',
-    previewActivityPlaceholder: 'Activity name',
+    previewActivityPlaceholder: 'Event name',
     previewDayPlaceholder: 'No day selected',
+    downloadPosterBtn: 'Download PNG poster',
+    generatingPoster: 'Generating...',
+    posterDownloaded: 'PNG poster downloaded.',
     cancelBtn: 'Cancel',
-    saveActivityBtn: 'Schedule activity',
+    saveActivityBtn: 'Schedule event',
     saveChangesBtn: 'Save changes',
+    savingBtn: 'Saving…',
     invalidSchedule: 'Invalid schedule',
-    selectDayError: 'Select the day of the activity.',
+    selectDayError: 'Select the day of the event.',
     endTimeError: 'The end time must be later than the start time.',
-    toastSavedTitle: 'Activity scheduled',
-    toastUpdatedTitle: 'Activity updated',
-    errorTitle: 'Error',
-    toastSaved: 'The activity was successfully added to the schedule.',
-    toastUpdated: 'The activity changes were saved successfully.'
+    toastSavedTitle: 'Event scheduled',
+    toastUpdatedTitle: 'Event updated',
+    errorTitle: 'Error'
   }
 };
 
@@ -660,157 +792,520 @@ const t = (key) => translations[settings.idioma]?.[key] || translations.es[key] 
 /* ==================== DÍAS ==================== */
 const daysEs = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const daysEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const currentDays = computed(() => (settings.idioma === 'en' ? daysEn : daysEs));
 
-const currentDays = computed(() => settings.idioma === 'en' ? daysEn : daysEs);
-
-const form = reactive({
+const emptyForm = () => ({
   id: null,
   dia: '',
+  fecha: '',
+  imagenes: [],
+  imagenes_vista: [],
+  video_url: '',
+  video_vista: '',
   nombre: '',
   categoria: '',
   nivel: '',
   instructor: '',
+  instructor_id: null,
   capacidad: null,
+  precio: 0,
   inicio: '08:00',
   fin: '09:00',
   ubicacion: '',
   descripcion: ''
 });
 
+const form = reactive(emptyForm());
+
+const pad = (n) => String(n).padStart(2, '0');
+const dateToIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayLocal = dateToIso(new Date());
+
+const customCategory = ref('');
+const pendingImages = ref([]);
+const pendingPreviews = ref([]);
+const pendingVideo = ref(null);
+const imagesInput = ref(null);
+const videoInput = ref(null);
+
+const onSavedImageError = (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  img.style.display = 'none';
+  const parent = img.parentElement;
+  if (parent && !parent.querySelector('.image-unavailable')) {
+    const span = document.createElement('span');
+    span.className = 'image-unavailable';
+    span.textContent =
+      settings.idioma === 'en' ? 'Image unavailable: check public R2 URL' : 'Imagen no disponible: revisa URL pública de R2';
+    parent.appendChild(span);
+  }
+};
+
+const isPastEvent = computed(() => Boolean(form.fecha && form.fecha < todayLocal));
+const replacing = computed(
+  () => (pendingImages.value.length > 0 && form.imagenes.length > 0) || (!!pendingVideo.value && !!form.video_url)
+);
+
+const selectDay = (index) => {
+  if (isPastEvent.value) return;
+  form.dia = daysEs[index];
+  const d = new Date();
+  const todayIndex = (d.getDay() + 6) % 7;
+  const diff = (index - todayIndex + 7) % 7;
+  d.setDate(d.getDate() + diff);
+  form.fecha = dateToIso(d);
+};
+
+const onCustomCategory = () => {
+  if (customCategory.value.trim()) form.categoria = '';
+};
+
+/* ==================== ARCHIVOS ==================== */
+const formatSize = (bytes) => {
+  if (!bytes && bytes !== 0) return '';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const revokePreviews = () => {
+  pendingPreviews.value.forEach((url) => URL.revokeObjectURL(url));
+  pendingPreviews.value = [];
+};
+
+const refreshPreviews = () => {
+  revokePreviews();
+  pendingPreviews.value = pendingImages.value.map((file) => URL.createObjectURL(file));
+};
+
+const selectImages = async (event) => {
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+  if (files.length > 3) {
+    mostrarToast(settings.idioma === 'en' ? 'Max 3 photos of 3 MB each.' : 'Máximo 3 imágenes de 3 MB cada una.', 'error');
+    event.target.value = '';
+    return;
+  }
+  for (const f of files) {
+    const check = await validateImageFile(f, { maxBytes: 3 * 1024 * 1024 });
+    if (!check.ok) {
+      mostrarToast(check.error || (settings.idioma === 'en' ? 'Invalid image file.' : 'Archivo de imagen inválido.'), 'error');
+      event.target.value = '';
+      return;
+    }
+  }
+  pendingImages.value = files;
+  refreshPreviews();
+};
+
+const removeImage = (index) => {
+  pendingImages.value = pendingImages.value.filter((_, i) => i !== index);
+  refreshPreviews();
+  if (imagesInput.value) imagesInput.value.value = '';
+};
+
+const selectVideo = async (event) => {
+  const file = event.target.files?.[0] || null;
+  if (!file) return;
+  const check = await validateVideoFile(file, { maxBytes: 15 * 1024 * 1024 });
+  if (!check.ok) {
+    mostrarToast(check.error || (settings.idioma === 'en' ? 'MP4/WEBM up to 15 MB.' : 'MP4/WEBM máximo 15 MB.'), 'error');
+    event.target.value = '';
+    return;
+  }
+  pendingVideo.value = file;
+};
+
+const removeVideo = () => {
+  pendingVideo.value = null;
+  if (videoInput.value) videoInput.value.value = '';
+};
+
+const toLocalDate = (date) => {
+  const d = new Date(date + 'T12:00:00');
+  return Number.isNaN(d.getTime()) ? '' : daysEs[(d.getDay() + 6) % 7];
+};
+
+watch(
+  () => form.fecha,
+  (date) => {
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) form.dia = toLocalDate(date);
+  }
+);
+
 const selectedDayDisplay = computed(() => {
   if (!form.dia) return '';
-
   const spanishIndex = daysEs.indexOf(form.dia);
   if (spanishIndex !== -1) return currentDays.value[spanishIndex];
-
   const englishIndex = daysEn.indexOf(form.dia);
   if (englishIndex !== -1) return currentDays.value[englishIndex];
-
   return form.dia;
 });
 
 const isEdit = computed(() => form.id !== null && form.id !== undefined);
-
-const selectedCategoryColor = computed(() => {
-  return categoryColor(form.categoria) || 'var(--color-highlight, #3b82f6)';
-});
+const effectiveCategory = computed(() => customCategory.value.trim() || form.categoria);
+const selectedCategoryColor = computed(
+  () => categoryColor(effectiveCategory.value) || '#d4d4d4'
+);
 
 const durationText = computed(() => {
   if (!form.inicio || !form.fin) return '';
-
   const [startHour = 0, startMinute = 0] = form.inicio.split(':').map(Number);
   const [endHour = 0, endMinute = 0] = form.fin.split(':').map(Number);
-
-  const minutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
-
+  const minutes = endHour * 60 + endMinute - (startHour * 60 + startMinute);
   if (minutes <= 0) return t('invalidSchedule');
-
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
-
   if (hours && remainingMinutes) return `${hours} h ${remainingMinutes} min`;
   if (hours) return `${hours} h`;
-
   return `${remainingMinutes} min`;
 });
 
-const toast = reactive({
-  show: false,
-  message: '',
-  type: 'success'
-});
+/* ==================== GENERADOR DE ANUNCIO PNG LOCAL (SIN CLOUDFLARE) ==================== */
+const cargarImagenCanvas = (src) =>
+  new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+
+const wrapLines = (ctx, text, maxWidth, maxLines = 3) => {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+      if (lines.length === maxLines - 1) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.slice(0, maxLines);
+};
+
+const roundRectPath = (ctx, x, y, w, h, r) => {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+};
+
+const descargarAnuncioPng = async () => {
+  if (generandoAnuncio.value || !form.nombre.trim()) return;
+  generandoAnuncio.value = true;
+  try {
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas no disponible.');
+
+    const accent = selectedCategoryColor.value.startsWith('#') ? selectedCategoryColor.value : '#d4d4d4';
+
+    // 1. Fondo base oscuro
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#0f111a');
+    bgGrad.addColorStop(1, '#191b2b');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Foto local del evento (o guardada si se edita)
+    const imgSrc = pendingPreviews.value[0] || form.imagenes_vista[0] || '';
+    const photo = await cargarImagenCanvas(imgSrc);
+    if (photo) {
+      const scale = Math.max(W / photo.width, H / photo.height);
+      const dw = photo.width * scale;
+      const dh = photo.height * scale;
+      ctx.drawImage(photo, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+      const overlay = ctx.createLinearGradient(0, 0, 0, H);
+      overlay.addColorStop(0, 'rgba(10,12,20,0.62)');
+      overlay.addColorStop(0.45, 'rgba(10,12,20,0.45)');
+      overlay.addColorStop(0.75, 'rgba(10,12,20,0.88)');
+      overlay.addColorStop(1, 'rgba(10,12,20,0.97)');
+      ctx.fillStyle = overlay;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const glow = ctx.createRadialGradient(W * 0.8, H * 0.18, 40, W * 0.8, H * 0.18, 560);
+      glow.addColorStop(0, accent + '44');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 3. Barra superior de acento
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, W, 14);
+
+    // 4. Encabezado (Marca + Categoría)
+    let gymName = 'SAHWA';
+    try {
+      const acc = JSON.parse(sessionStorage.getItem('gym_account') || '{}');
+      const n = (acc.usuario || acc).Nombre_Gym || (acc.usuario || acc).nombre_gym;
+      if (n) gymName = String(n).toUpperCase();
+    } catch {}
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px Inter, system-ui, sans-serif';
+    ctx.fillText(gymName, 76, 110);
+
+    if (effectiveCategory.value) {
+      const catText = catLabel(effectiveCategory.value).toUpperCase();
+      ctx.font = '800 24px Inter, system-ui, sans-serif';
+      const tw = ctx.measureText(catText).width + 52;
+      roundRectPath(ctx, W - 76 - tw, 72, tw, 52, 26);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.fillStyle = '#10121a';
+      ctx.fillText(catText, W - 76 - tw + 26, 107);
+    }
+
+    // 5. Título del evento
+    let y = photo ? 720 : 470;
+    ctx.fillStyle = accent;
+    ctx.font = '800 26px Inter, system-ui, sans-serif';
+    ctx.fillText(settings.idioma === 'en' ? 'SPECIAL EVENT' : 'EVENTO ESPECIAL', 76, y);
+    y += 78;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 84px Oswald, Inter, system-ui, sans-serif';
+    const titleLines = wrapLines(ctx, form.nombre.trim().toUpperCase(), W - 152, 3);
+    for (const ln of titleLines) {
+      ctx.fillText(ln, 76, y);
+      y += 94;
+    }
+
+    // 6. Descripción breve (si existe)
+    if (form.descripcion?.trim()) {
+      y += 8;
+      ctx.fillStyle = 'rgba(245,245,244,0.82)';
+      ctx.font = '500 30px Inter, system-ui, sans-serif';
+      const descLines = wrapLines(ctx, form.descripcion.trim(), W - 152, 2);
+      for (const ln of descLines) {
+        ctx.fillText(ln, 76, y);
+        y += 42;
+      }
+    }
+
+    // 7. Tarjeta inferior de datos clave
+    const cardY = H - 360;
+    roundRectPath(ctx, 76, cardY, W - 152, 230, 28);
+    ctx.fillStyle = 'rgba(18, 20, 32, 0.88)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.stroke();
+
+    const precioTxt = Number(form.precio) > 0
+      ? `$${Number(form.precio).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`
+      : (settings.idioma === 'en' ? 'FREE' : 'GRATIS');
+
+    const fechaTxt = `${selectedDayDisplay.value || ''} ${form.fecha || ''}`.trim();
+    const horaTxt = `${formatTime(form.inicio)} – ${formatTime(form.fin)}`;
+
+    const drawMeta = (label, val, x, my) => {
+      ctx.fillStyle = accent;
+      ctx.font = '800 20px Inter, system-ui, sans-serif';
+      ctx.fillText(label.toUpperCase(), x, my);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 30px Inter, system-ui, sans-serif';
+      ctx.fillText(String(val || '—').slice(0, 26), x, my + 40);
+    };
+
+    drawMeta(settings.idioma === 'en' ? 'Date' : 'Fecha', fechaTxt, 112, cardY + 56);
+    drawMeta(settings.idioma === 'en' ? 'Time' : 'Horario', horaTxt, 560, cardY + 56);
+    drawMeta(settings.idioma === 'en' ? 'Host' : 'Responsable', form.instructor || '—', 112, cardY + 154);
+    drawMeta(settings.idioma === 'en' ? 'Entry' : 'Entrada', `${precioTxt}${form.capacidad ? ` · ${form.capacidad} cupos` : ''}`, 560, cardY + 154);
+
+    // 8. Pie de invitación
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.font = '600 24px Inter, system-ui, sans-serif';
+    const cta = form.ubicacion
+      ? `📍 ${form.ubicacion}  ·  Reserva tu lugar desde la app`
+      : 'Reserva tu lugar desde la app y presenta tu QR en recepción';
+    ctx.fillText(cta, 76, H - 64);
+
+    // 9. Descargar PNG directo en el navegador
+    const safeName = form.nombre.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'evento';
+    const link = document.createElement('a');
+    link.download = `anuncio-${safeName}.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    mostrarToast(t('posterDownloaded'), 'success');
+  } catch (e) {
+    mostrarToast(e instanceof Error ? e.message : 'No se pudo generar el anuncio.', 'error');
+  } finally {
+    generandoAnuncio.value = false;
+  }
+};
+
+/* ==================== TOAST ==================== */
+const toast = reactive({ show: false, message: '', type: 'success' });
+let toastTimer;
 
 const mostrarToast = (message, type = 'success') => {
   toast.message = message;
   toast.type = type;
   toast.show = true;
-
-  setTimeout(() => {
-    toast.show = false;
-  }, 2500);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.show = false; }, 2800);
 };
 
 const shortDay = (day) => day.substring(0, 3).toUpperCase();
 
 const formatTime = (time) => {
   if (!time) return '';
-
   const [hours = '0', minutes = '0'] = time.split(':');
   const date = new Date();
-
   date.setHours(Number(hours), Number(minutes), 0);
-
-  return date.toLocaleTimeString(
-    settings.idioma === 'en' ? 'en-US' : 'es-MX',
-    {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    }
-  );
+  return date.toLocaleTimeString(settings.idioma === 'en' ? 'en-US' : 'es-MX', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
 };
 
+/* ==================== DATOS INICIALES ==================== */
 watch(
   () => props.initialData,
-  (newData) => {
-    if (!newData) return;
+  (d) => {
+    Object.assign(form, emptyForm());
+    pendingImages.value = [];
+    revokePreviews();
+    pendingVideo.value = null;
+    customCategory.value = '';
 
-    if (newData.id !== undefined) form.id = newData.id;
-
-    if (newData.day) {
-      const englishIndex = daysEn.indexOf(newData.day);
-
-      form.dia = englishIndex !== -1
-        ? daysEs[englishIndex]
-        : newData.day;
+    if (!d) {
+      form.fecha = todayLocal;
+      form.dia = toLocalDate(todayLocal);
+      return;
     }
 
-    if (newData.hour) form.inicio = newData.hour;
-    if (newData.fin) form.fin = newData.fin;
-    if (newData.nombre) form.nombre = newData.nombre;
-    if (newData.categoria) form.categoria = newData.categoria;
-    if (newData.nivel) form.nivel = newData.nivel;
-    if (newData.instructor) form.instructor = newData.instructor;
-    if (newData.capacidad) form.capacidad = newData.capacidad;
-    if (newData.ubicacion) form.ubicacion = newData.ubicacion;
-    if (newData.descripcion) form.descripcion = newData.descripcion;
+    const dia = String(d.dia ?? d.day ?? '').trim();
+    const ix = daysEn.findIndex((x) => x.toLowerCase() === dia.toLowerCase());
+
+    form.id = d.id ?? null;
+    form.fecha = String(d.fecha || d.fecha_evento || '');
+    form.imagenes = Array.isArray(d.imagenes) ? [...d.imagenes] : [];
+    form.imagenes_vista = Array.isArray(d.imagenes_vista) ? [...d.imagenes_vista] : [];
+    form.video_url = String(d.video_url || '');
+    form.video_vista = String(d.video_vista || '');
+    form.dia = ix >= 0 ? daysEs[ix] : dia;
+    form.nombre = String(d.nombre ?? '');
+    form.categoria = String(d.categoria ?? '');
+
+    const isKnownCategory =
+      categoryGroups.some((g) => g.items.some((c) => c.key === form.categoria)) ||
+      props.customCategories.includes(form.categoria);
+    if (form.categoria && !isKnownCategory) {
+      customCategory.value = form.categoria;
+      form.categoria = '';
+    }
+
+    form.nivel = String(d.nivel ?? '');
+    form.instructor = String(d.instructor ?? '');
+    form.instructor_id = d.instructor_id ?? null;
+    form.capacidad = d.capacidad ?? null;
+    form.precio = Number(d.precio ?? 0);
+    form.inicio = String(d.inicio ?? d.hour ?? '08:00').slice(0, 5);
+    form.fin = String(d.fin ?? '09:00').slice(0, 5);
+    form.ubicacion = String(d.ubicacion ?? '');
+    form.descripcion = String(d.descripcion ?? '');
   },
   { immediate: true }
 );
 
-const guardarActividad = () => {
-  if (!form.dia) {
-    mostrarToast(t('selectDayError'), 'error');
-    return;
+/* ==================== GUARDAR ==================== */
+const guardarActividad = async () => {
+  if (enviando.value || props.saving || generandoAnuncio.value) return;
+  if (isPastEvent.value || (form.fecha && form.fecha < todayLocal)) return mostrarToast(t('pastDateError'), 'error');
+  if (!form.fecha) {
+    return mostrarToast(settings.idioma === 'en' ? 'Select an event date.' : 'Selecciona la fecha del evento.', 'error');
   }
 
-  if (form.inicio >= form.fin) {
-    mostrarToast(t('endTimeError'), 'error');
-    return;
-  }
-
-  const validationError = props.validator
-    ? props.validator({ ...form })
-    : null;
-
-  if (validationError) {
-    mostrarToast(validationError, 'error');
-    return;
-  }
-
-  emit('save', {
+  const data = {
     ...form,
-    color: selectedCategoryColor.value
-  });
+    dia: String(form.dia).trim(),
+    nombre: String(form.nombre).trim(),
+    categoria: effectiveCategory.value.trim(),
+    nivel: String(form.nivel).trim(),
+    instructor: String(form.instructor).trim(),
+    instructor_id: form.instructor_id || null,
+    capacidad: Number(form.capacidad),
+    precio: Number(form.precio),
+    inicio: String(form.inicio).slice(0, 5),
+    fin: String(form.fin).slice(0, 5),
+    ubicacion: String(form.ubicacion ?? '').trim(),
+    descripcion: String(form.descripcion ?? '').trim(),
+    color: selectedCategoryColor.value,
+    fecha: form.fecha,
+    imagenes: form.imagenes,
+    video_url: form.video_url,
+    imagesFiles: pendingImages.value,
+    videoFile: pendingVideo.value
+  };
 
-  mostrarToast(
-    isEdit.value ? t('toastUpdated') : t('toastSaved'),
-    'success'
-  );
+  if (!daysEs.includes(data.dia)) return mostrarToast(t('selectDayError'), 'error');
 
-  setTimeout(() => {
-    emit('close');
-  }, 900);
+  const requiredOk =
+    data.nombre &&
+    data.categoria &&
+    ['Principiante', 'Intermedio', 'Avanzado', 'Todos'].includes(data.nivel) &&
+    data.instructor &&
+    Number.isInteger(data.capacidad) &&
+    data.capacidad >= 1 &&
+    data.capacidad <= 10000 &&
+    Number.isFinite(data.precio) && data.precio >= 0 && data.precio <= 999999.99 &&
+    Math.abs(Math.round(data.precio * 100) - data.precio * 100) < 0.000001;
+  if (!requiredOk) {
+    return mostrarToast(
+      settings.idioma === 'en' ? 'Complete all required fields correctly.' : 'Completa correctamente todos los campos obligatorios.',
+      'error'
+    );
+  }
+
+  const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (!timeRe.test(data.inicio) || !timeRe.test(data.fin) || data.inicio >= data.fin) {
+    return mostrarToast(t('endTimeError'), 'error');
+  }
+
+  if (
+    data.nombre.length > 150 ||
+    data.categoria.length > 60 ||
+    data.instructor.length > 150 ||
+    data.ubicacion.length > 180 ||
+    data.descripcion.length > 2000
+  ) {
+    return mostrarToast(
+      settings.idioma === 'en' ? 'A field exceeds the allowed length.' : 'Uno de los campos excede la longitud permitida.',
+      'error'
+    );
+  }
+
+  const error = typeof props.validator === 'function' ? props.validator(data) : null;
+  if (error) return mostrarToast(String(error), 'error');
+
+  // Al crear un evento nuevo, descarga automáticamente el anuncio PNG local (sin guardarlo en Cloudflare).
+  if (!isEdit.value) {
+    await descargarAnuncioPng();
+  }
+
+  emit('save', data);
 };
 
 onMounted(() => {
@@ -820,60 +1315,60 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('idioma-changed', handleLanguageChange);
+  if (toastTimer) clearTimeout(toastTimer);
+  revokePreviews();
 });
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap');
 
-* { box-sizing: border-box; }
+.activity-wrapper,
+.activity-wrapper *,
+.activity-wrapper *::before,
+.activity-wrapper *::after { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; }
 
 .activity-wrapper {
-  --hl: var(--color-highlight, #3b82f6);
-  --hl-soft: rgba(59,130,246,.1);
-  --hl-line: rgba(59,130,246,.45);
+  --hl: var(--color-highlight, #d4d4d4);
+  --hl-soft: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+  --hl-line: color-mix(in srgb, var(--ui-accent) 45%, transparent);
   --text: var(--color-texto-general, #f5f5f4);
   --card: var(--bg-cards, #111);
   --title: var(--color-titulos, #fff);
-  --field: rgba(0,0,0,.28);
-  --field-focus: rgba(0,0,0,.36);
-  --card-glass: rgba(17,17,17,.96);
-  --w3: rgba(255,255,255,.03);
-  --w4: rgba(255,255,255,.04);
-  --w5: rgba(255,255,255,.05);
-  --w6: rgba(255,255,255,.06);
-  --w8: rgba(255,255,255,.08);
-  --w10: rgba(255,255,255,.10);
-  --w14: rgba(255,255,255,.14);
-  --w18: rgba(255,255,255,.18);
-  --w25: rgba(255,255,255,.25);
-  --w35: rgba(255,255,255,.35);
-  --w50: rgba(255,255,255,.50);
-  --w65: rgba(255,255,255,.65);
-  --w85: rgba(255,255,255,.85);
+  --field: rgba(0, 0, 0, .28);
+  --field-focus: rgba(0, 0, 0, .36);
+  --card-glass: color-mix(in srgb, color-mix(in srgb, var(--ui-bg) 55%, #000) 92%, transparent);
+  --w3: rgba(255, 255, 255, .03);
+  --w4: rgba(255, 255, 255, .04);
+  --w5: rgba(255, 255, 255, .05);
+  --w6: rgba(255, 255, 255, .06);
+  --w8: rgba(255, 255, 255, .08);
+  --w14: rgba(255, 255, 255, .14);
+  --w25: rgba(255, 255, 255, .25);
+  --w65: rgba(255, 255, 255, .65);
   --line: var(--w8);
   --line-strong: var(--w14);
-  --text-2: rgba(245,245,244,.66);
-  --text-3: rgba(245,245,244,.42);
+  --text-2: color-mix(in srgb, var(--ui-title) 68%, transparent);
+  --text-3: color-mix(in srgb, var(--ui-title) 44%, transparent);
 
   position: relative;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Inter', sans-serif;
-  color: var(--color-texto-general, #f5f5f4);
+  font-family: var(--ff-font-body);
+  font-size: 0.8125rem;
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
 @supports (background: color-mix(in srgb, red 10%, transparent)) {
   .activity-wrapper {
-    --hl-soft: color-mix(in srgb, var(--hl) 11%, transparent);
+    --hl-soft: color-mix(in srgb, var(--hl) 12%, transparent);
     --hl-line: color-mix(in srgb, var(--hl) 50%, transparent);
     --field: color-mix(in srgb, var(--card) 72%, #000);
     --field-focus: color-mix(in srgb, var(--card) 62%, #000);
-    --card-glass: color-mix(in srgb, var(--card) 94%, transparent);
+    --card-glass: color-mix(in srgb, var(--card) 92%, transparent);
     --text-2: color-mix(in srgb, var(--text) 68%, transparent);
     --text-3: color-mix(in srgb, var(--text) 45%, transparent);
     --w3: color-mix(in srgb, var(--text) 3%, transparent);
@@ -881,389 +1376,255 @@ button, input, select, textarea { font: inherit; }
     --w5: color-mix(in srgb, var(--text) 5%, transparent);
     --w6: color-mix(in srgb, var(--text) 6%, transparent);
     --w8: color-mix(in srgb, var(--text) 8%, transparent);
-    --w10: color-mix(in srgb, var(--text) 10%, transparent);
     --w14: color-mix(in srgb, var(--text) 14%, transparent);
-    --w18: color-mix(in srgb, var(--text) 18%, transparent);
     --w25: color-mix(in srgb, var(--text) 25%, transparent);
-    --w35: color-mix(in srgb, var(--text) 35%, transparent);
-    --w50: color-mix(in srgb, var(--text) 50%, transparent);
     --w65: color-mix(in srgb, var(--text) 65%, transparent);
-    --w85: color-mix(in srgb, var(--text) 85%, transparent);
   }
 }
 
+/* ============ PANEL ============ */
 .activity-panel {
-  width: min(840px, 95vw);
-  max-height: 92vh;
+  width: min(700px, 94vw);
+  max-height: 88vh;
+  max-height: 88dvh;
   overflow-y: auto;
   overflow-x: hidden;
-  background: var(--card);
+  background: radial-gradient(600px 180px at 0% 0%, var(--hl-soft), transparent 70%), var(--card);
   border: 1px solid var(--line-strong);
-  border-radius: 22px;
-  box-shadow: 0 35px 100px rgba(0,0,0,.65);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 var(--w6);
   scrollbar-width: thin;
   scrollbar-color: var(--w14) transparent;
 }
-
 .activity-panel::-webkit-scrollbar { width: 6px; }
 .activity-panel::-webkit-scrollbar-track { background: transparent; }
 .activity-panel::-webkit-scrollbar-thumb { background: var(--w14); border-radius: 10px; }
 
 /* ============ HEADER ============ */
-
-.panel-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  padding: 20px 26px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: var(--card-glass);
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(16px);
-}
-
-.header-left { display: flex; align-items: center; gap: 15px; min-width: 0; }
-
-.calendar-icon {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--hl);
-  background: var(--hl-soft);
-  border: 1px solid var(--hl-line);
-  border-radius: 14px;
-}
-
-.calendar-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-.header-kicker { display: block; margin-bottom: 3px; color: var(--text-3); font-size: 10.5px; font-weight: 800; letter-spacing: 1.3px; }
-.panel-header h2 { margin: 0; color: var(--title); font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.1; text-transform: uppercase; }
+.panel-header { position: sticky; top: 0; z-index: 20; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; background: var(--card-glass); border-bottom: 1px solid var(--line); backdrop-filter: blur(18px) saturate(140%); }
+.header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.calendar-icon { width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--hl); background: linear-gradient(145deg, var(--hl-soft), transparent); border: 1px solid var(--hl-line); border-radius: 12px; }
+.calendar-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.header-kicker { display: block; margin-bottom: 2px; color: var(--hl); font-size: 0.5938rem; font-weight: 800; letter-spacing: 1.3px; }
+.panel-header h2 { margin: 0; color: var(--title); font-family: var(--ff-font-heading); font-size: 1.25rem; font-weight: 600; line-height: 1.1; text-transform: uppercase; letter-spacing: .3px; }
 .panel-header h2 span { color: var(--hl); }
-.panel-header p { margin: 5px 0 0; color: var(--text-3); font-size: 13px; }
+.panel-header p { margin: 3px 0 0; color: var(--text-3); font-size: 0.75rem; }
+.close-btn { width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--w65); background: var(--w4); border: 1px solid var(--line); border-radius: 10px; transition: .2s ease; }
+.close-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.close-btn:hover { color: var(--ui-danger); background: color-mix(in srgb, color-mix(in srgb, var(--ui-danger) 85%, #000) 9%, transparent); border-color: color-mix(in srgb, color-mix(in srgb, var(--ui-danger) 85%, #000) 30%, transparent); transform: rotate(90deg); }
 
-.close-btn {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--w65);
-  background: var(--w4);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  transition: .2s ease;
-}
+/* ============ FORM / SECCIONES ============ */
+.activity-form { padding: 2px 20px 0; }
+.form-section { margin-top: 12px; padding: 16px; background: linear-gradient(160deg, var(--w5), var(--w3)); border: 1px solid var(--line); border-radius: 14px; transition: border-color .2s ease; }
+.form-section:focus-within { border-color: var(--line-strong); }
+.section-title { margin-bottom: 14px; display: flex; align-items: center; gap: 11px; }
+.section-number { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--hl); background: var(--hl-soft); border: 1px solid var(--hl-line); border-radius: 9px; font-family: var(--ff-font-heading); font-size: 0.75rem; font-weight: 600; }
+.section-title h3 { margin: 0; color: var(--title); font-family: var(--ff-font-heading); font-size: 0.9688rem; font-weight: 600; letter-spacing: .2px; }
+.section-title p { margin: 2px 0 0; color: var(--text-3); font-size: 0.7188rem; }
 
-.close-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.close-btn:hover { color: #f87171; background: rgba(239,68,68,.09); border-color: rgba(239,68,68,.3); }
-
-/* ============ FORMULARIO ============ */
-
-.activity-form { padding: 0 26px 26px; }
-.form-section { padding: 26px 0; border-bottom: 1px solid var(--line); }
-
-.section-title { margin-bottom: 18px; display: flex; align-items: center; gap: 13px; }
-
-.section-number {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--hl);
-  background: var(--hl-soft);
-  border: 1px solid var(--hl-line);
-  border-radius: 10px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.section-title h3 { margin: 0; color: var(--title); font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 600; }
-.section-title p { margin: 3px 0 0; color: var(--text-3); font-size: 12.5px; }
-
-/* ============ DÍAS ============ */
-
-.days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-
-.day-card {
-  position: relative;
-  min-width: 0;
-  min-height: 76px;
-  padding: 11px 5px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  cursor: pointer;
-  color: var(--text-3);
-  background: var(--w3);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  transition: .2s ease;
-}
-
-.day-card > span { font-size: 11px; font-weight: 800; letter-spacing: .6px; }
-.day-card > strong { max-width: 100%; overflow: hidden; font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 500; text-overflow: ellipsis; }
-.day-card:hover { color: var(--title); border-color: var(--hl-line); background: var(--hl-soft); }
-.day-card.active { color: var(--hl); background: var(--hl-soft); border-color: var(--hl); box-shadow: 0 0 0 3px var(--hl-soft); }
-
-.day-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 16px;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  color: var(--title);
-  background: var(--hl);
-  border-radius: 50%;
-  transform: scale(.6);
-  transition: .2s ease;
-}
-
-.day-check svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.day-card.active .day-check { opacity: 1; transform: scale(1); }
+/* ============ DÍA ============ */
+.day-picker { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: end; gap: 12px; }
+.field-error { display: block; margin-top: 10px; color: var(--ui-danger); font-size: 0.75rem; }
+.days-grid { height: 42px; padding: 3px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; background: var(--field); border: 1px solid var(--line-strong); border-radius: 11px; }
+.day-card { position: relative; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-3); background: transparent; border: 1px solid transparent; border-radius: 8px; transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.day-card > span { font-size: 0.6562rem; font-weight: 800; letter-spacing: .4px; }
+.day-card > strong { display: none; }
+.day-card:hover:not(:disabled):not(.active) { color: var(--title); background: var(--w5); }
+.day-card.active { color: var(--color-texto-botones, #0a0a0a); background: var(--hl); border-color: var(--hl); box-shadow: 0 4px 12px color-mix(in srgb, var(--hl) 35%, transparent); }
+.day-card:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ============ CAMPOS ============ */
-
-.fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .field-large { grid-column: 1 / -1; }
-.field { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-
-.field label, .time-field label {
-  color: var(--text-2);
-  font-family: 'Oswald', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .6px;
-  text-transform: uppercase;
-}
-
+.field { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.field > label, .field-title, .time-field label, .custom-category > label { color: var(--text-2); font-family: var(--ff-font-heading); font-size: 0.6875rem; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; }
 .input-control, .select-control { position: relative; width: 100%; }
-
-.input-control input, .select-control select, .field textarea {
-  width: 100%;
-  outline: none;
-  color: var(--color-texto-input, var(--text));
-  background: var(--field);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
-}
-
-.input-control input { height: 50px; padding: 0 14px 0 46px; font-size: 14px; }
-.select-control select { height: 50px; padding: 0 42px 0 14px; appearance: none; -webkit-appearance: none; cursor: pointer; font-size: 14px; }
-.select-control .category-select { padding-left: 38px; }
+.input-control input, .select-control select, .field textarea { width: 100%; outline: none; color: var(--color-texto-input, var(--text)); background: var(--field); border: 1px solid var(--line-strong); border-radius: 10px; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+.input-control input { height: 42px; padding: 0 12px 0 40px; font-size: 0.8125rem; }
+.select-control select { height: 42px; padding: 0 36px 0 12px; appearance: none; -webkit-appearance: none; cursor: pointer; font-size: 0.8125rem; }
+.select-control .category-select { padding-left: 34px; }
 .select-control select option, .select-control select optgroup { color: var(--text); background: var(--card); }
 .select-control select optgroup { font-style: normal; font-weight: 700; }
-.field textarea { min-height: 92px; padding: 13px 14px; resize: vertical; font-size: 14px; line-height: 1.55; }
-
+.field textarea { min-height: 80px; padding: 11px 12px; resize: vertical; font-size: 0.8125rem; line-height: 1.5; }
 .input-control input:hover, .select-control select:hover, .field textarea:hover { border-color: var(--w25); }
-.input-control input::placeholder, .field textarea::placeholder { color: rgba(245,245,244,.28); }
-
-.field-icon { position: absolute; z-index: 2; top: 50%; left: 15px; transform: translateY(-50%); width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; color: var(--text-3); pointer-events: none; transition: color .2s; }
-.field-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.select-arrow { position: absolute; top: 50%; right: 14px; width: 17px; height: 17px; transform: translateY(-50%); fill: none; stroke: var(--text-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.category-dot { position: absolute; z-index: 2; top: 50%; left: 16px; width: 10px; height: 10px; transform: translateY(-50%); border-radius: 50%; box-shadow: 0 0 0 3px var(--w5); pointer-events: none; }
-
-.input-control input:focus, .select-control select:focus, .field textarea:focus {
-  border-color: var(--hl);
-  background: var(--field-focus);
-  box-shadow: 0 0 0 4px var(--hl-soft);
-}
-
+.input-control input::placeholder, .field textarea::placeholder { color: color-mix(in srgb, var(--ui-title) 28%, transparent); }
+.input-control input:disabled { opacity: .55; cursor: not-allowed; }
+.input-control input:focus, .select-control select:focus, .field textarea:focus { border-color: var(--hl); background: var(--field-focus); box-shadow: 0 0 0 3px var(--hl-soft); }
+.field-icon { position: absolute; z-index: 2; top: 50%; left: 13px; transform: translateY(-50%); width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; color: var(--text-3); pointer-events: none; transition: color .2s; }
+.field-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .input-control:focus-within .field-icon { color: var(--hl); }
+.select-arrow { position: absolute; top: 50%; right: 12px; width: 15px; height: 15px; transform: translateY(-50%); fill: none; stroke: var(--text-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.category-dot { position: absolute; z-index: 2; top: 50%; left: 14px; width: 9px; height: 9px; transform: translateY(-50%); border-radius: 50%; box-shadow: 0 0 0 3px var(--w5); pointer-events: none; }
+.date-input { color-scheme: dark; cursor: pointer; font-family: var(--ff-font-body); }
+.date-input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.date-input::-webkit-datetime-edit { padding: 0; }
+.custom-category { display: flex; flex-direction: column; gap: 6px; }
 
 /* ============ HORARIO ============ */
-
-.schedule-card {
-  padding: 20px 22px;
-  display: grid;
-  grid-template-columns: 1fr 150px 1fr;
-  align-items: center;
-  gap: 16px;
-  background: linear-gradient(135deg, var(--hl-soft), var(--w3));
-  border: 1px solid var(--hl-line);
-  border-radius: 16px;
-}
-
-.schedule-time { min-width: 0; display: flex; align-items: center; gap: 13px; }
-
-.time-icon { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--hl); background: var(--hl-soft); border: 1px solid var(--hl-line); border-radius: 13px; }
-.time-icon.end { color: #34d399; background: rgba(16,185,129,.09); border-color: rgba(16,185,129,.28); }
-.time-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-.time-field { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 7px; }
-
-.time-field input {
-  width: 100%;
-  height: 44px;
-  padding: 0 12px;
-  outline: none;
-  color: var(--title);
-  background: var(--field);
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 16px;
-  color-scheme: dark;
-  transition: border-color .2s, box-shadow .2s;
-}
-
-.time-field input:focus { border-color: var(--hl); box-shadow: 0 0 0 4px var(--hl-soft); }
-
-.time-connector { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.schedule-card { padding: 14px 16px; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 12px; background: linear-gradient(135deg, var(--hl-soft), var(--w3)); border: 1px solid var(--hl-line); border-radius: 12px; }
+.schedule-time { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.time-icon { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--hl); background: var(--hl-soft); border: 1px solid var(--hl-line); border-radius: 10px; }
+.time-icon.end { color: var(--ui-success); background: color-mix(in srgb, color-mix(in srgb, var(--ui-success) 75%, #000) 9%, transparent); border-color: color-mix(in srgb, color-mix(in srgb, var(--ui-success) 75%, #000) 28%, transparent); }
+.time-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.time-field { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.time-field input { width: 100%; height: 38px; padding: 0 10px; outline: none; color: var(--title); background: var(--field); border: 1px solid var(--line-strong); border-radius: 9px; font-family: var(--ff-font-heading); font-size: 0.9062rem; color-scheme: dark; transition: border-color .2s, box-shadow .2s; }
+.time-field input:focus { border-color: var(--hl); box-shadow: 0 0 0 3px var(--hl-soft); }
+.time-connector { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .time-connector span { flex: 1; height: 1px; background: var(--line-strong); }
-.time-connector strong { padding: 6px 10px; white-space: nowrap; color: var(--text-2); background: var(--w5); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; font-weight: 700; }
-.time-connector strong.invalid { color: #f87171; background: rgba(239,68,68,.09); border-color: rgba(239,68,68,.3); }
+.time-connector strong { padding: 5px 9px; white-space: nowrap; color: var(--text-2); background: var(--w5); border: 1px solid var(--line); border-radius: 20px; font-size: 0.6875rem; font-weight: 700; }
+.time-connector strong.invalid { color: var(--ui-danger); background: color-mix(in srgb, color-mix(in srgb, var(--ui-danger) 85%, #000) 9%, transparent); border-color: color-mix(in srgb, color-mix(in srgb, var(--ui-danger) 85%, #000) 30%, transparent); }
 
-/* ============ RESUMEN ============ */
+/* ============ MULTIMEDIA ============ */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.upload { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.dropzone { min-height: 64px; padding: 10px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; background: var(--field); border: 1.5px dashed var(--line-strong); border-radius: 12px; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease; }
+.dropzone:hover { border-color: var(--hl); background: var(--hl-soft); transform: translateY(-1px); }
+.upload:focus-within .dropzone { border-color: var(--hl); box-shadow: 0 0 0 3px var(--hl-soft); }
+.dropzone.filled { border-style: solid; border-color: var(--hl-line); background: var(--hl-soft); }
+.dropzone.disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+.drop-icon { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--hl); background: linear-gradient(145deg, var(--hl-soft), transparent); border: 1px solid var(--hl-line); border-radius: 11px; }
+.drop-icon svg, .file-thumb-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.drop-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.drop-text strong { color: var(--title); font-family: var(--ff-font-heading); font-size: 0.8438rem; font-weight: 500; letter-spacing: .3px; }
+.drop-text small { color: var(--text-3); font-size: 0.6875rem; line-height: 1.35; }
+.file-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.file-chip { padding: 6px 8px; display: flex; align-items: center; gap: 9px; background: var(--w4); border: 1px solid var(--line); border-radius: 10px; }
+.file-thumb { width: 34px; height: 34px; flex: none; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); }
+.file-thumb-icon { display: flex; align-items: center; justify-content: center; color: var(--hl); background: var(--hl-soft); border-color: var(--hl-line); }
+.file-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.file-info strong { overflow: hidden; color: var(--title); font-size: 0.75rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.file-info small { color: var(--text-3); font-size: 0.6875rem; }
+.file-remove { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-3); background: transparent; border: 1px solid transparent; border-radius: 7px; transition: .2s ease; }
+.file-remove svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.file-remove:hover { color: var(--ui-danger); background: color-mix(in srgb, color-mix(in srgb, var(--ui-danger) 85%, #000) 9%, transparent); border-color: color-mix(in srgb, color-mix(in srgb, var(--ui-danger) 85%, #000) 30%, transparent); }
 
-.event-summary {
-  position: relative;
-  margin-top: 24px;
-  padding: 16px 18px 16px 22px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--w3);
-  border: 1px solid var(--line);
-  border-radius: 15px;
-}
+.saved-media { margin-top: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--field); border: 1px solid var(--line); border-radius: 12px; }
+.saved-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.replace-note { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; color: var(--ui-warning); background: color-mix(in srgb, var(--ui-warning) 9%, transparent); border: 1px solid color-mix(in srgb, var(--ui-warning) 28%, transparent); border-radius: 20px; font-size: 0.6875rem; font-weight: 600; }
+.replace-note svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.media-previews { display: flex; flex-wrap: wrap; gap: 10px; }
+.media-thumb { position: relative; width: 76px; height: 76px; display: block; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 11px; text-decoration: none; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.media-thumb:hover { border-color: var(--hl); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 0, 0, .4); }
+.media-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .3s ease; }
+.media-thumb:hover img { transform: scale(1.08); }
+.media-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; background: rgba(0, 0, 0, .5); transition: opacity .2s ease; }
+.media-overlay svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.media-thumb:hover .media-overlay { opacity: 1; }
+.video-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--hl); background: linear-gradient(145deg, var(--hl-soft), var(--w3)); border-color: var(--hl-line); }
+.play-circle { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--color-texto-botones, #0a0a0a); background: var(--hl); border-radius: 50%; box-shadow: 0 5px 14px color-mix(in srgb, var(--hl) 40%, transparent); transition: transform .2s ease; }
+.play-circle svg { width: 14px; height: 14px; margin-left: 2px; fill: currentColor; }
+.video-tile:hover .play-circle { transform: scale(1.12); }
+.video-label { font-size: 0.6562rem; font-weight: 700; letter-spacing: .3px; }
+.image-unavailable { display: block; padding: 6px; font-size: 0.5938rem; line-height: 1.25; color: color-mix(in srgb, var(--ui-danger) 65%, #fff); overflow-wrap: anywhere; }
 
-.summary-color { position: absolute; top: 0; bottom: 0; left: 0; width: 4px; }
-.summary-icon { width: 42px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--hl); background: var(--hl-soft); border-radius: 12px; }
-.summary-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.summary-content { min-width: 0; flex: 1; display: flex; flex-direction: column; }
-.summary-content > span { margin-bottom: 4px; color: var(--text-3); font-size: 10.5px; font-weight: 800; letter-spacing: 1px; }
-.summary-content strong { overflow: hidden; color: var(--title); font-family: 'Oswald', sans-serif; font-size: 17px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.summary-content p { margin: 4px 0 0; overflow: hidden; color: var(--text-2); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.summary-category { padding: 7px 11px; display: flex; align-items: center; gap: 8px; color: var(--text-2); background: var(--w5); border: 1px solid var(--line); border-radius: 9px; font-size: 12px; font-weight: 700; }
-.summary-category i { width: 8px; height: 8px; border-radius: 50%; }
+/* ============ VISTA PREVIA ============ */
+.event-summary { position: relative; margin-top: 12px; padding: 14px 16px 14px 22px; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--event-color) 16%, transparent), transparent 65%), color-mix(in srgb, var(--event-color) 6%, var(--card)); border: 1px solid color-mix(in srgb, var(--event-color) 34%, transparent); border-radius: 14px; transition: border-color .25s ease, background .25s ease; }
+.summary-accent { position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: var(--event-color); box-shadow: 0 0 12px var(--event-color); transition: background .25s ease; }
+.summary-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.summary-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.summary-label { color: var(--text-3); font-size: 0.5938rem; font-weight: 800; letter-spacing: 1.1px; }
+.summary-category { padding: 4px 10px; display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); background: var(--w5); border: 1px solid var(--line); border-radius: 20px; font-size: 0.6875rem; font-weight: 700; }
+.summary-category i { width: 7px; height: 7px; border-radius: 50%; background: var(--event-color); box-shadow: 0 0 8px var(--event-color); }
+
+.poster-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--hl-line); background: var(--hl-soft); color: var(--title); font-size: 0.6875rem; font-weight: 700; cursor: pointer; transition: filter .18s ease, transform .18s ease; }
+.poster-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.poster-btn:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
+.poster-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.summary-name { display: block; margin: 8px 0 6px; overflow: hidden; color: var(--title); font-family: var(--ff-font-heading); font-size: 1.125rem; font-weight: 600; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.summary-meta { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.summary-meta li { min-width: 0; display: flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 0.75rem; }
+.summary-meta svg { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--event-color); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.summary-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ============ FOOTER ============ */
-
-.form-footer { padding-top: 22px; display: flex; align-items: center; justify-content: flex-end; gap: 11px; }
-
-.cancel-btn, .save-btn {
-  height: 48px;
-  padding: 0 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  cursor: pointer;
-  border-radius: 12px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  transition: .2s ease;
-}
-
+.form-footer { position: sticky; bottom: 0; z-index: 15; margin: 14px -20px 0; padding: 12px 20px max(12px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: flex-end; gap: 10px; background: var(--card-glass); border-top: 1px solid var(--line); backdrop-filter: blur(18px) saturate(140%); }
+.cancel-btn, .save-btn { height: 40px; padding: 0 20px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 11px; font-family: var(--ff-font-heading); font-size: 0.875rem; font-weight: 600; letter-spacing: .3px; transition: .2s ease; }
 .cancel-btn { color: var(--text-2); background: transparent; border: 1px solid var(--line-strong); }
 .cancel-btn:hover { color: var(--title); background: var(--w5); }
+.save-btn { min-width: 170px; color: var(--color-texto-botones, #0a0a0a); background: linear-gradient(135deg, var(--color-botones, #ffffff), color-mix(in srgb, var(--color-botones, #ffffff) 75%, #000)); border: 0; box-shadow: 0 8px 20px color-mix(in srgb, var(--ui-accent) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.save-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.save-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.12); }
+.save-btn:disabled { opacity: .55; cursor: not-allowed; }
 
-.save-btn {
-  min-width: 190px;
-  color: var(--color-texto-botones, #fff);
-  background: var(--color-botones, #1c4fd6);
-  border: 0;
-  box-shadow: 0 8px 22px rgba(28,79,214,.28);
-}
-
-.save-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
-.save-btn:hover { transform: translateY(-1px); filter: brightness(1.12); box-shadow: 0 12px 28px rgba(28,79,214,.38); }
-
-.close-btn:focus-visible, .day-card:focus-visible, .cancel-btn:focus-visible, .save-btn:focus-visible { outline: 2px solid var(--hl); outline-offset: 3px; }
+.close-btn:focus-visible, .day-card:focus-visible, .cancel-btn:focus-visible, .save-btn:focus-visible, .poster-btn:focus-visible, .file-remove:focus-visible, .media-thumb:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+.activity-form.is-saving .form-section, .activity-form.is-saving .event-summary, .activity-form.is-saving .cancel-btn { pointer-events: none; opacity: .76; }
+.save-spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: agenda-spin .65s linear infinite; }
+@keyframes agenda-spin { to { transform: rotate(360deg); } }
 
 /* ============ TOAST ============ */
-
-.toast-message {
-  position: fixed;
-  z-index: 6000;
-  left: 50%;
-  bottom: 26px;
-  width: max-content;
-  min-width: 290px;
-  max-width: min(420px, 92vw);
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--title);
-  transform: translateX(-50%);
-  background: var(--card);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  box-shadow: 0 20px 50px rgba(0,0,0,.55);
-  backdrop-filter: blur(15px);
-}
-
-.toast-icon { width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; color: #34d399; background: rgba(16,185,129,.12); border-radius: 10px; }
-.toast-message.error .toast-icon { color: #f87171; background: rgba(239,68,68,.12); }
-.toast-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
-.toast-message > div:last-child { display: flex; flex-direction: column; gap: 3px; }
-.toast-message strong { font-size: 14px; }
-.toast-message span { color: var(--w65); font-size: 12.5px; line-height: 1.4; }
+.toast-message { position: fixed; z-index: var(--ff-z-toast, 6000); left: 50%; bottom: calc(var(--ff-bottom-clear, 0px) + 16px); width: max-content; min-width: 260px; max-width: min(400px, 92vw); padding: 11px 14px; display: flex; align-items: center; gap: 10px; color: var(--title); transform: translateX(-50%); background: var(--card); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 18px 44px rgba(0, 0, 0, .55); backdrop-filter: blur(15px); }
+.toast-icon { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--ui-success); background: color-mix(in srgb, color-mix(in srgb, var(--ui-success) 75%, #000) 12%, transparent); border-radius: 9px; }
+.toast-message.error .toast-icon { color: var(--ui-danger); background: color-mix(in srgb, color-mix(in srgb, var(--ui-danger) 85%, #000) 12%, transparent); }
+.toast-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.toast-message > div:last-child { display: flex; flex-direction: column; gap: 2px; }
+.toast-message strong { font-size: 0.8125rem; }
+.toast-message span { color: var(--w65); font-size: 0.75rem; line-height: 1.4; }
 .toast-enter-active, .toast-leave-active { transition: opacity .25s ease, transform .25s ease; }
 .toast-enter-from, .toast-leave-to { opacity: 0; transform: translate(-50%, 10px); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *:before, *:after { transition: none !important; animation-duration: .01ms !important; }
-}
+.price-hint { color: var(--color-texto-general, #94a3b8); opacity: .75; font-size: 0.6875rem; line-height: 1.4; }
+.price-preview { margin: 4px 0 8px; font-weight: 700; color: var(--color-highlight, #f59e0b); font-size: 0.8125rem; }
 
 /* ============ RESPONSIVE ============ */
-
-@media (max-width: 760px) {
-  .schedule-card { grid-template-columns: 1fr; gap: 14px; }
-  .time-connector { padding: 0 6px; }
-  .days-grid { grid-template-columns: repeat(4, 1fr); }
+@media (prefers-reduced-motion: reduce) {
+  .activity-wrapper *, .activity-wrapper *::before, .activity-wrapper *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
-@media (max-width: 700px) {
-  .activity-panel { width: 96vw; max-height: 94vh; border-radius: 18px; }
-  .panel-header { padding: 16px 18px; }
-  .calendar-icon { width: 42px; height: 42px; }
-  .panel-header h2 { font-size: 21px; }
+/* Tablet */
+@media (max-width: 760px) {
+  .day-picker { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+
+/* Móvil */
+@media (max-width: 600px) {
+  .activity-panel { width: 96vw; max-height: 92vh; max-height: 92dvh; border-radius: 16px; }
+  .panel-header { padding: 12px 14px; }
+  .calendar-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .calendar-icon svg { width: 17px; height: 17px; }
+  .panel-header h2 { font-size: 1.125rem; }
   .panel-header p { display: none; }
+  .close-btn { width: 32px; height: 32px; }
 
-  .activity-form { padding: 0 18px 22px; }
-  .form-section { padding: 22px 0; }
+  .activity-form { padding: 0 12px; }
+  .form-section { margin-top: 10px; padding: 14px 12px; border-radius: 12px; }
+  .section-title { margin-bottom: 12px; gap: 10px; }
+  .section-title p { display: none; }
+  .section-number { width: 28px; height: 28px; font-size: 0.7188rem; }
+  .section-title h3 { font-size: 0.9375rem; }
 
-  .fields-grid { grid-template-columns: 1fr; gap: 18px; }
+  .fields-grid { grid-template-columns: 1fr; gap: 12px; }
   .field-large { grid-column: auto; }
 
   /* 16px evita el zoom automático de iOS */
-  .input-control input, .select-control select, .field textarea, .time-field input { font-size: 16px; }
-  .input-control input, .select-control select { height: 52px; }
+  .input-control input, .select-control select, .field textarea, .time-field input { font-size: 1rem; }
+  .input-control input, .select-control select { height: 44px; }
 
-  .event-summary { align-items: flex-start; }
-  .summary-category { display: none; }
+  .days-grid { height: 40px; }
+  .day-card > span { font-size: 0.625rem; letter-spacing: .2px; }
 
-  .form-footer { flex-direction: column-reverse; gap: 10px; }
-  .cancel-btn, .save-btn { width: 100%; height: 52px; }
-  .toast-message { bottom: 16px; min-width: 0; }
+  /* Inicio y fin lado a lado, duración abajo */
+  .schedule-card { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+  .schedule-time { flex-direction: column; align-items: stretch; gap: 0; }
+  .time-icon { display: none; }
+  .time-connector { grid-column: 1 / -1; order: 3; }
+
+  .media-thumb { width: 68px; height: 68px; }
+  .event-summary { padding: 12px 12px 12px 18px; }
+  .summary-name { font-size: 1rem; }
+  .summary-meta { gap: 6px 12px; }
+  .summary-meta li { font-size: 0.7188rem; }
+
+  /* Botones lado a lado, no apilados */
+  .form-footer { margin: 12px -12px 0; padding: 10px 12px; flex-direction: row; gap: 8px; }
+  .cancel-btn { flex: 0 0 auto; height: 44px; padding: 0 16px; }
+  .save-btn { flex: 1; min-width: 0; height: 44px; }
+  .toast-message { bottom: 14px; min-width: 0; }
 }
 
-@media (max-width: 420px) {
-  .days-grid { grid-template-columns: repeat(2, 1fr); }
-  .day-card { min-height: 60px; flex-direction: row; gap: 10px; justify-content: flex-start; padding: 0 14px; }
-  .day-card > span { min-width: 30px; text-align: left; }
-  .section-number { width: 30px; height: 30px; }
+/* Móvil muy pequeño */
+@media (max-width: 340px) {
+  .days-grid { height: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .day-card { height: 36px; }
 }
 </style>

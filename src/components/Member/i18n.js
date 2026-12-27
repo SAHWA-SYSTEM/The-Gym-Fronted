@@ -1,4 +1,5 @@
-export const traducciones = {
+import { traducirTabla } from '@/i18n/traducir';
+const TABLAS = {
     //idioma español
   es: {
 branchTitle: "Sucursal Principal #01",
@@ -236,3 +237,6 @@ branchTitle: "Main Branch #01",
   
 },
 };
+
+// Los demás idiomas parten del inglés y toman su texto de src/i18n/*.json.
+export const traducciones = { es: TABLAS.es, en: traducirTabla(TABLAS.es, TABLAS.en) };

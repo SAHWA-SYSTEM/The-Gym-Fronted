@@ -1,0 +1,73 @@
+/* Perfiles GYM con menú de secciones. Se carga al final: ajusta los kits anteriores. */
+.perfil-grupo { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.settings-page { padding-top: 26px; }
+
+/* Quién soy: foto, nombre y tres datos */
+.profile-summary.profile-summary { padding: 22px; box-shadow: none; }
+.profile-summary::before, .profile-top-label, .profile-identity p, .profile-divider { display: none; }
+.profile-sidebar .avatar-wrapper, .profile-sidebar .avatar-circle { width: 96px; height: 96px; border-radius: 50%; box-shadow: none; }
+.profile-sidebar .avatar-action { right: -2px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%; }
+.profile-sidebar .avatar-wrapper { margin-bottom: 14px; }
+.profile-sidebar .status-pill { padding: 4px 11px; font-size: .78rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.profile-sidebar .status-dot { box-shadow: none; }
+.profile-data-list.profile-data-list { margin-top: 16px; }
+.profile-data-list .profile-data-item span { font-size: .84rem; font-weight: 500; text-transform: none; color: var(--ui-label); }
+.profile-data-list .profile-data-item strong { font-size: .88rem; text-align: right; overflow-wrap: anywhere; }
+.profile-sidebar .sidebar-photo-btn { margin-top: 12px; font-size: .86rem; }
+
+/* Contenido */
+.settings-content :deep(.settings-card) { box-shadow: none; }
+.settings-content :deep(.card-eyebrow) { display: none; }
+[data-seccion] { scroll-margin-top: calc(var(--sh-top-h, 72px) + 14px); }
+.settings-content :deep(.card-header) { margin-bottom: 20px; }
+.settings-content :deep(.card-header h2) { font-size: 1.3rem; }
+.settings-content :deep(.card-header p) { font-size: .9rem; }
+.settings-content :deep(.input-group label) { font-size: .88rem; }
+
+/* Lo que no se puede cambiar se lee como texto, no como una casilla apagada */
+.settings-content :deep(.input-with-icon.input-with-icon:has(input:disabled)) { height: auto; min-height: 26px; grid-template-columns: minmax(0, 1fr); border: 0; background: none; box-shadow: none; opacity: 1; }
+.settings-content :deep(.input-with-icon.input-with-icon:has(input:disabled) > svg) { display: none; }
+.settings-content :deep(.input-with-icon.input-with-icon:has(input:disabled) input) { padding: 0; color: var(--ui-title); -webkit-text-fill-color: var(--ui-title); font-size: 1rem; font-weight: 600; opacity: 1; background: none; }
+.settings-content :deep(.input-group.input-group input:disabled) { height: auto; min-height: 26px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ui-title); -webkit-text-fill-color: var(--ui-title); font-size: 1rem; font-weight: 600; opacity: 1; }
+
+/* Cobro con tarjeta, facturación, huella y credencial: mismo encabezado, aire y botones que las demás tarjetas */
+.settings-content :deep(:is(.sc-eyebrow, .df-eyebrow)) { display: none; }
+.settings-content :deep(:is(.sc-head, .df-head)) { align-items: center; margin-bottom: 4px; }
+.settings-content :deep(:is(.sc-head h2, .df-head h2)) { font-size: 1.3rem; }
+.settings-content :deep(:is(.sc-head p, .df-head p)) { font-size: .9rem; }
+.settings-content :deep(:is(.sc-btn, .df-btn)) { min-height: 44px; border-color: var(--ui-border-strong); border-radius: var(--ui-radius); font-size: .92rem; font-weight: 600; }
+.settings-content :deep(:is(.sc-btn.primary, .df-btn.primary)) { border-color: transparent; background: var(--ui-primary); color: var(--ui-on-primary); }
+.settings-content :deep(:is(.sc-btn.danger, .df-btn.danger)) { color: var(--ui-danger); }
+.settings-content :deep(:is(.sc-data dt, .df-data dt)) { color: var(--ui-label); font-size: .86rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.settings-content :deep(:is(.sc-data > div, .df-data > div)) { border-color: transparent; background: color-mix(in srgb, var(--ui-text) 5%, transparent); }
+.settings-content :deep(:is(.sc-data dd small, .df-data dd small)), .settings-content :deep(:is(.sc-hint, .df-hint)), .settings-content :deep(:is(.sc-pill, .df-pill)) { font-size: .84rem; }
+
+.settings-content :deep(.df-form label) { font-size: .88rem; }
+.settings-content :deep(.df-form :is(input[type='text'], select)) { min-height: 46px; border-color: var(--ui-border-strong); border-radius: var(--ui-radius); font-size: .95rem; }
+.settings-content :deep(:is(.passkeys, .mi-cred)) { gap: 16px; padding: 26px 24px; }
+
+@media (min-width: 901px) {
+  .settings-layout { align-items: start; }
+  .profile-sidebar { position: sticky; z-index: 6; top: calc(var(--sh-top-h, 72px) + 14px); }
+  .profile-sidebar > .ff-secciones { order: -1; }
+}
+@media (max-width: 900px) {
+  /* El resumen y el menú son hijos directos de la página: así la lista desplegable acompaña hasta el final. */
+  .profile-sidebar { display: contents; }
+  [data-seccion] { scroll-margin-top: calc(var(--sh-top-h, 0px) + env(safe-area-inset-top) + 72px); }
+  .profile-summary.profile-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 16px; padding: 16px; text-align: left; }
+  .profile-sidebar .avatar-wrapper, .profile-sidebar .avatar-circle { width: 72px; height: 72px; }
+  .profile-sidebar .avatar-wrapper { margin: 0; }
+  .profile-sidebar .avatar-action { width: 28px; height: 28px; border-width: 2px; }
+  .profile-sidebar .compact-status { margin-top: 6px; }
+  .profile-sidebar .sidebar-photo-btn { display: none; }
+  .profile-data-list.profile-data-list { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ui-border); }
+  .profile-data-list .profile-data-item { display: block; padding: 0; border: 0; }
+  .profile-data-list .profile-data-item:nth-child(3):last-child { grid-column: 1 / -1; }
+  .profile-data-list .profile-data-item span { display: block; font-size: .8rem; }
+  .profile-data-list .profile-data-item strong { text-align: left; }
+}
+@media (max-width: 650px) {
+  .settings-page.settings-page { padding-top: 14px; }
+  .settings-content :deep(:is(.settings-card, .passkeys, .mi-cred)) { padding: 18px 16px; }
+}

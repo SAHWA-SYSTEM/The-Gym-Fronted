@@ -147,12 +147,12 @@ const colorGlow = computed(() => props.segmentos[0]?.color || '#3b82f6');
 
 .chart-titulo {
   display: block;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: rgba(245, 245, 244, 0.8);
+  color: color-mix(in srgb, var(--ui-title) 80%, transparent);
 }
 
 .donut-layout {
@@ -227,7 +227,7 @@ const colorGlow = computed(() => props.segmentos[0]?.color || '#3b82f6');
 .donut-swap-leave-to { opacity: 0; transform: scale(1.1); }
 
 .donut-center-value {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 1.15rem;
   font-weight: 800;
   color: #fff;
@@ -235,9 +235,9 @@ const colorGlow = computed(() => props.segmentos[0]?.color || '#3b82f6');
 }
 
 .donut-center-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 8px;
-  color: rgba(245, 245, 244, 0.55);
+  color: color-mix(in srgb, var(--ui-title) 55%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.4px;
   margin-top: 2px;
@@ -255,7 +255,7 @@ const colorGlow = computed(() => props.segmentos[0]?.color || '#3b82f6');
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
   font-size: 11.5px;
   cursor: pointer;
   padding: 4px 6px;
@@ -283,7 +283,7 @@ const colorGlow = computed(() => props.segmentos[0]?.color || '#3b82f6');
 }
 
 .legend-label {
-  color: rgba(245, 245, 244, 0.65);
+  color: color-mix(in srgb, var(--ui-title) 65%, transparent);
   font-weight: 500;
   flex-shrink: 0;
   max-width: 90px;

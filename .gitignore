@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 .DS_Store
 dist
+dist-nativo
+# Configuración de Firebase del APK (se descarga de la consola; ver scripts/verificar-firebase.mjs)
+android/app/google-services.json
 dist-ssr
 coverage
 *.local
@@ -37,3 +40,22 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Capacitor / nativo (Android y iOS ya traen su propio .gitignore; esto es respaldo)
+.gradle/
+local.properties
+*.keystore
+*.jks
+android/app/release/
+ios/App/Pods/
+ios/App/CapApp-SPM/.build/
+ios/**/xcuserdata/
+ios/**/DerivedData/
+
+# Capturas de la prueba visual (npm run ui:capturas)
+scripts/capturas-ui/salida/
+
+# Variables locales (la plantilla es .env.example)
+.env
+.env.local
+.env.*.local

@@ -4,11 +4,14 @@ export const MemberRoutes = [
     component: () => import('@/views/Member/MemberLayout.vue'),
     meta: { allowedRole: 'Member' },
     children: [
+      // /Member sin subruta mostraba una pantalla vacía (solo la cabecera): ir al dashboard.
+      { path: '', redirect: { name: 'Member-dashboard' } },
+
       // Dashboard principal del cliente
       {
         path: 'dashboard',
         name: 'Member-dashboard',
-        component: () => import('@/components/Member/Dashboard.vue'),
+        component: () => import('@/components/Member/MemberDashboard.vue'),
         meta: { allowedRole: 'Member' }
       },
 
@@ -86,7 +89,7 @@ export const MemberRoutes = [
       {
         path: 'statistics',
         name: 'member-statistics',
-        component: () => import('@/components/Member/Statistics/Statistics.vue'),
+        component: () => import('@/components/Member/Statistics/MemberStatistics.vue'),
         meta: { allowedRole: 'Member' }
       },
 
@@ -95,6 +98,12 @@ export const MemberRoutes = [
         path: 'membership',
         name: 'member-membership',
         component: () => import('@/components/Member/Payments/MembershipStatus.vue'),
+        meta: { allowedRole: 'Member' }
+      },
+      {
+        path: 'store',
+        name: 'member-store',
+        component: () => import('@/components/Member/Store/MemberProductos.vue'),
         meta: { allowedRole: 'Member' }
       },
       {
@@ -108,19 +117,19 @@ export const MemberRoutes = [
       {
         path: 'profile',
         name: 'member-profile',
-        component: () => import('@/components/Member/Componets/Profile.vue'),
+        component: () => import('@/components/Member/Profile/MemberProfile.vue'),
         meta: { allowedRole: 'Member' }
       },
       {
         path: 'settings',
         name: 'member-settings',
-        component: () => import('@/components/Member/Settings.vue'),
+        component: () => import('@/components/Member/Settings/MemberSettings.vue'),
         meta: { allowedRole: 'Member' }
       },
       {
         path: 'help',
         name: 'member-help',
-        component: () => import('@/components/Member/Componets/Help.vue'),
+        component: () => import('@/components/Member/Help/MemberHelp.vue'),
         meta: { allowedRole: 'Member' }
       }
     ]

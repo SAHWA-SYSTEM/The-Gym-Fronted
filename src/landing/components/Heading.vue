@@ -43,7 +43,7 @@ const toggleMenu = () => {
 
       <div class="auth-actions">
         <router-link to="/login" class="login-link">Iniciar sesión</router-link>
-        <router-link to="/Record" class="register-btn">Registrar Gimnasio</router-link>
+        <router-link to="/registrar-gimnasio" class="register-btn">Registrar Gimnasio</router-link>
       </div>
 
       <button class="mobile-toggle" aria-label="Abrir menú" @click="toggleMenu">
@@ -60,7 +60,7 @@ const toggleMenu = () => {
         </button>
         <div class="mobile-auth">
           <router-link to="/login" class="mobile-login" @click="isMenuOpen = false">Iniciar sesión</router-link>
-          <router-link to="/Record" class="mobile-register" @click="isMenuOpen = false">Registrar Gimnasio</router-link>
+          <router-link to="/registrar-gimnasio" class="mobile-register" @click="isMenuOpen = false">Registrar Gimnasio</router-link>
         </div>
       </div>
     </Transition>

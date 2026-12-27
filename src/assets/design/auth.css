@@ -1,0 +1,348 @@
+/* =========================================================
+   SAHWA · PANTALLAS DE ACCESO (Login, Registro, Recuperación)
+   Estructura común: fondo animado (FondoVivo) + barra superior + una sola
+   pieza con la foto y el mensaje (solo escritorio) junto al formulario.
+   Rendimiento: sin backdrop-filter ni blur; una sola animación de
+   entrada (transform/opacity) que se ejecuta una vez.
+========================================================= */
+
+.ff-auth {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--ff-text);
+  background: var(--ff-bg);
+  --ui-primary: var(--ff-primary); /* el idioma y las reglas de contraseña usan el morado de la marca */
+  font-family: var(--ff-font-body);
+  line-height: var(--ff-leading-body);
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+/* ---------- Barra superior ---------- */
+.ff-auth .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-space-4);
+  width: 100%;
+  max-width: var(--ff-container);
+  margin-inline: auto;
+  padding: var(--ff-space-4) var(--ff-gutter);
+}
+.ff-auth .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ff-space-3);
+  min-height: var(--ff-tap);
+  color: var(--ff-text);
+  text-decoration: none;
+  font-family: var(--ff-font-heading);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  border-radius: var(--ff-radius-sm);
+}
+/* Logo siempre redondo, con aro fino */
+.ff-auth .brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transition: transform 0.5s var(--ff-ease-out);
+}
+.ff-auth .brand:hover .brand-logo { transform: rotate(-8deg); }
+.ff-auth .brand-logo { flex: none; }
+.ff-auth .brand:focus-visible { outline: none; box-shadow: var(--ff-focus-ring); }
+.ff-auth .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ff-space-2);
+  min-height: var(--ff-tap);
+  padding: 0 var(--ff-space-4);
+  border: 1px solid var(--ff-border);
+  border-radius: var(--ff-radius-pill);
+  color: var(--ff-text-2);
+  font-size: var(--ff-text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.03);
+  transition: color var(--ff-dur-base) var(--ff-ease-out), border-color var(--ff-dur-base) var(--ff-ease-out), background-color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-auth .back-link svg { width: 18px; height: 18px; transition: transform var(--ff-dur-base) var(--ff-ease-out); }
+.ff-auth .back-link:hover { color: var(--ff-text); border-color: var(--ff-border-strong); background: rgba(255, 255, 255, 0.07); }
+.ff-auth .back-link:hover svg { transform: translateX(-2px); }
+.ff-auth .back-link:focus-visible { outline: none; box-shadow: var(--ff-focus-ring); }
+
+/* ---------- Contenedor principal: foto y formulario en una sola pieza ---------- */
+.ff-auth .topbar { max-width: calc(1120px + 2 * var(--ff-gutter)); }
+.ff-auth .auth-main { flex: 1; display: grid; place-items: center; width: 100%; padding: var(--ff-space-2) var(--ff-gutter) var(--ff-space-10); }
+.ff-auth .auth-layout { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 480px; }
+
+/* ---------- Foto con mensaje (escritorio) ---------- */
+.ff-auth .auth-aside { display: none; }
+.ff-auth .auth-aside h1 { margin: 0; font: 400 clamp(2.6rem, 4.2vw, 3.9rem) / 1.04 var(--ff-font-display); text-transform: uppercase; }
+.ff-auth .auth-aside h1 span { display: block; color: var(--ff-primary-ink); }
+.ff-auth .aside-description { max-width: 40ch; margin: 14px 0 0; color: color-mix(in srgb, var(--ff-primary-ink) 34%, #fff); font-size: 1.05rem; line-height: 1.55; }
+.ff-auth .features,
+.ff-auth .steps { display: grid; gap: 14px; margin-top: 26px; padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--ff-primary-ink) 28%, transparent); }
+.ff-auth .feature,
+.ff-auth .step { display: flex; align-items: center; gap: 14px; }
+.ff-auth :is(.feature, .step) strong { display: block; font-weight: 700; line-height: 1.3; }
+.ff-auth :is(.feature, .step) div > span { display: block; font-size: 0.92rem; line-height: 1.4; color: var(--ff-text-2); }
+.ff-auth .feature-icon { flex: none; color: var(--ff-primary-ink); }
+.ff-auth .feature-icon svg { display: block; width: 28px; height: 28px; }
+.ff-auth .step-number { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; font-weight: 700; background: var(--ff-primary); }
+
+/* ---------- Formulario ---------- */
+.ff-auth .auth-panel {
+  width: 100%;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.25rem) clamp(1.5rem, 1rem + 2.5vw, 2.75rem);
+  border: 1px solid var(--ff-border);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--ff-bg-raised) 92%, transparent);
+  animation: ff-auth-enter var(--ff-dur-slow) var(--ff-ease-out) both;
+}
+@media (min-width: 960px) {
+  .ff-auth .auth-layout { max-width: 1120px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+  .ff-auth .auth-aside {
+    display: flex; flex-direction: column; justify-content: flex-end; min-height: 540px; padding: clamp(28px, 3vw, 44px);
+    border-radius: 28px 0 0 28px;
+    background:
+      linear-gradient(0deg, color-mix(in srgb, var(--ff-bg) 96%, transparent) 18%, color-mix(in srgb, var(--ff-primary) 34%, color-mix(in srgb, var(--ff-bg) 62%, transparent)) 66%, color-mix(in srgb, color-mix(in srgb, var(--ff-primary) 45%, var(--ff-bg)) 48%, transparent)),
+      radial-gradient(120% 90% at 80% 0%, var(--ff-surface-3), var(--ff-bg) 70%);
+  }
+  .ff-auth .auth-layout .auth-panel { display: grid; align-items: center; border-left: 0; border-radius: 0 28px 28px 0; }
+}
+@keyframes ff-auth-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.ff-auth .form-container { display: grid; gap: var(--ff-space-6); }
+.ff-auth .form-header { display: grid; gap: var(--ff-space-1); }
+.ff-auth .form-header h2 { margin: 0; font: 800 clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem) / 1.1 var(--ff-font-body); letter-spacing: -0.035em; }
+.ff-auth .form-header p { margin: 0; color: var(--ff-text-2); }
+
+/* ---------- Campos ---------- */
+.ff-auth .auth-form { display: grid; gap: 18px; }
+.ff-auth .input-group { display: grid; gap: var(--ff-space-2); }
+.ff-auth .input-group label,
+.ff-auth .label-row label { font-size: var(--ff-text-sm); font-weight: 600; color: var(--ff-text-2); }
+.ff-auth .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ff-space-3); flex-wrap: wrap; }
+.ff-auth .forgot-link { font-size: var(--ff-text-sm); }
+/* Casilla "Equipo compartido" del login */
+.ff-auth .shared-device { display: flex; align-items: flex-start; gap: var(--ff-space-3); cursor: pointer; color: var(--ff-text-2); font-size: var(--ff-text-sm); line-height: 1.4; }
+.ff-auth .shared-device input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ff-primary); cursor: pointer; }
+.ff-auth .shared-device input:focus-visible { outline: none; box-shadow: var(--ff-focus-ring); }
+.ff-auth .shared-device span { display: grid; gap: 2px; }
+.ff-auth .shared-device strong { color: var(--ff-text); font-weight: 600; }
+.ff-auth .shared-device small { color: var(--ff-text-2); font-size: var(--ff-text-xs); }
+
+.ff-auth .cuentas { display: grid; gap: var(--ff-space-2); }
+.ff-auth .cuentas p { margin: 0; color: var(--ff-text); font-size: var(--ff-text-sm); }
+.ff-auth .cuentas button { display: grid; gap: 2px; min-height: 54px; padding: 10px var(--ff-space-4); border: 1px solid var(--ff-border); border-radius: var(--ff-radius-md); background: transparent; color: var(--ff-text); text-align: left; cursor: pointer; }
+.ff-auth .cuentas button:hover, .ff-auth .cuentas button.activa { border-color: var(--ff-primary); }
+.ff-auth .cuentas button:focus-visible { outline: none; box-shadow: var(--ff-focus-ring); }
+.ff-auth .cuentas button:disabled { cursor: wait; opacity: .7; }
+.ff-auth .cuentas span { color: var(--ff-text-2); font-size: var(--ff-text-sm); overflow-wrap: anywhere; }
+
+.ff-auth .input-wrapper { position: relative; }
+.ff-auth .input-wrapper input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 var(--ff-space-4) 0 46px;
+  border: 1px solid var(--ff-border);
+  border-radius: var(--ff-radius-md);
+  background: var(--ff-bg-raised);
+  color: var(--ff-text);
+  font: 500 var(--ff-text-base) / 1.4 var(--ff-font-body);
+  transition: border-color var(--ff-dur-base) var(--ff-ease-out), box-shadow var(--ff-dur-base) var(--ff-ease-out), background-color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-auth .input-wrapper input::placeholder { color: var(--ff-text-3); }
+.ff-auth .input-wrapper input:hover:not(:disabled) { border-color: var(--ff-border-strong); }
+.ff-auth .input-wrapper input:focus { outline: none; border-color: var(--ff-primary-hover); background: var(--ff-surface); box-shadow: var(--ff-focus-ring); }
+.ff-auth .input-wrapper input:disabled { opacity: 0.6; cursor: not-allowed; }
+.ff-auth .input-wrapper:has(.password-toggle) input { padding-right: 52px; }
+.ff-auth .input-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 20px;
+  height: 20px;
+  color: var(--ff-text-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-auth .input-wrapper:focus-within .input-icon { color: var(--ff-primary-ink); }
+.ff-auth .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: var(--ff-tap);
+  height: var(--ff-tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ff-radius-sm);
+  color: var(--ff-text-3);
+  background: transparent;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color var(--ff-dur-base) var(--ff-ease-out), background-color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-auth .password-toggle svg { width: 20px; height: 20px; }
+.ff-auth .password-toggle:hover { color: var(--ff-text); background: rgba(255, 255, 255, 0.06); }
+.ff-auth .password-toggle:focus-visible { outline: none; box-shadow: var(--ff-focus-ring); }
+
+/* ---------- Alertas ---------- */
+.ff-auth .alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ff-space-3);
+  padding: var(--ff-space-3) var(--ff-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--ff-radius-md);
+  font-size: var(--ff-text-sm);
+  line-height: 1.5;
+}
+.ff-auth .alert svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.ff-auth .alert-error { color: color-mix(in srgb, var(--ff-danger) 35%, #fff); background: var(--ff-danger-soft); border-color: color-mix(in srgb, var(--ff-danger) 35%, transparent); }
+.ff-auth .alert-success { color: color-mix(in srgb, var(--ff-success) 40%, #fff); background: var(--ff-success-soft); border-color: color-mix(in srgb, var(--ff-success) 35%, transparent); }
+
+/* ---------- Botón principal ---------- */
+.ff-auth .auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ff-space-2);
+  width: 100%;
+  --canto: 5px;
+  min-height: 56px;
+  margin-bottom: 5px;
+  padding: 0 var(--ff-space-6);
+  border: 0;
+  border-radius: 16px;
+  color: var(--ff-on-primary);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ff-primary) 90%, #fff), var(--ff-primary) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 var(--canto) 0 color-mix(in srgb, var(--ff-primary) 50%, #000);
+  font: 700 var(--ff-text-base) / 1 var(--ff-font-body);
+  cursor: pointer;
+  transition: transform var(--ff-dur-fast) var(--ff-ease-out), box-shadow var(--ff-dur-fast) var(--ff-ease-out);
+}
+.ff-auth .auth-submit svg { flex: none; width: 18px; height: 18px; transition: transform var(--ff-dur-base) var(--ff-ease-out); }
+.ff-auth .auth-submit:hover:not(:disabled) { --canto: 7px; transform: translateY(-2px); }
+.ff-auth .auth-submit:hover:not(:disabled) svg { transform: translateX(3px); }
+.ff-auth .auth-submit:active:not(:disabled) { --canto: 0px; transform: translateY(5px); }
+.ff-auth .auth-submit:focus-visible { outline: 3px solid var(--ff-primary-ink); outline-offset: 4px; }
+.ff-auth .auth-submit:disabled { --canto: 3px; color: var(--ff-text-2); background: var(--ff-surface-3); cursor: not-allowed; }
+.ff-auth .button-state { display: inline-flex; align-items: center; gap: var(--ff-space-2); }
+.ff-auth .spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ff-spin 0.7s linear infinite;
+}
+
+/* ---------- Enlaces y pie ---------- */
+.ff-auth .auth-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ff-space-2);
+  margin: 0;
+  color: var(--ff-text-3);
+  font-size: var(--ff-text-sm);
+}
+.ff-auth .auth-alt a,
+.ff-auth .forgot-link,
+.ff-auth .link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ff-primary-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--ff-dur-base) var(--ff-ease-out), text-decoration-color var(--ff-dur-base) var(--ff-ease-out);
+}
+.ff-auth .auth-alt a:hover,
+.ff-auth .forgot-link:hover,
+.ff-auth .link-btn:hover { color: var(--ff-text); text-decoration-color: currentColor; }
+.ff-auth .auth-alt a:focus-visible,
+.ff-auth .forgot-link:focus-visible,
+.ff-auth .link-btn:focus-visible { outline: none; border-radius: 4px; box-shadow: var(--ff-focus-ring); }
+
+/* Botón discreto "Instalar app" (PWA); vacío cuando no aplica */
+.ff-auth .pwa-install-slot { display: flex; flex-direction: column; align-items: center; color: var(--ff-text-2, rgba(255, 255, 255, 0.72)); }
+.ff-auth .pwa-install-slot:empty { display: none; }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 520px) {
+  .ff-auth .back-link span { display: none; }
+  .ff-auth .back-link { width: var(--ff-tap); padding: 0; justify-content: center; }
+  .ff-auth .brand span { font-size: 1.15rem; }
+  .ff-auth .auth-panel { border-radius: var(--ff-radius-lg); }
+}
+
+/* ---------- Entrada suave (una vez, transform/opacity) ---------- */
+@keyframes ff-auth-up {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ff-auth-down {
+  from { opacity: 0; transform: translate3d(0, -10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.ff-auth .topbar { animation: ff-auth-down 0.6s var(--ff-ease-out) both; }
+.ff-auth .aside-content > * { animation: ff-auth-up 0.7s var(--ff-ease-out) both; }
+.ff-auth .aside-content > :nth-child(1) { animation-delay: 80ms; }
+.ff-auth .aside-content > :nth-child(2) { animation-delay: 160ms; }
+.ff-auth .aside-content > :nth-child(3) { animation-delay: 240ms; }
+.ff-auth .aside-content > :nth-child(4) { animation-delay: 320ms; }
+.ff-auth .aside-content > :nth-child(5) { animation-delay: 400ms; }
+/* Cada fila del formulario entra tras la tarjeta */
+.ff-auth .form-header,
+.ff-auth .auth-form > *,
+.ff-auth .form-container > .auth-alt { animation: ff-auth-up 0.6s var(--ff-ease-out) both; }
+.ff-auth .form-header { animation-delay: 120ms; }
+.ff-auth .auth-form > :nth-child(1) { animation-delay: 190ms; }
+.ff-auth .auth-form > :nth-child(2) { animation-delay: 250ms; }
+.ff-auth .auth-form > :nth-child(3) { animation-delay: 310ms; }
+.ff-auth .auth-form > :nth-child(4) { animation-delay: 370ms; }
+.ff-auth .auth-form > :nth-child(n + 5) { animation-delay: 430ms; }
+.ff-auth .form-container > .auth-alt { animation-delay: 480ms; }
+/* Registro: encabezado y columnas */
+.ff-auth .register-card .header-section,
+.ff-auth .register-card .rg-grid > * { animation: ff-auth-up 0.65s var(--ff-ease-out) both; }
+.ff-auth .register-card .header-section { animation-delay: 120ms; }
+.ff-auth .register-card .rg-grid > :nth-child(1) { animation-delay: 200ms; }
+.ff-auth .register-card .rg-grid > :nth-child(2) { animation-delay: 280ms; }
+.ff-auth .register-card .rg-grid > :nth-child(3) { animation-delay: 360ms; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-auth *,
+  .ff-auth *::before { animation: none !important; }
+}
+
+/* Selector de idioma ES/EN en la barra superior de las pantallas de acceso */
+.ff-auth .topbar .auth-lang { margin-left: auto; margin-right: var(--ff-space-3, 12px); }
+@media (max-width: 480px) {
+  .ff-auth .topbar .back-link span { display: none; }
+}

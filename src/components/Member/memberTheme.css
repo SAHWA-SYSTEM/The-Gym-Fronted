@@ -1,0 +1,53 @@
+/* =========================================================
+   SAHWA · MÓDULO MEMBER · tokens compartidos
+   Una sola fuente para todas las vistas del miembro: tema oscuro con
+   acento durazno/coral. Los valores salen del tema elegido en Ajustes
+   (--color-highlight, --bg-cards, ...) y aquí solo se derivan.
+   Prefijo --m- para no chocar con los tokens de los demás roles.
+   Se declaran en :root para que también los usen los modales con Teleport.
+========================================================= */
+:root {
+  /* Acento (durazno) y acción (coral) */
+  --m-hl: var(--color-highlight, #d4d4d4);
+  --m-hl-soft: color-mix(in srgb, var(--m-hl) 13%, transparent);
+  --m-hl-mid: color-mix(in srgb, var(--m-hl) 24%, transparent);
+  --m-hl-line: color-mix(in srgb, var(--m-hl) 45%, transparent);
+  --m-action: var(--color-botones, #ffffff);
+  --m-on-action: var(--color-texto-botones, #0a0a0a);
+  --m-coral: #d4d4d4;
+
+  /* Superficies */
+  --m-bg: var(--bg-custom, #0a0a0a);
+  --m-card: var(--bg-cards, #151515);
+  --m-surface: color-mix(in srgb, var(--m-text) 5%, transparent);
+  --m-surface-2: color-mix(in srgb, var(--m-text) 9%, transparent);
+  --m-overlay: rgba(0, 0, 0, 0.72);
+
+  /* Texto */
+  --m-title: var(--color-titulos, #ffffff);
+  --m-text: var(--color-texto-general, #bdbdbd);
+  --m-text-2: color-mix(in srgb, var(--m-text) 82%, transparent);
+  --m-text-3: color-mix(in srgb, var(--m-text) 66%, transparent);
+  --m-label: var(--color-etiquetas, #ededed);
+
+  /* Bordes */
+  --m-line: color-mix(in srgb, var(--m-text) 12%, transparent);
+  --m-line-2: color-mix(in srgb, var(--m-text) 20%, transparent);
+
+  /* Estados (iguales en todo el módulo) */
+  --m-green: #34d399;
+  --m-amber: #fbbf24;
+  --m-red: #f87171;
+  --m-neutral: var(--ff-tono-neutro, #a8a2b4);
+  /* Tonos de categoría (etapas de la mascota) */
+  --m-orange: var(--ff-tono-naranja, #fb923c);
+  --m-pink: var(--ff-tono-rosa, #f472b6);
+
+  /* Forma y tipografía */
+  --m-radius: var(--app-border-radius, 20px);
+  --m-radius-sm: 12px;
+  --m-font-display: var(--ff-font-heading);
+  --m-font-body: var(--ff-font-body);
+  --m-title-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.6rem);
+  --m-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

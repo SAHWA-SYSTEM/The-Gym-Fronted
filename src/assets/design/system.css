@@ -1,0 +1,857 @@
+/* =====================================================================
+   SAHWA · SISTEMA DE DISEÑO UNIFICADO (todos los roles)
+   ---------------------------------------------------------------------
+   Un solo lugar para: paleta, tipografía, campos, botones, tarjetas,
+   tablas, modales, notificaciones y movimiento. Los colores salen del
+   tema que cada usuario elige en Configuración (--color-*, --bg-*); con
+   la paleta SAHWA como respaldo, así Propietario, Admin, Gerente,
+   Recepción y Member arrancan exactamente iguales.
+
+   Ámbito: paneles GYM (.gym-shell), panel Member (.app-wrapper) y modales
+   montados en body (.ff-layer). La landing pública no se toca.
+
+   `:not(#ff)` suma especificidad de ID (no existe ningún #ff): las reglas
+   del sistema ganan a los estilos scoped de cada componente sin usar
+   !important, para que todo se vea igual en cada pantalla.
+   ===================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* Tipografía: una familia para títulos y otra para textos */
+  --ff-font-heading: 'Oswald', 'Anton', 'Arial Narrow', sans-serif;
+  --ff-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ff-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Escala tipográfica de los paneles (en rem → la escala de Configuración la ajusta) */
+  --ui-fs-page: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);
+  --ui-fs-section: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
+  --ui-fs-body: 0.9rem;
+  --ui-fs-small: 0.78rem;
+  --ui-fs-label: 0.7rem;
+
+  /* Paleta derivada del tema activo */
+  --ui-bg: var(--bg-custom, #0a0a0a);
+  --ui-header: var(--color-heading-bg, #101010);
+  --ui-surface: var(--bg-cards, #151515);
+  --ui-surface-2: color-mix(in srgb, var(--ui-surface) 88%, #ffffff 5%);
+  --ui-table-head: var(--color-tablas, #212121);
+  --ui-primary: var(--color-botones, #ffffff);
+  --ui-on-primary: var(--color-texto-botones, #0a0a0a);
+  --ui-accent: var(--color-highlight, #d4d4d4);
+  --ui-title: var(--color-titulos, #ffffff);
+  --ui-text: var(--color-texto-general, #bdbdbd);
+  --ui-label: var(--color-etiquetas, #ededed);
+  --ui-muted: color-mix(in srgb, var(--ui-text) 72%, transparent);
+  --ui-border: color-mix(in srgb, var(--ui-text) 14%, transparent);
+  --ui-border-strong: color-mix(in srgb, var(--ui-text) 26%, transparent);
+  --ui-input: color-mix(in srgb, var(--ui-bg) 75%, #000000 25%);
+  /* Estados: no son de marca, salen de tokens.css (--ff-*) para tener una sola fuente. */
+  --ui-success: var(--ff-success, #34d399);
+  --ui-warning: var(--ff-warning, #fbbf24);
+  --ui-danger: var(--ff-danger, #f87171);
+  /* Tono informativo (KPIs, estados "Cambio"); antes no existía y los usos caían en blanco. */
+  --ui-info: var(--ff-info, #60a5fa);
+
+  /* Formas y movimiento */
+  --ui-radius: clamp(8px, calc(var(--app-border-radius, 16px) * 0.6), 16px);
+  --ui-radius-lg: var(--app-border-radius, 16px);
+  --ui-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --ui-ring: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 35%, transparent);
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-dur: 0.2s;
+}
+
+/* Tipografía elegida en Configuración */
+html[data-ui-font="moderna"] { --ff-font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif; }
+html[data-ui-font="impacto"] { --ff-font-heading: 'Anton', 'Oswald', 'Arial Narrow', sans-serif; }
+html[data-ui-font="sistema"] {
+  --ff-font-heading: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ff-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ---------- 2. Animaciones desactivadas (Configuración → Animaciones) ---------- */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="off"] { scroll-behavior: auto !important; }
+/* Los indicadores de carga siguen girando: comunican estado, no son decoración. */
+html[data-motion="off"] :is(.ff-spinner, .spinner, .loader, .loading-spinner, .btn-spinner, .spin, .ff-ui-btn__spinner, .estado-vista__spinner, .c-spinner) {
+  animation-duration: 0.8s !important;
+  animation-iteration-count: infinite !important;
+}
+
+/* ---------- 3. Base de los paneles ---------- */
+:is(.gym-shell, .app-wrapper, .ff-layer) {
+  font-family: var(--ff-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(code, kbd, samp, pre) { font-family: var(--ff-font-mono); }
+
+/* ---------- 4. Títulos: misma familia y escala en todas las pantallas ---------- */
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(h1, h2, h3):not(#ff) {
+  font-family: var(--ff-font-heading);
+  letter-spacing: 0.01em;
+}
+/* Título de página */
+:is(.gym-shell .sh-main, .app-wrapper .main-content-wrapper) h1:not(#ff):not(.ff-keep) {
+  font-size: var(--ui-fs-page);
+  font-weight: 600;
+  line-height: 1.08;
+  text-transform: uppercase;
+  color: var(--ui-title);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.panel-header h2, .section-header h2, .form-panel h2, .card-title, .section-title h2):not(#ff) {
+  font-size: var(--ui-fs-section);
+  font-weight: 600;
+  color: var(--ui-title);
+}
+
+/* ---------- 5. Campos (un solo cuadro y un solo anillo de foco) ---------- */
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):not(#ff) {
+  font-family: var(--ff-font-body);
+  border-radius: var(--ui-radius);
+  transition: border-color var(--ui-dur) var(--ui-ease), box-shadow var(--ui-dur) var(--ui-ease);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):not(#ff):focus {
+  outline: none;
+  border-color: var(--ui-accent);
+  box-shadow: var(--ui-ring);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(input, select, textarea):not(#ff):disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Controles embebidos en contenedores compuestos (.ff-field-box y wrappers con marco propio):
+   el borde, fondo, radio y anillo de foco pertenecen SOLO al contenedor exterior — cero doble cuadro. */
+:is(.gym-shell, .app-wrapper, .ff-layer)
+:is(
+  .ff-field-box,
+  .amount-box, .cash-input, .pay-search-bar,
+  .ng-input, .rcpt-box, .amenity-tag-pill,
+  .coord-field, .cp-esp, .pf-measure > div,
+  .metric-input, .cc-stepper-box, .select-box, .tp-search
+)
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):not(#ff):not(#emb),
+:is(.gym-shell, .app-wrapper, .ff-layer)
+:is(
+  .ff-field-box,
+  .amount-box, .cash-input, .pay-search-bar,
+  .ng-input, .rcpt-box, .amenity-tag-pill,
+  .coord-field, .cp-esp, .pf-measure > div,
+  .metric-input, .cc-stepper-box, .select-box, .tp-search
+)
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):not(#ff):not(#emb):is(:hover, :focus, :focus-visible),
+.app-wrapper .search-box :is(input, select):not(#ff):not(#emb),
+.app-wrapper .search-box :is(input, select):not(#ff):not(#emb):is(:hover, :focus, :focus-visible) {
+  border: 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  min-height: 0;
+}
+
+/* Foco único accesible en contenedores compuestos que no lo definían en su estilo local */
+:is(.gym-shell, .app-wrapper, .ff-layer)
+:is(.ff-field-box, .select-box, .cp-esp, .cash-input, .amenity-tag-pill, .coord-field):not(#ff):focus-within {
+  border-color: var(--ui-accent);
+  box-shadow: var(--ui-ring);
+}
+
+/* Validación en vivo (useLiveValidation): borde por estado y mensaje bajo el campo.
+   En controles embebidos, el borde y anillo se aplican al contenedor exterior vía :has(). */
+:is(input, select, textarea).lv-invalid:not(#ff):not(#lv) { border-color: var(--ui-danger, #f87171) !important; }
+:is(input, select, textarea).lv-invalid:not(#ff):not(#lv):focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-danger, #f87171) 28%, transparent) !important; }
+:is(input, select, textarea).lv-valid:not(#ff):not(#lv) { border-color: color-mix(in srgb, var(--ui-success, #34d399) 70%, transparent) !important; }
+
+:is(.ff-field-box, .amount-box, .cash-input, .pay-search-bar, .ng-input, .rcpt-box, .amenity-tag-pill, .coord-field, .cp-esp, .pf-measure > div, .metric-input, .cc-stepper-box, .select-box, .tp-search)
+:is(input, select, textarea):is(.lv-invalid, .lv-valid):not(#ff):not(#lv):not(#emb) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+:is(.ff-field-box, .amount-box, .cash-input, .pay-search-bar, .ng-input, .rcpt-box, .amenity-tag-pill, .coord-field, .cp-esp, .pf-measure > div, .metric-input, .cc-stepper-box, .select-box, .tp-search):has(:is(input, select, textarea).lv-invalid):not(#ff):not(#lv) {
+  border-color: var(--ui-danger, #f87171) !important;
+}
+:is(.ff-field-box, .amount-box, .cash-input, .pay-search-bar, .ng-input, .rcpt-box, .amenity-tag-pill, .coord-field, .cp-esp, .pf-measure > div, .metric-input, .cc-stepper-box, .select-box, .tp-search):has(:is(input, select, textarea).lv-invalid:focus):not(#ff):not(#lv) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-danger, #f87171) 28%, transparent) !important;
+}
+:is(.ff-field-box, .amount-box, .cash-input, .pay-search-bar, .ng-input, .rcpt-box, .amenity-tag-pill, .coord-field, .cp-esp, .pf-measure > div, .metric-input, .cc-stepper-box, .select-box, .tp-search):has(:is(input, select, textarea).lv-valid):not(#ff):not(#lv) {
+  border-color: color-mix(in srgb, var(--ui-success, #34d399) 70%, transparent) !important;
+}
+.lv-msg { display: flex; align-items: flex-start; gap: 5px; margin-top: 5px; color: var(--ui-danger, #f87171); font-size: .78rem; font-weight: 500; line-height: 1.35; animation: lv-in .18s ease both; }
+.lv-msg::before { content: "!"; display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; margin-top: 1px; border-radius: 50%; background: var(--ui-danger, #f87171); color: #fff; font-size: .62rem; font-weight: 800; }
+.lv-hint { display: block; margin-top: 4px; color: var(--ui-muted, #9a9a9a); font-size: .76rem; line-height: 1.35; }
+@keyframes lv-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 6. Botones ---------- */
+:is(.gym-shell, .app-wrapper, .ff-layer) button:not(#ff) { font-family: var(--ff-font-body); }
+
+/* Primario */
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.btn-primary, .btn-primary-modal, .btn-primary-action, .btn-save, .save-button, .btn-bulk:not(:has(> .btn-bulk-icon)), .new-promo-btn, .btn-modal.primary, .btn.primary, .btn-send, .confirm-btn.accept):not(#ff) {
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius);
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  font-weight: 600;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--ui-primary) 28%, transparent);
+  transition: transform var(--ui-dur) var(--ui-ease), filter var(--ui-dur) var(--ui-ease), box-shadow var(--ui-dur) var(--ui-ease);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.btn-primary, .btn-primary-modal, .btn-primary-action, .btn-save, .save-button, .btn-bulk:not(:has(> .btn-bulk-icon)), .new-promo-btn, .btn-modal.primary, .btn.primary, .btn-send, .confirm-btn.accept):not(#ff):hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* El texto interno de un botón primario hereda su color: nunca neón sobre el acento */
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.btn-primary, .btn-primary-modal, .btn-primary-action, .btn-save, .save-button, .btn-bulk:not(:has(> .btn-bulk-icon)), .new-promo-btn, .btn-modal.primary, .btn.primary, .btn-send, .confirm-btn.accept):not(#ff) :is(span:not(.btn-spinner):not(.spinner), strong, small, b, em) {
+  color: inherit;
+}
+
+/* Tarjeta de acción secundaria (Corte de caja, Ver desglose, Correo masivo…):
+   superficie neutra, borde sutil, icono con acento suave y texto principal claro */
+:is(.gym-shell, .app-wrapper, .ff-layer) .btn-bulk:has(> .btn-bulk-icon):not(#ff) {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 7px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-title);
+  font-weight: 600;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease), transform var(--ui-dur) var(--ui-ease);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) .btn-bulk:has(> .btn-bulk-icon):not(#ff):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-border-strong));
+  background: var(--ui-surface-2);
+  transform: translateY(-1px);
+  filter: none;
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) .btn-bulk:not(#ff) > .btn-bulk-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--ui-radius) * 0.75);
+  background: color-mix(in srgb, var(--ui-accent) 14%, transparent);
+  color: var(--ui-accent);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) .btn-bulk:not(#ff) .btn-text-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.15;
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) .btn-bulk:not(#ff) .btn-label {
+  color: var(--ui-muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) .btn-bulk:not(#ff) .highlight-text-custom {
+  color: var(--ui-title);
+  font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+/* Secundario / fantasma */
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.btn-ghost, .btn-secondary, .btn-secondary-modal, .btn-modal.secondary, .btn.ghost, .btn.secondary):not(#ff) {
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-title);
+  font-weight: 600;
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.btn-ghost, .btn-secondary, .btn-secondary-modal, .btn-modal.secondary, .btn.ghost, .btn.secondary):not(#ff):hover:not(:disabled) {
+  border-color: var(--ui-accent);
+  background: color-mix(in srgb, var(--ui-accent) 8%, transparent);
+}
+
+/* Peligro */
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.btn-danger, .btn-modal.danger, .btn.danger):not(#ff) {
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius);
+  background: var(--ui-danger);
+  color: #1b0b0b;
+  font-weight: 700;
+}
+
+/* Botones de icono de tablas */
+:is(.gym-shell, .app-wrapper, .ff-layer) .icon-btn:not(#ff) {
+  border-radius: calc(var(--ui-radius) * 0.75);
+}
+
+/* ---------- 7. Tarjetas ---------- */
+:is(.gym-shell, .app-wrapper) :is(.stat-card, .kpi-card, .form-panel, .settings-card, .table-container):not(#ff) {
+  border-radius: var(--ui-radius-lg);
+}
+
+/* ---------- 8. Tablas ---------- */
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.user-table, .gym-table):not(#ff) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-fs-body);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.user-table, .gym-table):not(#ff) th {
+  padding: 13px 16px;
+  background: color-mix(in srgb, var(--ui-table-head) 70%, transparent);
+  color: var(--ui-muted);
+  font-family: var(--ff-font-body);
+  font-size: var(--ui-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.user-table, .gym-table):not(#ff) td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--ui-border);
+  color: var(--ui-text);
+}
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.user-table, .gym-table):not(#ff) tbody tr { transition: background-color var(--ui-dur) ease; }
+:is(.gym-shell, .app-wrapper, .ff-layer) :is(.user-table, .gym-table):not(#ff) tbody tr:hover { background: color-mix(in srgb, var(--ui-accent) 5%, transparent); }
+
+/* Insignias de estado */
+:is(.gym-shell, .app-wrapper, .ff-layer) .status-badge:not(#ff) {
+  border-radius: 999px;
+  font-size: var(--ui-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 9. Modales: una sola estructura visual ----------
+   Fondo, panel, encabezado, botón cerrar, campos, chips, pie fijo y
+   barras de desplazamiento iguales en todos los modales del sistema.
+   Solo colores y espaciado: los anchos y la lógica de cada modal se respetan. */
+.ff-layer:not(#ff) {
+  background: color-mix(in srgb, #05040a 72%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--ui-text);
+}
+.ff-layer > :not(.ff-free):not(#ff) {
+  border-radius: var(--ui-radius-lg);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+/* Panel */
+.ff-layer > :is(.modal-container, .rep-modal, .custom-modal-card, .confirm-card, .dialog, .gpc-sheet, .reactivate-window, .rate-modal, .modal-shell, .cal-modal, .modal-content, .qr-modal, .photo-options-modal, .evpay-window, .confirm-box, .ng-modal, .cash-panel, .form-panel, .mail-panel, .branch-modal, .register-page-modal):not(#ff),
+.ff-layer > .gh-overlay > :first-child:not(#ff) {
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  background-image: none;
+  color: var(--ui-text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Encabezado: título, subtítulo y cerrar bien alineados */
+.ff-layer :is(.modal-header, .panel-header, .mail-header, .cash-head, .rep-head, .dialog-header, .modal-head, .branch-modal > header):not(#ff) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom-color: var(--ui-border);
+}
+.ff-layer :is(.modal-header, .panel-header, .mail-header, .cash-head, .rep-head, .dialog-header, .modal-head, .branch-modal > header):not(#ff) :is(h2, h3) {
+  margin: 0;
+  color: var(--ui-title);
+  font-size: var(--ui-fs-section);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.ff-layer :is(.form-subtitle, .modal-subtitle, .modal-subtext, .cash-range):not(#ff) {
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-small);
+  line-height: 1.5;
+}
+/* El encabezado se queda arriba al desplazar los modales de cuerpo largo */
+
+/* Botón cerrar (×) */
+.ff-layer :is(.close-btn, .close-x, .rep-close, .modal-close-btn, .modal-close, .dialog-close, .close-button, .rate-close, .cash-close, .branch-close, .gh-close, .ng-close, .gpc-close, .ns-close, .ffm-close):not(#ff) {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: calc(var(--ui-radius) * 0.8);
+  background: transparent;
+  color: var(--ui-muted);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease), border-color var(--ui-dur) var(--ui-ease);
+}
+.ff-layer :is(.close-btn, .close-x, .rep-close, .modal-close-btn, .modal-close, .dialog-close, .close-button, .rate-close, .cash-close, .branch-close, .gh-close, .ng-close, .gpc-close, .ns-close, .ffm-close):not(#ff):hover {
+  border-color: var(--ui-border-strong);
+  background: color-mix(in srgb, var(--ui-text) 8%, transparent);
+  color: var(--ui-title);
+  transform: none;
+}
+.ff-layer :is(.close-btn, .close-x, .rep-close, .modal-close-btn, .modal-close, .dialog-close, .close-button, .rate-close, .cash-close, .branch-close, .gh-close, .ng-close, .gpc-close, .ns-close, .ffm-close):not(#ff) svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Campos: misma altura, borde, texto y foco en todos los formularios */
+.ff-layer :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select):not(.rcpt-input, .chip-input, .ff-free):not(#ff) {
+  min-height: 44px;
+}
+.ff-layer :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select, textarea):not(#ff) {
+  border-color: var(--ui-border-strong);
+  color: var(--ui-title);
+  caret-color: var(--ui-accent);
+}
+.ff-layer :is(input, select, textarea):not(#ff):hover:not(:focus):not(:disabled) {
+  border-color: color-mix(in srgb, var(--ui-text) 36%, transparent);
+}
+.ff-layer :is(input, select, textarea):not(#ff)::placeholder {
+  color: color-mix(in srgb, var(--ui-text) 50%, transparent);
+  opacity: 1;
+}
+.ff-layer select:not(#ff) option { background: var(--ui-surface); color: var(--ui-title); }
+.ff-layer :is(.input-group, .field-block, .form-group) > label:not(#ff) {
+  color: var(--ui-label);
+}
+
+/* Chips y selectores segmentados */
+.ff-layer :is(button.chip, .period-tab, button.tab, .view-switch-btn, .seg-btn, .day-chip, .filter-chip):not(#ff) {
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-muted);
+  font-weight: 600;
+  transition: color var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease), border-color var(--ui-dur) var(--ui-ease);
+}
+.ff-layer :is(button.chip, .period-tab, button.tab, .view-switch-btn, .seg-btn, .day-chip, .filter-chip):not(#ff):hover:not(:disabled) {
+  border-color: var(--ui-border-strong);
+  color: var(--ui-title);
+}
+.ff-layer :is(button.chip, .period-tab, button.tab, .view-switch-btn, .seg-btn, .day-chip, .filter-chip):is(.active, .selected, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]):not(#ff) {
+  border-color: color-mix(in srgb, var(--ui-primary) 70%, transparent);
+  background: color-mix(in srgb, var(--ui-primary) 16%, transparent);
+  color: var(--ui-title);
+}
+
+.ff-layer :is(.tabs, .mobile-view-switcher, .segmented, .period-tabs) > :is(button.tab, .view-switch-btn, .seg-btn):not(#ff) {
+  border-color: transparent;
+  border-radius: calc(var(--ui-radius) * 0.7);
+}
+.ff-layer :is(.tabs, .mobile-view-switcher, .segmented):not(#ff) {
+  border: 1px solid var(--ui-border);
+  background: var(--ui-input);
+}
+
+/* Pie de acciones: en el flujo normal (nunca encimado sobre los campos),
+   botones en una fila horizontal */
+.ff-layer :is(.modal-actions, .modal-footer, .modal-buttons, .form-actions, .dialog-actions, .confirm-actions, .actions-footer):not(#ff) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ui-border);
+}
+.ff-layer :is(.modal-actions, .modal-footer, .modal-buttons, .form-actions, .dialog-actions, .confirm-actions, .actions-footer):not(#ff) > button {
+  min-height: 44px;
+  padding-inline: 18px;
+}
+
+/* Estructura estricta de modal (.ffm): encabezado fijo, cuerpo con scroll
+   independiente y pie fijo con los botones en una fila. */
+.ff-layer .ffm:not(#ff) {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 6%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    0 28px 64px rgba(0, 0, 0, 0.5);
+}
+.ff-layer .ffm-head:not(#ff) {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--ui-border);
+  background: color-mix(in srgb, var(--ui-text) 3%, var(--ui-surface));
+  text-align: left;
+}
+.ff-layer .ffm-icon:not(#ff) {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 26%, transparent);
+  border-radius: calc(var(--ui-radius) * 0.9);
+  background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+  color: var(--ui-accent);
+}
+.ff-layer .ffm-icon:not(#ff) svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ff-layer .ffm-titles:not(#ff) { flex: 1; min-width: 0; }
+.ff-layer .ffm-titles:not(#ff) :is(h2, h3) {
+  margin: 0;
+  color: var(--ui-title);
+  font-size: var(--ui-fs-section);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+.ff-layer .ffm-sub:not(#ff) {
+  margin: 3px 0 0;
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-small);
+  line-height: 1.45;
+}
+.ff-layer .ffm-body:not(#ff) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 22px 22px;
+}
+.ff-layer .ffm-foot:not(#ff) {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 22px;
+  border-top: 1px solid var(--ui-border);
+  background: color-mix(in srgb, var(--ui-text) 3%, var(--ui-surface));
+}
+.ff-layer .ffm-foot:not(#ff) > button {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 20px;
+  white-space: nowrap;
+}
+/* Secciones del cuerpo separadas por una línea, no por cajas */
+.ff-layer .ffm-section:not(#ff) + .ffm-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--ui-border); }
+.ff-layer .ffm-section-title:not(#ff) {
+  margin: 0 0 12px;
+  color: var(--ui-muted);
+  font-family: var(--ff-font-body);
+  font-size: var(--ui-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media (max-width: 560px) {
+  .ff-layer .ffm-head:not(#ff) { padding: 14px 16px 12px; }
+  .ff-layer .ffm-body:not(#ff) { padding: 16px; }
+  .ff-layer .ffm-foot:not(#ff) { padding: 12px 16px; flex-wrap: wrap; }
+  .ff-layer .ffm-foot:not(#ff) > button { flex: 1 1 130px; padding: 0 12px; white-space: normal; }
+}
+
+/* Los modales de perfil (encabezado + cuerpo) también separan el scroll del encabezado */
+.ff-layer > .modal-container:not(#ff) {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+.ff-layer > .modal-container:not(#ff) > .modal-header { flex-shrink: 0; position: static; }
+.ff-layer > .modal-container:not(.modal-flow):not(#ff) > .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Misma regla para cualquier modal cuya caja tenga un cuerpo reconocible como hijo
+   directo: la caja es una columna sin scroll propio, encabezado y pie quedan fijos
+   (flex-shrink: 0) y solo el cuerpo se desplaza. Así nunca se corta por abajo ni
+   el botón de guardar queda fuera de la pantalla. .modal-flow / .ff-free = excluir. */
+.ff-layer > :not(.ff-free):not(.modal-flow):has(> :is(.modal-body, .dialog-body, .panel-body, .form-body, .cash-body, .access-body, .evpay-body, .react-body, .rep-scroll, .receipt-viewport, .ffm-body)):not(#ff) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ff-layer > :not(.ff-free):not(.modal-flow):has(> :is(.modal-body, .dialog-body, .panel-body, .form-body, .cash-body, .access-body, .evpay-body, .react-body, .rep-scroll, .receipt-viewport, .ffm-body)):not(#ff) > * {
+  flex-shrink: 0;
+}
+.ff-layer > :not(.ff-free):not(.modal-flow):not(#ff) > :is(.modal-body, .dialog-body, .panel-body, .form-body, .cash-body, .access-body, .evpay-body, .react-body, .rep-scroll, .receipt-viewport, .ffm-body):not(#ff) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Elevación real del panel */
+.ff-layer > :not(.ff-free):not(.ffm):not(#ff) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 5%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    0 28px 64px rgba(0, 0, 0, 0.5);
+}
+
+/* Bloques internos: sin cajas dentro de cajas */
+.ff-layer :is(.form-section, .section):not(#ff) {
+  box-shadow: none;
+}
+
+/* Barras de desplazamiento delgadas e integradas al tema (modales y paneles).
+   :where() → un componente que oculta su barra (scrollbar-width: none) la sigue ocultando. */
+:where(.ff-layer, .gym-shell, .app-wrapper),
+:where(.ff-layer, .gym-shell, .app-wrapper) * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ui-text) 24%, transparent) transparent;
+}
+:where(.ff-layer, .gym-shell, .app-wrapper) ::-webkit-scrollbar { width: 6px; height: 6px; }
+:where(.ff-layer, .gym-shell, .app-wrapper) ::-webkit-scrollbar-track { background: transparent; }
+:where(.ff-layer, .gym-shell, .app-wrapper) ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-text) 24%, transparent);
+}
+:where(.ff-layer, .gym-shell, .app-wrapper) ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ui-accent) 45%, transparent); }
+
+/* ---------- 9b. Bitácoras (asistencia, ingresos, auditoría, historial…) ----------
+   Las vistas de bitácora llevan .ff-log en su <main>. Jerarquía de encabezado,
+   KPIs proporcionados, tablas limpias y estados vacíos claros con el tema activo. */
+.gym-shell .ff-log:not(#ff) { color: var(--ui-text); }
+
+/* Encabezado */
+.gym-shell .ff-log > .header-section:not(#ff) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.gym-shell .ff-log .title-wrapper:not(#ff) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gym-shell .ff-log .main-title:not(#ff) { margin: 0; }
+.gym-shell .ff-log .main-title:not(#ff) .highlight { color: var(--ui-accent); }
+.gym-shell .ff-log .title-underline:not(#ff) {
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--ui-primary);
+}
+.gym-shell .ff-log .main-subtitle:not(#ff) {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-body);
+  line-height: 1.55;
+}
+
+/* Filtros de la barra de acciones */
+.gym-shell .ff-log .actions-bar:not(#ff) { gap: 10px; }
+.gym-shell .ff-log .actions-bar:not(#ff) :is(.search-input, .status-select, .date-input, input[type="month"], input[type="date"]) {
+  min-height: 44px;
+  border: 1px solid var(--ui-border-strong);
+  background-color: var(--ui-surface);
+  color: var(--ui-title);
+}
+
+/* KPIs */
+.gym-shell .ff-log .stats-row:not(#ff) {
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.gym-shell .ff-log .stat-card:not(#ff) {
+  min-height: 104px;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 18px 18px 16px 20px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  box-shadow: none;
+  text-align: left;
+}
+.gym-shell .ff-log .stat-card:not(#ff)::before {
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+}
+.gym-shell .ff-log .stat-card.active:not(#ff) {
+  border-color: color-mix(in srgb, var(--tone, var(--ui-accent)) 60%, transparent);
+  background: color-mix(in srgb, var(--tone, var(--ui-accent)) 8%, var(--ui-surface));
+}
+.gym-shell .ff-log .stat-card:not(#ff) .stat-value {
+  color: var(--ui-title);
+  font-family: var(--ff-font-heading);
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.gym-shell .ff-log .stat-card:not(#ff) .stat-label {
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gym-shell .ff-log .stat-card:not(#ff) .stat-sub { font-size: var(--ui-fs-small); }
+
+/* Barra de mes y tablas */
+.gym-shell .ff-log :is(.month-bar, .table-container, .user-card, .chart-card, .panel, .card):not(#ff) {
+  border-color: var(--ui-border);
+  background-color: var(--ui-surface);
+  box-shadow: none;
+}
+.gym-shell .ff-log .table-container:not(#ff) { border-radius: var(--ui-radius-lg); }
+.gym-shell .ff-log .table-container:not(#ff)::before { display: none; }
+.gym-shell .ff-log .user-table:not(#ff) td { vertical-align: middle; }
+.gym-shell .ff-log .table-footer:not(#ff) {
+  padding: 12px 16px;
+  border-top: 1px solid var(--ui-border);
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-small);
+}
+
+/* Estados vacíos */
+.gym-shell .ff-log :is(.empty-state, .empty-state-mobile):not(#ff),
+.ff-layer :is(.empty-state, .empty):not(#ff) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 44px 20px;
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-body);
+  line-height: 1.55;
+  text-align: center;
+}
+.gym-shell .ff-log :is(.empty-state, .empty-state-mobile):not(#ff) > span { max-width: 46ch; }
+.gym-shell .ff-log :is(.empty-state, .empty-state-mobile):not(#ff) > svg {
+  width: 52px;
+  height: 52px;
+  padding: 13px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ui-text) 7%, transparent);
+  color: var(--ui-muted);
+  opacity: 1;
+}
+.gym-shell .ff-log .empty-state-mobile:not(#ff) {
+  border: 1px dashed var(--ui-border-strong);
+  border-radius: var(--ui-radius-lg);
+}
+
+/* Modales de bitácora: detalle, gráfica de asistencias y desglose de ingresos */
+.ff-layer .rep-modal:not(#ff) :is(.detail-kicker, dt) {
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ff-layer .rep-modal:not(#ff) dd { color: var(--ui-title); }
+.ff-layer .rep-modal:not(#ff) :is(.detail-item, .detail-desc) {
+  border-color: var(--ui-border);
+  background: color-mix(in srgb, var(--ui-text) 4%, transparent);
+}
+.ff-layer :is(.metric-card, .pay-card, .insight, .summary-stat, .comparison-summary):not(#ff) {
+  border-color: var(--ui-border);
+  box-shadow: none;
+}
+.ff-layer .metric-card:not(#ff) { background: color-mix(in srgb, var(--ui-text) 4%, var(--ui-surface)); }
+.ff-layer :is(.metric-label, .pay-label, .insight-label):not(#ff) { color: var(--ui-muted); font-size: var(--ui-fs-small); }
+.ff-layer :is(.metric-value, .pay-value, .insight-value):not(#ff) {
+  color: var(--ui-title);
+  font-variant-numeric: tabular-nums;
+}
+.ff-layer :is(.chart-card, .analytics-section):not(#ff) { border-color: var(--ui-border); }
+.ff-layer .chart-card:not(#ff) {
+  padding: 22px 20px 14px;
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--ui-text) 3%, var(--ui-surface));
+}
+.ff-layer :is(.y-axis, .day-number, .legend-item, .chart-axis-title):not(#ff) {
+  color: var(--ui-muted);
+  font-size: 0.68rem;
+}
+.ff-layer .chart-grid:not(#ff) span { background: color-mix(in srgb, var(--ui-text) 9%, transparent); }
+.ff-layer .chart-bar.current-bar:not(#ff),
+.ff-layer .legend-color.current:not(#ff) { background: var(--ui-accent); box-shadow: none; }
+.ff-layer .chart-bar.previous-bar:not(#ff),
+.ff-layer .legend-color.previous:not(#ff) { background: color-mix(in srgb, var(--ui-text) 32%, transparent); }
+.ff-layer .track:not(#ff) { background: color-mix(in srgb, var(--ui-text) 9%, transparent); }
+.ff-layer .bar-tooltip:not(#ff) {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-header);
+  color: var(--ui-text);
+  box-shadow: var(--ui-shadow);
+}
+
+@media (max-width: 899px) {
+  .gym-shell .ff-log > .header-section:not(#ff) {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 560px) {
+  .gym-shell .ff-log .stats-row:not(#ff) { gap: 10px; }
+  .gym-shell .ff-log .stat-card:not(#ff) { min-height: 92px; padding: 14px 14px 13px 16px; }
+  .ff-layer .chart-card:not(#ff) { padding: 16px 10px 10px; }
+}
+
+/* ---------- 10. Animaciones de entrada comunes ---------- */
+@keyframes ui-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ui-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.ff-layer > :not(.ff-free) { animation: ui-pop 0.24s var(--ui-ease); }
+
+/* ---------- 11. Responsivo: nada encimado ni cortado ---------- */
+@media (max-width: 899px) {
+  :is(.gym-shell .sh-main, .app-wrapper .main-content-wrapper) :is(.header-section, .page-header, .actions-bar):not(#ff) {
+    flex-wrap: wrap;
+  }
+  :is(.gym-shell .sh-main, .app-wrapper .main-content-wrapper) :is(.actions-bar):not(#ff) > * { min-width: 0; }
+}
+@media (max-width: 560px) {
+  :is(.gym-shell, .app-wrapper) :is(.actions-bar):not(#ff) > :is(.search-wrapper, .select-wrapper, .btn-bulk) { flex: 1 1 100%; }
+  .ff-layer:not(#ff) { padding: 10px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-layer > :not(.ff-free) { animation: none; }
+}

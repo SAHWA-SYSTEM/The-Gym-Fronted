@@ -335,8 +335,8 @@ const setCustom = (
   display:flex;
   flex-direction:column;
   gap:12px;
-  color:#f5f5f4;
-  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--ff-text);
+  font-family: var(--ff-font-body);
   box-sizing:border-box;
 }
 
@@ -361,7 +361,7 @@ const setCustom = (
   border:1px solid rgba(255,255,255,.085);
   border-radius:10px;
   background:rgba(255,255,255,.018);
-  color:#f5f5f4;
+  color:var(--ff-text);
   font-family:inherit;
   text-align:left;
   cursor:pointer;
@@ -377,9 +377,9 @@ const setCustom = (
 }
 
 .ws-mode.active{
-  background:rgba(28,79,214,.075);
-  border-color:rgba(69,112,214,.4);
-  box-shadow:inset 0 0 0 1px rgba(61,105,211,.05);
+  background:color-mix(in srgb, var(--ff-primary) 7.5%, transparent);
+  border-color:color-mix(in srgb, var(--ff-primary) 40%, transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ff-primary) 5%, transparent);
 }
 
 /* RADIO */
@@ -399,14 +399,14 @@ const setCustom = (
   width:7px;
   height:7px;
   border-radius:50%;
-  background:#5f89e8;
+  background:color-mix(in srgb, var(--ff-primary) 80%, #fff);
   opacity:0;
   transform:scale(.4);
   transition:.2s ease;
 }
 
 .ws-mode.active .ws-radio{
-  border-color:#5f89e8;
+  border-color:color-mix(in srgb, var(--ff-primary) 80%, #fff);
 }
 
 .ws-mode.active .ws-radio span{
@@ -423,7 +423,7 @@ const setCustom = (
 
 .ws-mode-content strong{
   overflow:hidden;
-  color:rgba(245,245,244,.82);
+  color:color-mix(in srgb, var(--ff-text) 82%, transparent);
   font-size:11.5px;
   font-weight:600;
   line-height:1.2;
@@ -433,7 +433,7 @@ const setCustom = (
 
 .ws-mode-content small{
   overflow:hidden;
-  color:rgba(245,245,244,.34);
+  color:color-mix(in srgb, var(--ff-text) 34%, transparent);
   font-size:9px;
   font-weight:400;
   line-height:1.25;
@@ -442,11 +442,11 @@ const setCustom = (
 }
 
 .ws-mode.active .ws-mode-content strong{
-  color:#dce7ff;
+  color:color-mix(in srgb, var(--ff-marca-facebook) 15%, #fff);
 }
 
 .ws-mode.active .ws-mode-content small{
-  color:rgba(190,208,250,.55);
+  color:color-mix(in srgb, color-mix(in srgb, var(--ff-marca-facebook) 30%, #fff) 55%, transparent);
 }
 
 /* =========================
@@ -478,7 +478,7 @@ const setCustom = (
 
 .ws-day{
   min-width:0;
-  color:rgba(245,245,244,.82);
+  color:color-mix(in srgb, var(--ff-text) 82%, transparent);
   font-size:11.5px;
   font-weight:600;
 }
@@ -487,8 +487,8 @@ const setCustom = (
   flex-shrink:0;
   padding:3px 7px;
   border-radius:5px;
-  background:rgba(55,163,103,.08);
-  color:rgba(113,210,154,.72);
+  background:color-mix(in srgb, var(--ff-success) 8%, transparent);
+  color:color-mix(in srgb, color-mix(in srgb, var(--ff-success) 75%, #fff) 72%, transparent);
   font-size:8px;
   font-weight:600;
   letter-spacing:.25px;
@@ -515,7 +515,7 @@ const setCustom = (
 }
 
 .ws-time label{
-  color:rgba(245,245,244,.43);
+  color:color-mix(in srgb, var(--ff-text) 43%, transparent);
   font-family:inherit;
   font-size:9px;
   font-weight:600;
@@ -541,7 +541,7 @@ const setCustom = (
   border-radius:8px;
 
   outline:none;
-  color:rgba(245,245,244,.84);
+  color:color-mix(in srgb, var(--ff-text) 84%, transparent);
 
   font-family:inherit;
   font-size:11.5px;
@@ -560,9 +560,9 @@ const setCustom = (
 }
 
 .ws-time input:focus{
-  border-color:#3c69d5;
+  border-color:var(--ff-primary);
   background:rgba(255,255,255,.03);
-  box-shadow:0 0 0 3px rgba(28,79,214,.1);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--ff-primary) 10%, transparent);
 }
 
 .ws-time input::-webkit-calendar-picker-indicator{
@@ -584,7 +584,7 @@ const setCustom = (
   gap:6px;
   margin:0;
   padding:0 2px;
-  color:rgba(245,245,244,.36);
+  color:color-mix(in srgb, var(--ff-text) 36%, transparent);
   font-size:9.5px;
   line-height:1.4;
 }
@@ -593,7 +593,7 @@ const setCustom = (
   width:13px;
   height:13px;
   flex-shrink:0;
-  color:rgba(245,245,244,.3);
+  color:color-mix(in srgb, var(--ff-text) 30%, transparent);
 }
 
 /* =========================
@@ -607,13 +607,13 @@ const setCustom = (
 }
 
 .ws-custom-header > span{
-  color:rgba(245,245,244,.72);
+  color:color-mix(in srgb, var(--ff-text) 72%, transparent);
   font-size:11px;
   font-weight:600;
 }
 
 .ws-custom-header small{
-  color:rgba(245,245,244,.32);
+  color:color-mix(in srgb, var(--ff-text) 32%, transparent);
   font-size:9.5px;
 }
 
@@ -633,7 +633,7 @@ const setCustom = (
   border-radius:8px;
 
   background:rgba(255,255,255,.018);
-  color:rgba(245,245,244,.48);
+  color:color-mix(in srgb, var(--ff-text) 48%, transparent);
 
   font-family:inherit;
   font-size:9.5px;
@@ -650,14 +650,14 @@ const setCustom = (
 
 .ws-chip:hover:not(.active){
   border-color:rgba(255,255,255,.15);
-  color:rgba(245,245,244,.72);
+  color:color-mix(in srgb, var(--ff-text) 72%, transparent);
 }
 
 .ws-chip.active{
-  border-color:rgba(69,112,214,.42);
-  background:rgba(28,79,214,.1);
-  color:#9ab7f5;
-  box-shadow:inset 0 0 0 1px rgba(28,79,214,.03);
+  border-color:color-mix(in srgb, var(--ff-primary) 42%, transparent);
+  background:color-mix(in srgb, var(--ff-primary) 10%, transparent);
+  color:color-mix(in srgb, var(--ff-marca-facebook) 50%, #fff);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ff-primary) 3%, transparent);
 }
 
 .ws-custom-list{
@@ -671,7 +671,7 @@ const setCustom = (
   padding:12px;
   border:1px dashed rgba(255,255,255,.08);
   border-radius:9px;
-  color:rgba(245,245,244,.33);
+  color:color-mix(in srgb, var(--ff-text) 33%, transparent);
   font-size:10px;
   text-align:center;
 }

@@ -1,0 +1,62 @@
+{
+  "_comentario": "Identidad sonora de SAHWA. Fuente única: la usa src/utils/sonidosNotificacion.ts (Web Audio) y scripts/generar-tonos.mjs (WAV para los canales de Android). Nota: f = Hz, t = inicio (s), d = duración (s), w = onda, v = volumen 0-1.",
+  "volumen": 0.2,
+  "inicioCola": 0.27,
+  "firma": [
+    { "f": 659.25, "t": 0, "d": 0.11, "w": "triangle", "v": 0.55 },
+    { "f": 987.77, "t": 0.085, "d": 0.17, "w": "triangle", "v": 0.6 }
+  ],
+  "tonos": {
+    "firma": { "es": "Firma SAHWA", "en": "SAHWA signature", "cola": [] },
+    "moneda": {
+      "es": "Moneda",
+      "en": "Coin",
+      "cola": [
+        { "f": 1318.51, "t": 0, "d": 0.09, "w": "sine", "v": 0.5 },
+        { "f": 1975.53, "t": 0.07, "d": 0.26, "w": "sine", "v": 0.45 }
+      ]
+    },
+    "ascenso": {
+      "es": "Ascenso",
+      "en": "Rise",
+      "cola": [
+        { "f": 1108.73, "t": 0, "d": 0.1, "w": "sine", "v": 0.5 },
+        { "f": 1318.51, "t": 0.09, "d": 0.1, "w": "sine", "v": 0.5 },
+        { "f": 1760, "t": 0.18, "d": 0.24, "w": "sine", "v": 0.45 }
+      ]
+    },
+    "pulso": {
+      "es": "Pulso",
+      "en": "Pulse",
+      "cola": [
+        { "f": 880, "t": 0, "d": 0.08, "w": "triangle", "v": 0.55 },
+        { "f": 880, "t": 0.14, "d": 0.12, "w": "triangle", "v": 0.55 }
+      ]
+    },
+    "campana": {
+      "es": "Campana",
+      "en": "Bell",
+      "cola": [
+        { "f": 880, "t": 0, "d": 0.2, "w": "sine", "v": 0.5 },
+        { "f": 659.25, "t": 0.14, "d": 0.2, "w": "sine", "v": 0.5 },
+        { "f": 554.37, "t": 0.28, "d": 0.4, "w": "sine", "v": 0.5 }
+      ]
+    },
+    "alerta": {
+      "es": "Alerta",
+      "en": "Alert",
+      "cola": [
+        { "f": 493.88, "t": 0, "d": 0.12, "w": "square", "v": 0.22 },
+        { "f": 493.88, "t": 0.18, "d": 0.12, "w": "square", "v": 0.22 }
+      ]
+    },
+    "silencio": { "es": "Sin sonido", "en": "No sound", "cola": [] }
+  },
+  "porDefecto": {
+    "payments": "moneda",
+    "memberships": "ascenso",
+    "clients": "pulso",
+    "schedule": "campana",
+    "system": "alerta"
+  }
+}

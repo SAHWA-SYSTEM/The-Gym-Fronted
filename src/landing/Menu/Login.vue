@@ -1,223 +1,377 @@
 <script setup lang="ts">
-import {ref} from 'vue';
-import {useRouter} from 'vue-router';
-import Logo from '@/landing/logo.vue';
+import FondoVivo from '@/landing/components/FondoVivo.vue';
+import { ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { CLAVE_AVISO_SESION_EXPIRADA } from '@/utils/sesionCaducada'
+import { esEquipoCompartido, marcarEquipoCompartido } from '@/utils/equipoCompartido'
+import { tx } from '@/composables/useUiLang'
+import LangSwitch from '@/components/ui/LangSwitch.vue'
+import InstallAppButton from '@/pwa/InstallAppButton.vue'
+import { dashboardRoutes, safeRedirectFor } from '@/router'
 
-const VALID_USERS:Record<string,{role:string;nameRoute:string}>={
-  'admin@gmail.com':{role:'Admin',nameRoute:'Admin-dashboard'},
-  'gym@gmail.com':{role:'GYM_ACCOUNT',nameRoute:'GYM_ACCOUNT-dashboard'},
-  'recepcionista@gmail.com':{role:'GYM_RECEPCIONIST',nameRoute:'GYM_RECEPCIONIST-dashboard'},
-  'miembro@gmail.com':{role:'Member',nameRoute:'Member-dashboard'},
-  'propietario@gmail.com':{role:'GYM_ADMIN',nameRoute:'GYM_ADMIN-dashboard'},
-  'gerente@gmail.com':{role:'GYM_MANAGER',nameRoute:'GYM_MANAGER-dashboard'}
-};
+interface LoginResponse {
+  message: string
+  token: string
+  token_type: string
+  rol: string
+  usuario: {
+    id: number
+    nombre: string
+    propietario: string
+    email: string
+    logo: string | null
+    fondo: string | null
+    sedes: Array<Record<string, unknown>>
+  }
+}
 
-const router=useRouter();
-const email=ref('');
-const password=ref('');
-const showPassword=ref(false);
-const errorMessage=ref('');
-const successMessage=ref('');
+const router = useRouter()
+const route = useRoute()
 
-const clearMessages=()=>{errorMessage.value='';successMessage.value=''};
+const email = ref('')
+const onIdentifierInput = () => {
+  const value = email.value.trim()
+  if (!value.includes('@') && /^[0-9+()\s-]+$/.test(value)) {
+    let digits = value.replace(/\D/g, '')
+    if (value.startsWith('+52') && digits.startsWith('52')) digits = digits.slice(2)
+    email.value = digits.slice(0, 10)
+  }
+}
 
-const handleSubmit=()=>{
-  const userEmail=email.value.toLowerCase().trim();
-  const userInfo=VALID_USERS[userEmail];
+const password = ref('')
+// Verificación en dos pasos (dueño y Admin con 2FA activa): el servidor responde 428 REQUIERE_2FA.
+const pideCodigo2fa = ref(false)
+const codigo2fa = ref('')
+// Mismo correo y contraseña en varias cuentas (p. ej. entrenador y socio): el servidor responde 409 ELEGIR_CUENTA.
+interface CuentaOpcion { clave: string; tipo: string; nombre: string; gimnasio: string }
+const cuentas = ref<CuentaOpcion[]>([])
+const cuentaElegida = ref('')
+const textoTipo = (tipo: string) => ({
+  Member: tx('Socio', 'Member'), GYM_ACCOUNT: tx('Cuenta del gimnasio', 'Gym account'), GYM_ADMIN: tx('Administrador', 'Administrator'),
+  GYM_MANAGER: tx('Gerente', 'Manager'), GYM_COACH: tx('Entrenador', 'Trainer'), GYM_RECEPCIONIST: tx('Recepción', 'Front desk'),
+}[tipo] ?? tx('Personal', 'Staff'))
+const elegirCuenta = (clave: string) => { cuentaElegida.value = clave; void handleSubmit() }
+const olvidarCuentas = () => { cuentas.value = []; cuentaElegida.value = ''; pideCodigo2fa.value = false; codigo2fa.value = '' }
+const showPassword = ref(false)
+const errorMessage = ref('')
+const successMessage = ref('')
+const loading = ref(false)
+// Equipo compartido (recepción): se recuerda por dispositivo; al cerrar sesión desvincula el push del usuario.
+const equipoCompartido = ref(esEquipoCompartido())
 
-  if(password.value!=='123'){
-    errorMessage.value='Contraseña incorrecta. Intenta de nuevo.';
-    return;
+// Aviso de sesión vencida: lo deja src/utils/sesionCaducada.ts antes de redirigir aquí.
+if (sessionStorage.getItem(CLAVE_AVISO_SESION_EXPIRADA)) {
+  sessionStorage.removeItem(CLAVE_AVISO_SESION_EXPIRADA)
+  errorMessage.value = tx('Tu sesión expiró por seguridad. Inicia sesión de nuevo.', 'Your session expired for security. Please sign in again.')
+}
+
+const clearMessages = () => {
+  errorMessage.value = ''
+  successMessage.value = ''
+}
+
+const handleSubmit = async () => {
+  if (loading.value) return
+  clearMessages()
+
+  const identifier = email.value.trim()
+  if (!identifier.includes('@') && !/^[0-9]{10}$/.test(identifier)) {
+    errorMessage.value = tx('Escribe los 10 dígitos de tu celular, sin +52.', 'Enter your 10-digit phone number, without +52.')
+    return
+  }
+  if (identifier.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+    errorMessage.value = tx('Escribe un correo electrónico válido.', 'Enter a valid email address.')
+    return
   }
 
-  if(!userInfo){
-    errorMessage.value='Usuario no reconocido o sin privilegios de acceso.';
-    return;
+  loading.value = true
+  let sessionSaved = false
+
+  try {
+    const apiUrl = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '').replace(/\/api$/i, '')
+    if (!apiUrl) throw new Error('No está configurada la URL del servidor.')
+
+    const response = await fetch(`${apiUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        email: identifier.includes('@') ? identifier.toLowerCase() : identifier,
+        password: password.value,
+        ...(pideCodigo2fa.value && codigo2fa.value.trim() ? { codigo_2fa: codigo2fa.value.trim() } : {}),
+        ...(cuentaElegida.value ? { cuenta: cuentaElegida.value } : {})
+      })
+    })
+
+    const data = await response.json().catch(() => ({}))
+    if (response.status === 429) {
+      // LOGIN_BLOQUEADO (límite por cuenta) trae los minutos exactos; el throttle por IP no trae mensaje.
+      errorMessage.value = data.codigo === 'LOGIN_BLOQUEADO' && data.message
+        ? String(data.message)
+        : tx('Demasiados intentos fallidos. Espera 1 minuto e intenta de nuevo.', 'Too many failed attempts. Wait 1 minute and try again.')
+      return
+    }
+    if (response.status === 409 && data.codigo === 'ELEGIR_CUENTA' && Array.isArray(data.cuentas)) {
+      cuentas.value = data.cuentas
+      cuentaElegida.value = ''
+      return
+    }
+    if (response.status === 428 && data.codigo === 'REQUIERE_2FA') {
+      pideCodigo2fa.value = true
+      successMessage.value = tx('Escribe el código de 6 dígitos de tu app de autenticación (o un código de respaldo).', 'Enter the 6-digit code from your authenticator app (or a backup code).')
+      return
+    }
+    if (!response.ok) {
+      if (data.codigo === 'CODIGO_2FA_INVALIDO') codigo2fa.value = ''
+      errorMessage.value = data.message || 'Correo, celular o contraseña incorrectos.'
+      return
+    }
+
+    const result = data as LoginResponse
+    const role = String(result.rol ?? '').trim()
+    const routeName = dashboardRoutes[role]
+    if (!result.token || !role || !routeName) {
+      errorMessage.value = tx('La respuesta del servidor no contiene una sesión válida.', 'The server response has no valid session.')
+      return
+    }
+    if (!router.hasRoute(routeName)) {
+      errorMessage.value = tx('Tu cuenta no tiene un panel disponible. Contacta al administrador de tu gimnasio.', 'Your account has no panel available. Contact your gym administrator.')
+      return
+    }
+
+    const rawUser = (result.usuario || {}) as Record<string, any>
+    const person = (rawUser.usuario && typeof rawUser.usuario === 'object' ? rawUser.usuario : rawUser) as Record<string, any>
+    const branches = (Array.isArray(person.sedes) ? person.sedes : Array.isArray(rawUser.sedes) ? rawUser.sedes : []) as Array<Record<string, unknown>>
+    const validBranches = branches.filter(s => Number.isInteger(Number(s.ID_Sede ?? s.id_sede ?? s.sede_id)) && Number(s.ID_Sede ?? s.id_sede ?? s.sede_id) > 0)
+    const normalizedBranches = validBranches.map(s => ({
+      ...s,
+      ID_Sede: Number(s.ID_Sede ?? s.id_sede ?? s.sede_id),
+      Sede_Colonia: String(s.Sede_Colonia ?? s.nombre ?? s.nombre_sede ?? '')
+    }))
+    const preferred = Number(person.ID_Sede ?? person.sede_id ?? rawUser.ID_Sede ?? rawUser.sede_id ?? 0)
+    const chosen = normalizedBranches.find(s => Number(s.ID_Sede) === preferred) || normalizedBranches[0] || null
+    const sessionUser = {
+      ...rawUser,
+      ...person,
+      sedes: normalizedBranches,
+      ID_Sede: chosen?.ID_Sede ?? (preferred > 0 && !normalizedBranches.length ? preferred : null)
+    }
+
+    const selectedId = Number(sessionUser.ID_Sede || 0)
+    if (['GYM_ADMIN', 'GYM_MANAGER', 'GYM_RECEPCIONIST', 'GYM_COACH'].includes(role) && selectedId <= 0) {
+      errorMessage.value = tx('Tu cuenta no tiene una sede asignada. Pide al propietario que revise tu asignación.', 'Your account has no branch assigned. Ask the owner to check your assignment.')
+      return
+    }
+
+    for (const storage of [sessionStorage, localStorage]) storage.removeItem('selected_sede_id')
+    if (selectedId > 0) {
+      sessionStorage.setItem('selected_sede_id', String(selectedId))
+      localStorage.setItem('selected_sede_id', String(selectedId))
+    }
+    // La sesión nueva arranca con actividad "ahora". Si quedaba un last_activity_timestamp viejo
+    // en localStorage (sesión anterior expirada o pestaña cerrada), el monitor de inactividad de
+    // App.vue lo veía al primer afterEach, cerraba la sesión y mandaba a '/'.
+    const now = String(Date.now())
+    sessionStorage.setItem('last_activity_timestamp', now)
+    localStorage.setItem('last_activity_timestamp', now)
+    marcarEquipoCompartido(equipoCompartido.value)
+    sessionStorage.setItem('auth_token', result.token)
+    sessionStorage.setItem('user_role', role)
+    sessionStorage.setItem('gym_account', JSON.stringify(sessionUser))
+    localStorage.removeItem('user_role')
+    sessionSaved = true
+
+    successMessage.value = `Bienvenido a ${String(person.nombre ?? rawUser.nombre ?? 'SAHWA')}.`
+
+    const redirect = safeRedirectFor(role, route.query.redirect)
+    const target = redirect ?? { name: routeName }
+
+    let failure = await router.replace(target)
+    if (failure) {
+      failure = await router.push(target)
+    }
+    if (failure) {
+      window.location.assign(typeof target === 'string' ? target : router.resolve(target).href)
+    }
+  } catch (error) {
+    console.error('Error al iniciar sesión:', error)
+    if (sessionSaved) {
+      errorMessage.value = ''
+      const fallbackRoute = dashboardRoutes[String(sessionStorage.getItem('user_role') || '')]
+      if (fallbackRoute && router.hasRoute(fallbackRoute)) {
+        void router.replace({ name: fallbackRoute })
+        return
+      }
+    }
+    errorMessage.value = error instanceof Error && error.message === 'No está configurada la URL del servidor.'
+      ? error.message
+      : tx('No se pudo completar el inicio de sesión. Intenta nuevamente.', 'Sign-in could not be completed. Please try again.')
+  } finally {
+    loading.value = false
   }
-
-  errorMessage.value='';
-  successMessage.value=`Acceso concedido como ${userInfo.role}. Redirigiendo...`;
-  localStorage.setItem('user_role',userInfo.role);
-
-  setTimeout(()=>{
-    router.push({name:userInfo.nameRoute});
-  },1000);
-};
+}
 </script>
 
 <template>
-  <div class="login-page">
-    <div class="background-glow glow-one"></div>
-    <div class="background-glow glow-two"></div>
-
-    <!-- ENCABEZADO -->
+  <div class="ff-auth">
+    <FondoVivo />
     <header class="topbar">
-      <router-link :to="{name:'home'}" class="brand" aria-label="SAHWA - Inicio">
-        <div class="brand-logo"><Logo/></div>
+      <router-link :to="{name:'home'}" class="brand" :aria-label="tx('SAHWA - Inicio', 'SAHWA - Home')">
+        <img src="../../assets/logo-sahwa.svg" alt="SAHWA" class="brand-logo">
         <span>SAHWA</span>
       </router-link>
-
-      <router-link :to="{name:'home'}" class="back-link" aria-label="Volver al inicio">
+      <LangSwitch class="auth-lang" />
+      <router-link :to="{name:'home'}" class="back-link" :aria-label="tx('Volver al inicio', 'Back to home')">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m14.5 17-5-5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Volver al inicio</span>
+        <span>{{ tx('Volver al inicio', 'Back to home') }}</span>
       </router-link>
     </header>
-
-    <main class="login-main">
-      <div class="login-layout">
-
-        <!-- PANEL IZQUIERDO -->
-        <section class="welcome-panel">
-          <div class="welcome-content">
-            <span class="eyebrow">PLATAFORMA SAHWA</span>
-
+    <main class="auth-main">
+      <div class="auth-layout">
+        <section class="auth-aside">
+          <div class="aside-content">
             <h1>
-              Todo tu gimnasio
-              <span>en un solo lugar.</span>
+              {{ tx('Entrena, reserva', 'Train, book') }}
+              <span>{{ tx('y supera tus metas.', 'and beat your goals.') }}</span>
             </h1>
-
-            <p class="welcome-description">
-              Accede a las herramientas y funciones disponibles para tu cuenta desde una plataforma centralizada, rápida y segura.
+            <p class="aside-description">
+              {{ tx('Tus clases, tus rutinas y tu progreso te esperan en tu cuenta.', 'Your classes, routines and progress are waiting in your account.') }}
             </p>
-
             <div class="features">
               <div class="feature">
                 <div class="feature-icon">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 3 4.5 7v5c0 4.4 2.9 7.6 7.5 9 4.6-1.4 7.5-4.6 7.5-9V7L12 3Z"
-                      stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                    <path d="m9 12 2 2 4-4"
-                      stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
                   </svg>
                 </div>
-
                 <div>
-                  <strong>Acceso personalizado</strong>
-                  <span>Visualiza las funciones disponibles según tu cuenta.</span>
+                  <strong>{{ tx('Clases grupales', 'Group classes') }}</strong>
+                  <span>{{ tx('Consulta horarios y reserva tu lugar en segundos.', 'Check schedules and book your spot in seconds.') }}</span>
                 </div>
               </div>
-
               <div class="feature">
                 <div class="feature-icon">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <circle cx="9" cy="8" r="3.2"
-                      stroke="currentColor" stroke-width="1.7"/>
-                    <path d="M3.5 19c.4-3.4 2.4-5.3 5.5-5.3s5.1 1.9 5.5 5.3M16 8.5c2.6.1 4 1.6 4.4 4M16.3 14c2.5.3 3.8 1.8 4.2 4.2"
-                      stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </div>
-
                 <div>
-                  <strong>Una plataforma para todos</strong>
-                  <span>Centraliza la experiencia de usuarios, miembros y equipo.</span>
+                  <strong>{{ tx('Rutinas de entrenadores', 'Trainer routines') }}</strong>
+                  <span>{{ tx('Planifica tu semana con el apoyo de tu equipo.', 'Plan your week with your team\'s support.') }}</span>
                 </div>
               </div>
-
               <div class="feature">
                 <div class="feature-icon">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M5 12.5 9.5 17 19 7.5"
-                      stroke="currentColor" stroke-width="1.7"
-                      stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="12" cy="12" r="9"
-                      stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M4 17 9.5 11.5l3.5 3.5L20 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14.5 7.5H20V13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </div>
-
                 <div>
-                  <strong>Información a tu alcance</strong>
-                  <span>Consulta rápidamente las herramientas que necesitas.</span>
+                  <strong>{{ tx('Tu progreso al día', 'Your progress, up to date') }}</strong>
+                  <span>{{ tx('Todo tu avance reunido en un solo lugar.', 'All your progress in one place.') }}</span>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="welcome-footer">
-            <span class="status-dot"></span>
-            <span>Sistema disponible</span>
           </div>
         </section>
-        <!-- PANEL LOGIN -->
-        <section class="login-panel">
+        <section class="auth-panel">
           <div class="form-container">
-
             <div class="form-header">
-              <span class="form-eyebrow">BIENVENIDO</span>
-              <h2>Inicia <span>sesión</span></h2>
-              <p>Ingresa tus credenciales para acceder a tu cuenta.</p>
+              <h2>{{ tx('Inicia', 'Sign') }} <span>{{ tx('sesión', 'in') }}</span></h2>
+              <p>{{ tx('Qué gusto verte de nuevo.', 'Good to see you again.') }}</p>
             </div>
-
-            <form class="login-form" @submit.prevent="handleSubmit">
-
-              <!-- CORREO -->
+            <form class="auth-form" @submit.prevent="handleSubmit">
               <div class="input-group">
-                <label for="email">Correo electrónico</label>
-
+                <label for="email">{{ tx('Correo o celular', 'Email or phone') }}</label>
                 <div class="input-wrapper">
                   <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/>
                     <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
-
                   <input
                     id="email"
                     v-model="email"
-                    type="email"
-                    autocomplete="email"
-                    placeholder="correo@ejemplo.com"
+                    type="text"
+                    autocomplete="username"
+                    :placeholder="tx('tu@correo.com o 10 dígitos', 'you@email.com or 10 digits')"
                     required
-                    @input="clearMessages"
+                    @input="onIdentifierInput(); olvidarCuentas(); clearMessages()"
                   >
                 </div>
               </div>
-
-              <!-- CONTRASEÑA -->
               <div class="input-group">
                 <div class="label-row">
-                  <label for="password">Contraseña</label>
-
+                  <label for="password">{{ tx('Contraseña', 'Password') }}</label>
                   <router-link :to="{name:'recover-password'}" class="forgot-link">
-                    ¿Olvidaste tu contraseña?
+                    {{ tx('¿La olvidaste?', 'Forgot it?') }}
                   </router-link>
                 </div>
-
                 <div class="input-wrapper">
                   <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
                     <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
                   </svg>
-
                   <input
                     id="password"
                     v-model="password"
                     :type="showPassword?'text':'password'"
                     autocomplete="current-password"
-                    placeholder="Ingresa tu contraseña"
+                    :placeholder="tx('Ingresa tu contraseña', 'Enter your password')"
                     required
-                    @input="clearMessages"
+                    @input="olvidarCuentas(); clearMessages()"
                   >
-
                   <button
                     type="button"
                     class="password-toggle"
-                    :aria-label="showPassword?'Ocultar contraseña':'Mostrar contraseña'"
+                    :aria-label="showPassword?tx('Ocultar contraseña', 'Hide password'):tx('Mostrar contraseña', 'Show password')"
                     @click="showPassword=!showPassword"
                   >
                     <svg v-if="!showPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7"/>
                       <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/>
                     </svg>
-
                     <svg v-else viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M3 3l18 18M10.6 6.15A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a14.7 14.7 0 0 1-2.3 2.9M6.2 6.2C3.9 7.8 2.5 12 2.5 12s3.5 6 9.5 6a10 10 0 0 0 3.1-.5M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </button>
                 </div>
               </div>
-
-              <!-- ERROR -->
+              <div v-if="cuentas.length" class="cuentas" role="group" aria-labelledby="cuentas-titulo">
+                <p id="cuentas-titulo">{{ tx('Tienes varias cuentas con estos datos. ¿Con cuál entras?', 'You have several accounts with these details. Which one?') }}</p>
+                <button v-for="c in cuentas" :key="c.clave" type="button" :class="{ activa: cuentaElegida === c.clave }" :aria-pressed="cuentaElegida === c.clave" :disabled="loading" @click="elegirCuenta(c.clave)">
+                  <strong>{{ textoTipo(c.tipo) }}</strong>
+                  <span>{{ c.tipo === 'GYM_ACCOUNT' ? c.nombre : [c.nombre, c.gimnasio].filter(Boolean).join(' · ') }}</span>
+                </button>
+              </div>
+              <div v-if="pideCodigo2fa" class="input-group">
+                <label for="codigo2fa">{{ tx('Código de verificación', 'Verification code') }}</label>
+                <div class="input-wrapper">
+                  <input
+                    id="codigo2fa"
+                    v-model="codigo2fa"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="12"
+                    :placeholder="tx('123456', '123456')"
+                    required
+                    @input="clearMessages"
+                  >
+                </div>
+              </div>
+              <label class="shared-device">
+                <input v-model="equipoCompartido" type="checkbox">
+                <span>
+                  <strong>{{ tx('Equipo compartido', 'Shared device') }}</strong>
+                  <small>{{ tx('Recepción o computadora de uso común: al cerrar sesión, este equipo deja de recibir tus notificaciones.', 'Front desk or shared computer: when you sign out, this device stops receiving your notifications.') }}</small>
+                </span>
+              </label>
               <div v-if="errorMessage" class="alert alert-error" role="alert">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
@@ -225,8 +379,6 @@ const handleSubmit=()=>{
                 </svg>
                 <span>{{errorMessage}}</span>
               </div>
-
-              <!-- ÉXITO -->
               <div v-if="successMessage" class="alert alert-success" role="status">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
@@ -234,954 +386,23 @@ const handleSubmit=()=>{
                 </svg>
                 <span>{{successMessage}}</span>
               </div>
-
-              <!-- BOTÓN -->
-              <button type="submit" class="login-button">
-                <span>Iniciar sesión</span>
+              <button type="submit" class="auth-submit" :disabled="loading">
+                <span>{{ loading ? tx('Iniciando sesión...', 'Signing in...') : tx('Iniciar sesión', 'Sign in') }}</span>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M5 12h14M14 7l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
-
-              <!-- REGISTRO -->
-              <div class="register">
-                <span>¿No tienes una cuenta?</span>
-                <router-link to="/Record">Crear cuenta</router-link>
+              <div class="auth-alt">
+                <span>{{ tx('¿Aún no eres parte?', 'Not a member yet?') }}</span>
+                <router-link to="/Record">{{ tx('Registrarse', 'Sign up') }}</router-link>
               </div>
             </form>
-
-            <div class="form-footer">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
-                <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6"/>
-              </svg>
-              <span>Acceso seguro</span>
+            <div class="pwa-install-slot">
+              <InstallAppButton />
             </div>
-
           </div>
         </section>
       </div>
     </main>
   </div>
 </template>
-
-<style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-*{box-sizing:border-box}
-
-.login-page{
-  --bg:#09090a;
-  --surface:#111112;
-  --surface-2:#0e0e0f;
-  --field:#151516;
-  --line:rgba(255,255,255,.08);
-  --line-strong:rgba(255,255,255,.14);
-  --text:#f3f5f9;
-  --text-2:#a8a8ac;
-  --text-3:#78787d;
-  --accent:#4f7cff;
-  --accent-soft:#8fadff;
-  --accent-deep:#2f5ee8;
-  --danger:#f08a8a;
-  --ok:#7fd8a3;
-
-  width:100%;
-  min-height:100dvh;
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-  background:var(--bg);
-  color:var(--text);
-  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-
-.login-page:before{
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  background:
-    linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
-  background-size:56px 56px;
-  mask-image:radial-gradient(ellipse 70% 60% at 50% 35%,#000,transparent 80%);
-  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 35%,#000,transparent 80%);
-}
-
-.background-glow{
-  position:absolute;
-  border-radius:50%;
-  pointer-events:none;
-}
-
-.glow-one{
-  width:760px;
-  height:760px;
-  top:-460px;
-  left:50%;
-  transform:translateX(-50%);
-  background:radial-gradient(circle,rgba(66,112,240,.26),transparent 66%);
-}
-
-.glow-two{
-  width:560px;
-  height:560px;
-  right:-300px;
-  bottom:-320px;
-  background:radial-gradient(circle,rgba(47,94,232,.12),transparent 70%);
-}
-
-/* HEADER */
-
-.topbar{
-  width:100%;
-  max-width:1500px;
-  height:84px;
-  margin:0 auto;
-  padding:0 clamp(24px,5vw,76px);
-  position:relative;
-  z-index:5;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-
-.brand{
-  display:flex;
-  align-items:center;
-  gap:11px;
-  color:#fff;
-  text-decoration:none;
-  border-radius:8px;
-}
-
-.brand-logo{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-
-.brand span{
-  color:var(--text);
-  font-size:18px;
-  font-weight:800;
-  letter-spacing:1.6px;
-}
-
-.back-link{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  padding:9px 14px 9px 10px;
-  border:1px solid var(--line);
-  border-radius:999px;
-  background:rgba(255,255,255,.02);
-  color:var(--text-2);
-  font-size:13px;
-  font-weight:600;
-  text-decoration:none;
-  transition:color .2s,border-color .2s,background .2s;
-}
-
-.back-link svg{
-  width:17px;
-  height:17px;
-  transition:transform .2s;
-}
-
-.back-link:hover{
-  color:var(--text);
-  border-color:var(--line-strong);
-  background:rgba(255,255,255,.05);
-}
-
-.back-link:hover svg{
-  transform:translateX(-2px);
-}
-
-.brand:focus-visible,
-.back-link:focus-visible,
-.forgot-link:focus-visible,
-.register a:focus-visible,
-.login-button:focus-visible,
-.password-toggle:focus-visible{
-  outline:2px solid var(--accent-soft);
-  outline-offset:3px;
-}
-
-/* CONTENEDOR */
-
-.login-main{
-  flex:1;
-  min-height:0;
-  position:relative;
-  z-index:2;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:24px clamp(30px,6vw,90px) 72px;
-}
-
-.login-layout{
-  width:100%;
-  max-width:1160px;
-  min-height:610px;
-  display:grid;
-  grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);
-  overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:28px;
-  background:linear-gradient(145deg,rgba(19,19,20,.94),rgba(12,12,13,.96));
-  box-shadow:
-    0 0 0 1px rgba(255,255,255,.02) inset,
-    0 40px 110px rgba(0,0,0,.55);
-}
-
-/* PANEL IZQUIERDO */
-
-.welcome-panel{
-  position:relative;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  padding:60px 62px 38px;
-  border-right:1px solid var(--line);
-  background:
-    radial-gradient(circle at 12% 8%,rgba(60,106,240,.09),transparent 40%),
-    linear-gradient(150deg,#151516 0%,#101011 58%,#0b0b0c 100%);
-}
-
-.welcome-panel:before,
-.welcome-panel:after{
-  content:"";
-  position:absolute;
-  border:1px solid rgba(110,150,255,.12);
-  border-radius:50%;
-  pointer-events:none;
-}
-
-.welcome-panel:before{
-  width:380px;
-  height:380px;
-  right:-170px;
-  bottom:-190px;
-}
-
-.welcome-panel:after{
-  width:250px;
-  height:250px;
-  right:-110px;
-  bottom:-125px;
-  border-color:rgba(110,150,255,.16);
-}
-
-.welcome-content{
-  max-width:500px;
-  position:relative;
-  z-index:2;
-}
-
-.eyebrow{
-  display:inline-flex;
-  align-items:center;
-  gap:9px;
-  margin-bottom:22px;
-  padding:7px 13px 7px 11px;
-  border:1px solid rgba(110,150,255,.28);
-  border-radius:999px;
-  background:rgba(79,124,255,.09);
-  color:var(--accent-soft);
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:1.2px;
-}
-
-.eyebrow:before{
-  content:"";
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:var(--accent-soft);
-  box-shadow:0 0 0 3px rgba(143,173,255,.18);
-}
-
-.welcome-content h1{
-  max-width:500px;
-  margin:0;
-  color:var(--text);
-  font-size:clamp(38px,3.5vw,52px);
-  line-height:1.05;
-  font-weight:750;
-  letter-spacing:-2px;
-}
-
-.welcome-content h1 span{
-  display:block;
-  background:linear-gradient(90deg,#7ea1ff,#4f7cff);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
-  color:var(--accent);
-}
-
-.welcome-description{
-  max-width:450px;
-  margin:22px 0 0;
-  color:var(--text-2);
-  font-size:15px;
-  line-height:1.65;
-}
-
-/* CARACTERÍSTICAS */
-
-.features{
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-  margin-top:38px;
-}
-
-.feature{
-  display:flex;
-  align-items:center;
-  gap:15px;
-  padding:13px 15px;
-  border:1px solid rgba(110,150,255,.12);
-  border-radius:14px;
-  background:rgba(255,255,255,.025);
-  transition:border-color .2s,background .2s;
-}
-
-.feature:hover{
-  border-color:rgba(110,150,255,.28);
-  background:rgba(79,124,255,.06);
-}
-
-.feature-icon{
-  width:42px;
-  height:42px;
-  flex:0 0 42px;
-  display:grid;
-  place-items:center;
-  border:1px solid rgba(110,150,255,.3);
-  border-radius:11px;
-  background:rgba(79,124,255,.12);
-  color:var(--accent-soft);
-}
-
-.feature-icon svg{
-  width:20px;
-  height:20px;
-}
-
-.feature>div:last-child{
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  gap:3px;
-}
-
-.feature strong{
-  color:var(--text);
-  font-size:14.5px;
-  font-weight:650;
-}
-
-.feature span{
-  color:var(--text-3);
-  font-size:13px;
-  line-height:1.45;
-}
-
-.welcome-footer{
-  position:relative;
-  z-index:2;
-  display:flex;
-  align-items:center;
-  gap:9px;
-  margin-top:32px;
-  color:var(--text-3);
-  font-size:12.5px;
-}
-
-.status-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#49b879;
-  box-shadow:0 0 0 3px rgba(73,184,121,.18);
-}
-
-/* PANEL LOGIN */
-
-.login-panel{
-  min-width:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:56px 58px;
-  background:var(--surface-2);
-}
-
-.form-container{
-  width:100%;
-  max-width:390px;
-}
-
-.form-header{
-  margin-bottom:32px;
-}
-
-.form-eyebrow{
-  display:block;
-  margin-bottom:10px;
-  color:var(--accent-soft);
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:1.3px;
-}
-
-.form-header h2{
-  margin:0 0 10px;
-  color:var(--text);
-  font-size:32px;
-  line-height:1.12;
-  font-weight:750;
-  letter-spacing:-1px;
-}
-
-.form-header h2 span{
-  color:var(--accent);
-}
-
-.form-header p{
-  margin:0;
-  color:var(--text-2);
-  font-size:14px;
-  line-height:1.55;
-}
-
-.login-form{
-  display:flex;
-  flex-direction:column;
-  gap:20px;
-}
-
-.input-group{
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-}
-
-.label-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-}
-
-label{
-  color:#d3d7de;
-  font-size:13px;
-  font-weight:600;
-}
-
-.forgot-link{
-  color:var(--accent-soft);
-  font-size:12.5px;
-  font-weight:600;
-  text-decoration:none;
-  border-radius:4px;
-}
-
-.forgot-link:hover{
-  color:#b9ccff;
-  text-decoration:underline;
-  text-underline-offset:3px;
-}
-
-.input-wrapper{
-  position:relative;
-}
-
-.input-icon{
-  position:absolute;
-  left:16px;
-  top:50%;
-  width:18px;
-  height:18px;
-  transform:translateY(-50%);
-  color:var(--text-3);
-  pointer-events:none;
-  transition:color .2s;
-}
-
-.input-wrapper input{
-  width:100%;
-  height:54px;
-  padding:0 50px 0 46px;
-  border:1px solid var(--line-strong);
-  border-radius:12px;
-  outline:0;
-  background:var(--field);
-  color:var(--text);
-  font-family:inherit;
-  font-size:14.5px;
-  font-weight:500;
-  transition:border-color .2s,background .2s,box-shadow .2s;
-}
-
-.input-wrapper input::placeholder{
-  color:#636368;
-}
-
-.input-wrapper input:hover{
-  border-color:rgba(255,255,255,.24);
-}
-
-.input-wrapper input:focus{
-  border-color:var(--accent);
-  background:#18181a;
-  box-shadow:0 0 0 4px rgba(79,124,255,.16);
-}
-
-.input-wrapper:focus-within .input-icon{
-  color:var(--accent-soft);
-}
-
-.input-wrapper input:-webkit-autofill,
-.input-wrapper input:-webkit-autofill:hover,
-.input-wrapper input:-webkit-autofill:focus{
-  -webkit-text-fill-color:var(--text);
-  -webkit-box-shadow:0 0 0 1000px var(--field) inset;
-  caret-color:#fff;
-}
-
-.password-toggle{
-  position:absolute;
-  top:6px;
-  right:6px;
-  width:42px;
-  height:42px;
-  display:grid;
-  place-items:center;
-  padding:0;
-  border:0;
-  border-radius:9px;
-  background:transparent;
-  color:var(--text-3);
-  cursor:pointer;
-  transition:background .2s,color .2s;
-}
-
-.password-toggle:hover{
-  background:rgba(255,255,255,.06);
-  color:#d3d7de;
-}
-
-.password-toggle svg{
-  width:19px;
-  height:19px;
-}
-
-/* MENSAJES */
-
-.alert{
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  padding:13px 14px;
-  border-radius:12px;
-  font-size:13px;
-  font-weight:500;
-  line-height:1.45;
-}
-
-.alert svg{
-  width:18px;
-  height:18px;
-  flex:0 0 18px;
-}
-
-.alert-error{
-  border:1px solid rgba(240,110,110,.34);
-  background:rgba(200,60,60,.1);
-  color:var(--danger);
-}
-
-.alert-success{
-  border:1px solid rgba(80,190,125,.32);
-  background:rgba(50,150,90,.1);
-  color:var(--ok);
-}
-
-/* BOTÓN */
-
-.login-button{
-  width:100%;
-  height:54px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  margin-top:4px;
-  border:0;
-  border-radius:12px;
-  background:#1c4fd6;
-  color:#fff;
-  font-family:inherit;
-  font-size:14.5px;
-  font-weight:700;
-  cursor:pointer;
-  box-shadow:0 8px 22px rgba(28,79,214,.25);
-  transition:background .2s,transform .2s,box-shadow .2s;
-}
-
-.login-button svg{
-  width:18px;
-  height:18px;
-  transition:transform .2s;
-}
-
-.login-button:hover{
-  background:#2459df;
-  transform:translateY(-1px);
-  box-shadow:0 12px 28px rgba(28,79,214,.34);
-}
-
-.login-button:hover svg{
-  transform:translateX(3px);
-}
-
-.login-button:active{
-  transform:none;
-  background:#1a47c2;
-}
-
-.register{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  color:var(--text-3);
-  font-size:13px;
-}
-
-.register a{
-  color:var(--accent-soft);
-  font-weight:650;
-  text-decoration:none;
-  border-radius:4px;
-}
-
-.register a:hover{
-  color:#b9ccff;
-  text-decoration:underline;
-  text-underline-offset:3px;
-}
-
-.form-footer{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  margin-top:30px;
-  padding-top:20px;
-  border-top:1px solid var(--line);
-  color:var(--text-3);
-  font-size:12px;
-}
-
-.form-footer svg{
-  width:15px;
-  height:15px;
-}
-
-@media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{
-    transition:none!important;
-    animation-duration:.01ms!important;
-  }
-}
-
-/* TABLET */
-
-@media(max-width:1000px){
-  .login-main{
-    padding-left:25px;
-    padding-right:25px;
-  }
-
-  .login-layout{
-    max-width:900px;
-    grid-template-columns:minmax(0,.95fr) minmax(390px,1.05fr);
-  }
-
-  .welcome-panel{
-    padding:48px 38px 34px;
-  }
-
-  .welcome-content h1{
-    font-size:37px;
-  }
-
-  .welcome-description{
-    font-size:14px;
-  }
-
-  .login-panel{
-    padding:48px 40px;
-  }
-}
-
-/* MÓVIL */
-
-@media(max-width:760px){
-  .login-page{
-    min-height:100dvh;
-    overflow-x:hidden;
-    overflow-y:auto;
-  }
-
-  .login-page:before{
-    background-size:44px 44px;
-  }
-
-  .glow-one{
-    width:520px;
-    height:520px;
-    top:-340px;
-  }
-
-  .glow-two{
-    display:none;
-  }
-
-  .topbar{
-    width:100%;
-    height:68px;
-    padding:0 17px;
-  }
-
-  .brand{
-    gap:9px;
-  }
-
-  .brand span{
-    font-size:16px;
-    letter-spacing:1.4px;
-  }
-
-  .back-link{
-    width:40px;
-    height:40px;
-    margin-left:auto;
-    justify-content:center;
-    padding:0;
-    border-radius:12px;
-    background:var(--surface);
-  }
-
-  .back-link span{
-    display:none;
-  }
-
-  .back-link svg{
-    width:19px;
-    height:19px;
-  }
-
-  .login-main{
-    flex:1;
-    width:100%;
-    min-height:calc(100dvh - 68px);
-    align-items:center;
-    padding:14px 15px 36px;
-  }
-
-  .login-layout{
-    width:100%;
-    max-width:440px;
-    min-height:0;
-    display:block;
-    overflow:visible;
-    border:0;
-    border-radius:0;
-    background:transparent;
-    box-shadow:none;
-  }
-
-  .welcome-panel{
-    display:none;
-  }
-
-  .login-panel{
-    width:100%;
-    display:block;
-    padding:0;
-    background:transparent;
-  }
-
-  .form-container{
-    width:100%;
-    max-width:none;
-    padding:32px 24px 26px;
-    border:1px solid var(--line);
-    border-radius:20px;
-    background:var(--surface-2);
-    box-shadow:0 24px 60px rgba(0,0,0,.4);
-  }
-
-  .form-header{
-    margin-bottom:28px;
-  }
-
-  .form-header h2{
-    font-size:29px;
-  }
-
-  .login-form{
-    gap:19px;
-  }
-
-  .input-wrapper input{
-    height:54px;
-    font-size:16px; /* evita el zoom automático en iOS */
-  }
-
-  .login-button{
-    height:54px;
-    font-size:15px;
-  }
-
-  .form-footer{
-    margin-top:26px;
-    padding-top:18px;
-  }
-}
-
-/* TELÉFONOS */
-
-@media(max-width:480px){
-  .topbar{
-    height:62px;
-    padding:0 14px;
-  }
-
-  .brand span{
-    font-size:15px;
-  }
-
-  .back-link{
-    width:38px;
-    height:38px;
-    border-radius:11px;
-  }
-
-  .login-main{
-    min-height:calc(100dvh - 62px);
-    align-items:flex-start;
-    padding:14px 11px 26px;
-  }
-
-  .login-layout{
-    max-width:none;
-  }
-
-  .form-container{
-    padding:28px 20px 24px;
-    border-radius:18px;
-  }
-
-  .form-header{
-    margin-bottom:26px;
-  }
-
-  .form-header h2{
-    font-size:27px;
-  }
-
-  .label-row{
-    gap:8px;
-  }
-
-  .input-wrapper input{
-    padding-left:44px;
-  }
-
-  .register{
-    flex-wrap:wrap;
-  }
-}
-
-/* MÓVILES PEQUEÑOS */
-
-@media(max-width:360px){
-  .topbar{
-    padding:0 10px;
-  }
-
-  .login-main{
-    padding-left:8px;
-    padding-right:8px;
-  }
-
-  .form-container{
-    padding:24px 16px 21px;
-  }
-
-  .form-header h2{
-    font-size:24px;
-  }
-
-  .label-row{
-    align-items:flex-start;
-    flex-direction:column;
-    gap:5px;
-  }
-
-  .forgot-link{
-    align-self:flex-end;
-  }
-}
-
-/* PANTALLAS DE POCA ALTURA */
-
-@media(max-height:720px) and (min-width:761px){
-  .topbar{
-    height:66px;
-  }
-
-  .login-main{
-    padding-top:14px;
-    padding-bottom:30px;
-  }
-
-  .login-layout{
-    min-height:540px;
-  }
-
-  .welcome-panel{
-    padding-top:40px;
-    padding-bottom:30px;
-  }
-
-  .features{
-    margin-top:26px;
-    gap:9px;
-  }
-
-  .feature{
-    padding:10px 13px;
-  }
-
-  .login-panel{
-    padding-top:36px;
-    padding-bottom:36px;
-  }
-}
-</style>

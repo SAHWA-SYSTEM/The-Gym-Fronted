@@ -7,7 +7,7 @@ export const AdminRoutes = [
       {
         path: 'dashboard',
         name: 'Admin-dashboard',
-        component: () => import('@/components/Admin/Dashboard.vue'),
+        component: () => import('@/components/Admin/AdminDashboard.vue'),
         meta: { allowedRole: 'Admin' }
       },
     ]

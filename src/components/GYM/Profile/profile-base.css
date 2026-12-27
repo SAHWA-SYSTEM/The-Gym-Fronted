@@ -1,0 +1,135 @@
+/* Estilos base compartidos por los perfiles GYM (Propietario, Admin/Gerente y Recepción).
+   Se cargan con <style scoped src> en cada perfil antes de sus estilos propios, seguidos de los kits
+   profile-kit-comun/sidebar/form/modal.css (reglas que también usan las piezas separadas del perfil del propietario). */
+/* =========================================================
+   BASE
+   ========================================================= */
+.settings-page {
+  --accent: var(--color-highlight, #d4d4d4);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 35%, transparent);
+  --card: var(--bg-cards, rgba(18, 18, 18, 0.75));
+  --title: var(--color-titulos, #fff);
+  --text: var(--color-texto-general, #e5e5e5);
+  --muted: color-mix(in srgb, var(--ui-title) 62%, transparent);
+  --muted2: color-mix(in srgb, var(--ui-title) 42%, transparent);
+  --line: var(--border-cards, rgba(255, 255, 255, 0.09));
+  --line-strong: var(--border-input, rgba(255, 255, 255, 0.15));
+  --field: var(--bg-input, rgba(255, 255, 255, 0.03));
+  --radius: var(--app-border-radius, 18px);
+  width: 100%;
+  max-width: 100%;
+  padding: 34px clamp(18px, 4vw, 64px) 70px;
+  overflow-x: clip;
+  color: var(--text);
+  font-family: var(--ff-font-body);
+}
+/* Variables para el modal teletransportado a <body> */
+.modal-overlay { --accent: var(--color-highlight, #d4d4d4); --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent); --accent-border: color-mix(in srgb, var(--accent) 35%, transparent); --card: var(--bg-cards, rgba(18, 18, 18, 0.75)); --title: var(--color-titulos, #fff); --text: var(--color-texto-general, #e5e5e5); --muted: color-mix(in srgb, var(--ui-title) 62%, transparent); --muted2: color-mix(in srgb, var(--ui-title) 42%, transparent); --line: var(--border-cards, rgba(255, 255, 255, 0.09)); --line-strong: var(--border-input, rgba(255, 255, 255, 0.15)); --field: var(--bg-input, rgba(255, 255, 255, 0.03)); --radius: var(--app-border-radius, 18px); }
+/* =========================================================
+   ENCABEZADO
+   ========================================================= */
+.settings-header {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.settings-header-copy { min-width: 0; max-width: 760px; }
+.page-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.settings-header h1 {
+  margin: 0;
+  color: var(--title);
+  font-family: var(--ff-font-heading);
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.settings-header p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+.settings-layout {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.settings-content { min-width: 0; }
+/* =========================================================
+   PERFIL LATERAL
+   ========================================================= */
+/* =========================================================
+   NAVEGACIÓN LATERAL
+   ========================================================= */
+/* =========================================================
+   TARJETAS
+   ========================================================= */
+/* =========================================================
+   INPUTS
+   ========================================================= */
+/* =========================================================
+   SEGURIDAD
+   ========================================================= */
+.modal-close-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.modal-close-btn:hover { background: rgba(255, 255, 255, 0.09); }
+.photo-option:focus-visible,
+.photo-cancel:focus-visible,
+.modal-close-btn:focus-visible,
+.camera-cancel-btn:focus-visible,
+.capture-btn:focus-visible,
+.switch-camera-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* ---------- Visor ---------- */
+/* ---------- Capturar ---------- */
+/* ---------- Transición ---------- */
+/* =========================================================
+   MODALES GENERALES
+   ========================================================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.82);
+}
+/* Pantallas muy angostas */

@@ -1,8 +1,9 @@
 // src/components/Owner/useLang.js
 import { ref, computed } from 'vue';
+import { idiomaBase, idiomaInicial } from '@/i18n/traducir';
 import { traducciones } from './i18n.js';
 
-const lang = ref(localStorage.getItem('appLang') || 'es');
+const lang = ref(idiomaBase(idiomaInicial()));
 
 export function useLang() {
   const setLang = (newLang) => {

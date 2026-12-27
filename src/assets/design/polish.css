@@ -1,0 +1,234 @@
+/* =====================================================================
+   Pulido global de los paneles (GYM: .gym-shell · Socio: .app-wrapper).
+   Todo va dentro de :where() → especificidad 0: solo rellena lo que cada
+   componente no define, nunca pisa sus estilos propios.
+   Animaciones solo con transform/opacity (60fps) y respetando
+   prefers-reduced-motion.
+   ===================================================================== */
+
+/* ---------- Scroll: nada queda bajo las barras ---------- */
+html { scroll-padding-top: 80px; }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where([id]) { scroll-margin-top: 80px; scroll-margin-bottom: 24px; }
+
+@media (max-width: 899px) {
+  html { scroll-padding-top: 72px; scroll-padding-bottom: 150px; }
+  :where(.gym-shell, .app-wrapper, .ff-layer) :where([id]) { scroll-margin-bottom: 150px; }
+  /* Espacio extra al final: el botón «?» se apila sobre la barra inferior. */
+  .gym-shell .sh-main.sh-main { padding-bottom: calc(var(--sh-bottom-h, 66px) + env(safe-area-inset-bottom, 0px) + 64px); }
+  .gym-shell .sh-main.sh-main.is-nav-collapsed { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
+  .app-wrapper .main-content-wrapper.main-content-wrapper { padding-bottom: calc(var(--bottom-nav-h, 70px) + env(safe-area-inset-bottom, 0px) + 60px); }
+  .app-wrapper .main-content-wrapper.main-content-wrapper.nav-collapsed { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+  /* Menú lateral o barra inferior oculta (useMobileNavPrefs): el «?» baja a la esquina. */
+  html[data-mobile-nav-free] .help-fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
+}
+
+/* Sin desbordes horizontales: medios acotados y texto largo que se parte sin encoger columnas. */
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(img, video, iframe, canvas) { max-width: 100%; }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(h1, h2, h3, p, dd) { overflow-wrap: break-word; }
+
+/* ---------- Tablas y listas ---------- */
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(.table-container, .table-wrapper, .table-responsive, .table-scroll) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(table) { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(td, th) { vertical-align: middle; }
+
+/* Estado vacío genérico */
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(.empty-state, :is(div, section, p, li).empty, .no-data, .no-results) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 36px 20px;
+  text-align: center;
+  color: color-mix(in srgb, var(--color-texto-general, #bdbdbd) 70%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-texto-general, #bdbdbd) 18%, transparent);
+  border-radius: 14px;
+}
+
+/* ---------- Formularios homogéneos ---------- */
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(input, select, textarea) { color-scheme: dark; font: inherit; }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--color-botones, #ffffff); }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(input, select, textarea)::placeholder { color: color-mix(in srgb, var(--color-texto-general, #bdbdbd) 55%, transparent); }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(label) { -webkit-tap-highlight-color: transparent; }
+
+/* Foco visible accesible y en paleta (excluido dentro de contenedores compuestos que ya dibujan foco) */
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-highlight, #d4d4d4);
+  outline-offset: 2px;
+}
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(.ff-field-box, .amount-box, .cash-input, .pay-search-bar, .ng-input, .rcpt-box, .amenity-tag-pill, .coord-field, .cp-esp, .pf-measure > div, .metric-input, .cc-stepper-box, .select-box, .tp-search) :where(input, select, textarea):focus-visible,
+.app-wrapper .search-box :where(input, select):focus-visible {
+  outline: none;
+}
+
+/* ---------- Botones: carga y deshabilitado ---------- */
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(button) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(button:disabled, button[aria-busy="true"]) { cursor: not-allowed; opacity: 0.6; }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(button:not(:disabled):active) { transform: scale(0.97); }
+:where(.gym-shell, .app-wrapper, .ff-layer) :where(button) { transition: transform 0.14s ease, opacity 0.18s ease; }
+
+/* Modales/diálogos sobre fondo oscuro (también montados en body) */
+:where(.modal-wrapper, .modal-overlay, .modal-backdrop) { overscroll-behavior: contain; }
+
+/* ---------- Micro-animaciones (transform/opacity) ---------- */
+/* Entrada de pantallas SOLO con opacidad. Antes animaba transform con fill-mode "both": la animación
+   quedaba "en efecto" para siempre y convertía el contenedor de cada pantalla en el bloque contenedor
+   de todo position:fixed interno → los modales se movían con el scroll y se cortaban arriba. */
+@keyframes ff-page-in { from { opacity: 0; } to { opacity: 1; } }
+.gym-shell .sh-main > *, .app-wrapper .main-content-wrapper > * { animation: ff-page-in 0.28s ease-out backwards; }
+
+/* Elevación sutil solo en tarjetas de indicadores (no contienen modales: transform crearía
+   un bloque contenedor para position:fixed) y solo con puntero fino. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.gym-shell, .app-wrapper, .ff-layer) :where(.stat-card, .kpi-card):hover { transform: translate3d(0, -2px, 0); }
+  :where(.gym-shell, .app-wrapper, .ff-layer) :where(.stat-card, .kpi-card) { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+
+/* Barras de desplazamiento en paleta */
+:where(.gym-shell, .app-wrapper, .ff-layer) * { scrollbar-color: color-mix(in srgb, var(--color-highlight, #d4d4d4) 35%, transparent) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gym-shell .sh-main > *, .app-wrapper .main-content-wrapper > * { animation: none; }
+  :where(.gym-shell, .app-wrapper, .ff-layer) :where(button, .stat-card, .kpi-card) { transition: none; }
+  :where(.gym-shell, .app-wrapper, .ff-layer) :where(.stat-card, .kpi-card):hover { transform: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   Escala de interfaz y densidad (Configuración → todos los roles).
+   Atributos en <html> puestos por utils/uiScale.ts.
+   ===================================================================== */
+/* Escala: la tipografía de los paneles está en rem, así que cambia todo el texto. */
+html[data-ui-scale="pequeno"] { font-size: 93.75%; }
+html[data-ui-scale="grande"]  { font-size: 112.5%; }
+html[data-ui-scale="extra"]   { font-size: 125%; }
+
+/* Densidad compacta: más datos por pantalla (excluye controles embebidos en contenedores compuestos). */
+html[data-ui-density="compacto"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(td, th) { padding-top: 7px; padding-bottom: 7px; }
+html[data-ui-density="compacto"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select):not(:is(.ff-field-box, .amount-box, .cash-input, .pay-search-bar, .ng-input, .rcpt-box, .amenity-tag-pill, .coord-field, .cp-esp, .pf-measure > div, .metric-input, .cc-stepper-box, .select-box, .tp-search, .app-wrapper .search-box) *) { min-height: 38px; }
+html[data-ui-density="compacto"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(.card, .settings-card, .panel, .panel-box, .config-row, .stat-card, .kpi-card) { padding-top: 12px; padding-bottom: 12px; }
+html[data-ui-density="compacto"] .gym-shell .sh-main > :first-child :is(.main-content, .settings-page) { padding-top: 20px; }
+html[data-ui-density="compacto"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(.db-main, .db-kpis, .db-grid-2, .grid, .kpis) { gap: 12px; }
+
+/* Densidad espaciosa (cómoda/grande): objetivos táctiles amplios y aire entre bloques. */
+html[data-ui-density="espacioso"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(td, th) { padding-top: 18px; padding-bottom: 18px; }
+html[data-ui-density="espacioso"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select):not(:is(.ff-field-box, .amount-box, .cash-input, .pay-search-bar, .ng-input, .rcpt-box, .amenity-tag-pill, .coord-field, .cp-esp, .pf-measure > div, .metric-input, .cc-stepper-box, .select-box, .tp-search, .app-wrapper .search-box) *) { min-height: 50px; }
+html[data-ui-density="espacioso"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(.btn-primary, .btn-secondary, .btn-save, .save-button, .btn-bulk, .btn-danger, .nav-btn, .pf-btn) { min-height: 46px; }
+html[data-ui-density="espacioso"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(.card, .settings-card, .panel, .panel-box, .config-row, .stat-card, .kpi-card) { padding-top: 26px; padding-bottom: 26px; }
+html[data-ui-density="espacioso"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(.db-main, .db-kpis, .db-grid-2, .grid, .kpis) { gap: 24px; }
+html[data-ui-density="espacioso"] :is(.gym-shell, .app-wrapper, .ff-layer) :is(p, li, td) { line-height: 1.65; }
+
+
+/* =====================================================================
+   Capa de modales (.ff-layer)
+   Cada overlay de modal se monta con <Teleport to="body"> y lleva la clase
+   ff-layer: así nunca depende del contenedor, del scroll de la página ni de
+   transform/filter de un padre. Aquí se garantiza para todos los roles:
+   - fondo fijo a pantalla completa con la caja centrada en el área visible;
+   - caja con alto máximo de calc(100dvh - 32px) (respaldo 90vh) y scroll
+     interno; encabezado y pie fijos, solo el cuerpo se desplaza (system.css §9);
+   - por encima de barras de navegación (2600) y del botón "?" (2650);
+   - fondo de la página bloqueado mientras haya un modal abierto.
+   ===================================================================== */
+.ff-layer {
+  /* Tokens de tema que antes heredaban de .app-wrapper / .gym-shell */
+  --accent: var(--color-highlight, #d4d4d4);
+  --button: var(--color-botones, #d4d4d4);
+  --card: var(--bg-cards, #101317);
+  --text: var(--color-texto-general, #f8fafc);
+  --title: var(--color-titulos, #ffffff);
+  --muted: var(--color-etiquetas, #8b98aa);
+  --line: color-mix(in srgb, var(--text) 10%, transparent);
+  --sh-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --sh-surface: var(--bg-cards, #151515);
+  --sh-accent: var(--color-highlight, #d4d4d4);
+  --sh-btn: var(--color-botones, #ffffff);
+  --sh-btn-ink: var(--color-texto-botones, #0a0a0a);
+  --sh-title: var(--color-titulos, #ffffff);
+  --sh-text: var(--color-texto-general, #bdbdbd);
+  --sh-muted: color-mix(in srgb, var(--sh-text) 68%, transparent);
+  --sh-line: color-mix(in srgb, var(--sh-text) 11%, transparent);
+  --sh-line-strong: color-mix(in srgb, var(--sh-text) 19%, transparent);
+  --sh-hover: color-mix(in srgb, var(--sh-text) 8%, transparent);
+  font-family: var(--ff-font-body, 'Inter', system-ui, sans-serif);
+  z-index: 5000;
+}
+.ff-layer, .ff-layer *, .ff-layer *::before, .ff-layer *::after { box-sizing: border-box; }
+
+.ff-layer {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  padding-top: max(16px, env(safe-area-inset-top)) !important;
+  padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+/* La caja: centrada, nunca más alta que el área visible y con scroll interno. */
+.ff-layer > :not(.ff-free) {
+  max-height: 90vh !important;
+  max-height: calc(100dvh - 32px) !important;
+  max-width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Bloqueo del scroll del fondo: mientras exista un modal en body (o una capa marcada ff-lock).
+   Solo overflow (sin position: fixed en body): la página no salta de posición
+   al abrir ni al cerrar, y se restaura sola cuando el último modal se desmonta. */
+html:has(body > .ff-layer, .ff-lock),
+html:has(body > .ff-layer, .ff-lock) body { overflow: hidden !important; overscroll-behavior: none; }
+
+/* ---------- Recorrido inicial: elemento clave de la vista (OnboardingTour.vue) ----------
+   Solo borde y pulso (outline + box-shadow): no cambia tamaño ni posición del elemento.
+   Con Animaciones desactivadas (data-motion="off") el pulso se apaga y queda el borde. */
+.ff-onb-target {
+  outline: 2px solid var(--ui-accent, #d4d4d4) !important;
+  outline-offset: 3px !important;
+  animation: ff-onb-pulse 1.8s ease-out infinite;
+}
+@keyframes ff-onb-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-accent, #d4d4d4) 55%, transparent); }
+  70% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--ui-accent, #d4d4d4) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-onb-target { animation: none; }
+}
+
+/* =====================================================================
+   Responsivo global (375px → escritorio ancho). Especificidad 0 salvo
+   donde se indica: solo rellena lo que cada componente no define.
+   ===================================================================== */
+/* Rejillas y filas: un hijo con texto largo ya no ensancha su columna
+   ni provoca desplazamiento horizontal de toda la página. */
+:where(.gym-shell .sh-main, .ff-layer) :where([class*="grid"]) > :where(*) { min-width: 0; }
+:where(.gym-shell .sh-main) > :where(*) { max-width: 100%; }
+:where(.gym-shell, .ff-layer) :where(td, th) { overflow-wrap: anywhere; }
+:where(.gym-shell, .ff-layer) :where(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Pantallas táctiles: campos a 16px como mínimo. Con menos, Safari de iOS
+   acerca la página al enfocar y el diseño queda descuadrado. Gana a los
+   estilos scoped (:not(#ff)) solo en este caso concreto. */
+@media (max-width: 899px) and (pointer: coarse) {
+  :is(.gym-shell, .ff-layer, .sh-portal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):not(#ff) {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Celular angosto (≤400px): botones de acción de encabezados y pies a lo
+   ancho, para que no queden apretados ni se corten sus textos. */
+@media (max-width: 400px) {
+  :where(.gym-shell .sh-main) :where(.header-actions, .page-actions, .modal-actions, .form-actions) { flex-wrap: wrap; }
+  :where(.gym-shell .sh-main, .ff-layer) :where(.header-actions, .page-actions, .modal-actions, .form-actions) > :where(button, a) { flex: 1 1 auto; }
+}

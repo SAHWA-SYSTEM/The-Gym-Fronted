@@ -75,8 +75,6 @@ const cabeza = computed(() => {
 const bw = computed(() => (esRudo.value ? 26 + 20 * mus.value : 30 + 3 * mus.value));
 const bwa = computed(() => (esRudo.value ? 22 + 2 * mus.value : 28));
 
-
-
 const siguiente = computed(() => {
   const i = idxEtapa.value;
   if (i >= ETAPAS.length - 1) return null;
@@ -110,7 +108,7 @@ const etiquetaEstado = computed(() => {
   const etapa = nombresEtapa.value[etapaMascota.value];
   const nivel = (props.nivel || '').trim();
   const base = /\d/.test(nivel) ? `${nivel} • ${etapa}` : etapa;
-  return enRiesgo.value ? `${base} • ¡en riesgo!` : base;
+  return enRiesgo.value ? `${base} • ¡te extraña!` : base;
 });
 
 /* =========================================================
@@ -163,11 +161,12 @@ watch(animo, (nuevo) => {
 
 const PARTICULAS = {
   perro: ['🦴', '🐾'], gato: ['🐟', '🐾'], pinguino: ['🧊', '❄️'], zorro: ['🍃', '🌸'], rana: ['💧', '🍃'],
-  oso_pardo: ['🍂', '🌲'], oso_polar: ['❄️', '🧊'], panda: ['🎋', '🍃'], conejo: ['🥕', '🌸']
+  oso_pardo: ['🍂', '🌲'], oso_polar: ['❄️', '🧊'], panda: ['🎋', '🍃'], conejo: ['🥕', '🌸'],
+  leon: ['☀️', '🐾'], tigre: ['🌿', '🐾'], koala: ['🌿', '🍃'], mapache: ['🍂', '🌙'], ajolote: ['💧', '🌸'], capibara: ['🍊', '🍃'], dragon: ['🔥', '⭐'], unicornio: ['🌈', '⭐']
 };
 
 const particulas = computed(() => {
-  if (enRiesgo.value) return ['💧', '💧', '❗'];
+  if (enRiesgo.value) return ['💧', '💧', '💭'];
   return [...(PARTICULAS[props.tipo] || ['⭐']), esRudo.value ? '🔥' : '✨'];
 });
 
@@ -185,6 +184,14 @@ const FORMAS = {
   oso_polar: { earK: 'round', earR: 'round', snout: 'muzzle', tail: 'puff', fangs: true },
   panda: { earK: 'round', earR: 'round', snout: 'muzzle', tail: 'puff', panda: true, limbDark: true },
   conejo: { earK: 'long', earR: 'long', snout: 'small', tail: 'puff', whisk: true, teeth: true },
+  leon: { earK: 'round', earR: 'round', snout: 'muzzle', tail: 'long', whisk: true, fangs: true },
+  tigre: { earK: 'round', earR: 'round', snout: 'small', tail: 'long', whisk: true, fangs: true, stripes: true },
+  koala: { earK: 'round', earR: 'round', snout: 'muzzle', tail: null },
+  mapache: { earK: 'round', earR: 'round', snout: 'muzzle', tail: 'fluffy', fangs: true, limbDark: true, eyeSpot: true },
+  ajolote: { earK: 'none', earR: 'none', snout: 'small', tail: 'long' },
+  capibara: { earK: 'round', earR: 'round', snout: 'muzzle', tail: null, teeth: true },
+  dragon: { earK: 'point', earR: 'point', snout: 'muzzle', tail: 'long', fangs: true },
+  unicornio: { earK: 'point', earR: 'point', snout: 'small', tail: 'fluffy' },
   generico: { earK: 'round', earR: 'round', snout: 'muzzle', tail: 'puff' }
 };
 
@@ -225,6 +232,38 @@ const COLORES = {
   conejo: {
     k: { c: '#f4e4ee', d: '#b4789a', belly: '#ffffff', nose: '#f9a8d4', eye: '#3b1d3b', earC: '#f4e4ee', inner: '#f9a8d4' },
     r: { c: '#9aa0a6', d: '#2a2e33', belly: '#d2d5d8', nose: '#8a5a44', eye: '#b45309', earC: '#9aa0a6', inner: '#4a3a3a' }
+  },
+  leon: {
+    k: { c: '#f0bd6d', d: '#9c5424', belly: '#fff1d6', nose: '#4a2a20', eye: '#3b2316', earC: '#f0bd6d', inner: '#f4b6a0' },
+    r: { c: '#b9792f', d: '#3b1d0a', belly: '#e8cf9f', nose: '#1a0d06', eye: '#facc15', earC: '#b9792f', inner: '#3b1d0a' }
+  },
+  tigre: {
+    k: { c: '#f8a855', d: '#3a2a26', belly: '#fffaf0', nose: '#e0777c', eye: '#3b2316', earC: '#f8a855', inner: '#f4b6a0' },
+    r: { c: '#c8641a', d: '#150c08', belly: '#efe0cc', nose: '#7a3b3b', eye: '#facc15', earC: '#c8641a', inner: '#150c08' }
+  },
+  koala: {
+    k: { c: '#b4bac6', d: '#6d7484', belly: '#f7f5f2', nose: '#2d2e38', eye: '#2d2e38', earC: '#b4bac6', inner: '#f3c9cf' },
+    r: { c: '#747b8a', d: '#22252e', belly: '#c9cdd5', nose: '#0a0a0a', eye: '#f59e0b', earC: '#747b8a', inner: '#3a3d48' }
+  },
+  mapache: {
+    k: { c: '#aaa7af', d: '#3b3942', belly: '#fbf8f2', nose: '#26242b', eye: '#26242b', earC: '#6f6c75', inner: '#e8c3c0' },
+    r: { c: '#66646c', d: '#141318', belly: '#cfccc6', nose: '#0a0a0a', eye: '#facc15', earC: '#3b3942', inner: '#141318' }
+  },
+  ajolote: {
+    k: { c: '#f9c0d0', d: '#e0567f', belly: '#ffe9ef', nose: '#c9557a', eye: '#4a2033', earC: '#f9c0d0', inner: '#e0567f' },
+    r: { c: '#c76f8c', d: '#4f1a2e', belly: '#f0c5d2', nose: '#4f1a2e', eye: '#facc15', earC: '#c76f8c', inner: '#4f1a2e' }
+  },
+  capibara: {
+    k: { c: '#c08d60', d: '#6d4629', belly: '#dcb78f', nose: '#3a2620', eye: '#3a2620', earC: '#a5744a', inner: '#dcb78f' },
+    r: { c: '#7a5030', d: '#24140a', belly: '#b08a62', nose: '#0f0805', eye: '#e0901f', earC: '#5a3516', inner: '#24140a' }
+  },
+  dragon: {
+    k: { c: '#5cc9b0', d: '#1f6f73', belly: '#fbe9b0', nose: '#1c5558', eye: '#1c3b3d', earC: '#ffb067', inner: '#fbe9b0' },
+    r: { c: '#1f7a5f', d: '#06231f', belly: '#c9b36a', nose: '#06231f', eye: '#facc15', earC: '#b45309', inner: '#06231f' }
+  },
+  unicornio: {
+    k: { c: '#fbf7ff', d: '#b79bf0', belly: '#ffffff', nose: '#e79ac0', eye: '#5b3b8c', earC: '#fbf7ff', inner: '#ffc4de' },
+    r: { c: '#d9d3e4', d: '#4b3a74', belly: '#f1edf7', nose: '#8a5a74', eye: '#a78bfa', earC: '#d9d3e4', inner: '#4b3a74' }
   },
   generico: {
     k: { c: '#93c5fd', d: '#1d4ed8', belly: '#dbeafe', nose: '#1d4ed8', eye: '#1e3a8a', earC: '#93c5fd', inner: '#dbeafe' },
@@ -294,7 +333,6 @@ const torso = computed(() => {
 
 /* Brazos del estilo rudo (una sola silueta, con deltoides y bíceps) */
 const BRAZO_BAJO = 'M -2 -8 C 10 -12 20 -6 22 5 C 24 15 26 24 22 33 C 21 40 18 45 14 46 L 4 46 C 2 40 0 30 -2 23 C -4 13 -6 2 -2 -8 Z';
-const BRAZO_FLEX = 'M 0 10 C 14 16 36 16 50 11 C 60 8 64 0 62 -10 L 60 -38 L 40 -38 L 40 -12 C 34 -26 18 -30 8 -20 C 4 -16 0 -13 0 -8';
 const kxBrazo = computed(() => 0.8 + 0.5 * mus.value);
 const limbStroke = computed(() => (a.value.limbDark ? mix(a.value.c, '#ffffff', 0.3) : trazo.value));
 
@@ -495,7 +533,6 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
                 <ellipse v-for="s in [-1, 1]" :key="'ak' + s" :cx="120 + s * (bw + 1)" cy="170" rx="8" ry="15" :fill="limbC" class="o" :transform="`rotate(${-s * 16} ${120 + s * (bw + 1)} 170)`" />
               </template>
               <template v-else>
-                <!-- Brazos gruesos a los lados, algo abiertos y con el puño cerrado -->
                 <g v-for="s in [-1, 1]" :key="'ar' + s" :transform="`translate(${120 + s * (bw - 6)} 154) rotate(${-s * 9 * mus})`">
                   <g :transform="`scale(${s * kxBrazo} 1)`">
                     <path :d="BRAZO_BAJO" :fill="limbC" class="o" :style="{ stroke: limbStroke }" />
@@ -705,7 +742,7 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
                   <path d="M 126 96 L 140 124" />
                 </g>
 
-                <!-- Lágrima / sudor (en riesgo) -->
+                <!-- Lágrima / sudor (te extraña) -->
                 <path v-if="enRiesgo" d="M 154 92 Q 161 106 154 112 Q 147 106 154 92 Z" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.4" />
                 <path v-if="enRiesgo && !esRudo && !a.frog" d="M 96 126 Q 92 136 96 140 Q 100 136 96 126 Z" fill="#93c5fd" />
 
@@ -795,18 +832,18 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
 
       <h3 class="pet-name">{{ nombre }}</h3>
 
-      <p v-if="enRiesgo" class="pet-alert-text">¡Cumple hoy o tu racha de {{ racha }} se pierde!</p>
+      <p v-if="enRiesgo" class="pet-alert-text">{{ $tx('Tu compañero te está esperando para entrenar', 'Your buddy is waiting for you to train') }}</p>
       <p v-else-if="siguiente" class="pet-next">
         Siguiente: {{ siguiente.nombre }} en {{ siguiente.dias }} {{ siguiente.dias === 1 ? 'día' : 'días' }}
       </p>
-      <p v-else class="pet-next">Etapa máxima alcanzada</p>
+      <p v-else class="pet-next">{{ $tx('Etapa máxima alcanzada', 'Max stage reached') }}</p>
     </div>
   </div>
 </template>
 
 <style scoped>
 .pet-card-inner {
-  --acc: #94a3b8;
+  --acc: var(--m-text);
 
   width: 100%;
   height: 100%;
@@ -819,33 +856,31 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  /* Sin cuadro: solo un resplandor suave que se desvanece */
   background: radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in srgb, var(--acc) 34%, transparent), transparent 100%);
   transition: background 0.5s ease;
 }
 
-/* Colores por etapa: kawaii = pasteles · rudo = metal, ámbar y rojo */
-.theme-huevo { --acc: #94a3b8; }
-.theme-bebe { --acc: #fbbf24; }
-.theme-adolescente { --acc: #fb923c; }
-.theme-adulto { --acc: #f472b6; }
-.theme-senior { --acc: #a78bfa; }
-.theme-musculoso { --acc: #60a5fa; }
-.theme-legendario { --acc: #facc15; }
+.theme-huevo { --acc: var(--m-text); }
+.theme-bebe { --acc: var(--m-amber); }
+.theme-adolescente { --acc: var(--m-orange); }
+.theme-adulto { --acc: var(--m-pink); }
+.theme-senior { --acc: color-mix(in srgb, var(--m-hl) 55%, #fff); }
+.theme-musculoso { --acc: color-mix(in srgb, var(--m-hl) 70%, #fff); }
+.theme-legendario { --acc: var(--m-amber); }
 
-.estilo-rudo.theme-huevo { --acc: #78716c; }
-.estilo-rudo.theme-bebe { --acc: #a8a29e; }
-.estilo-rudo.theme-adolescente { --acc: #f97316; }
-.estilo-rudo.theme-adulto { --acc: #ef4444; }
-.estilo-rudo.theme-senior { --acc: #b45309; }
-.estilo-rudo.theme-musculoso { --acc: #dc2626; }
-.estilo-rudo.theme-legendario { --acc: #f59e0b; }
+.estilo-rudo.theme-huevo { --acc: var(--m-text-3); }
+.estilo-rudo.theme-bebe { --acc: var(--m-text-3); }
+.estilo-rudo.theme-adolescente { --acc: var(--m-orange); }
+.estilo-rudo.theme-adulto { --acc: color-mix(in srgb, var(--m-red) 85%, #000); }
+.estilo-rudo.theme-senior { --acc: color-mix(in srgb, var(--m-orange) 60%, #000); }
+.estilo-rudo.theme-musculoso { --acc: color-mix(in srgb, var(--m-red) 70%, #000); }
+.estilo-rudo.theme-legendario { --acc: color-mix(in srgb, var(--m-orange) 80%, #000); }
 
 .mood-asustado.pet-card-inner::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 70% 55% at 50% 42%, rgba(239, 68, 68, 0.38), transparent 100%);
+  background: radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in srgb, var(--m-amber) 25%, transparent), transparent 100%);
   pointer-events: none;
   z-index: 1;
   animation: alertGlow 1.8s ease-in-out infinite;
@@ -855,8 +890,6 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
   0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
 }
-
-/* ---------- Partículas ---------- */
 
 .ambient-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
 
@@ -869,8 +902,6 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
   0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.35; }
   50% { transform: translateY(-12px) rotate(15deg); opacity: 0.9; }
 }
-
-/* ---------- Escenario ---------- */
 
 .pet-stage {
   position: relative;
@@ -901,12 +932,12 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
   transition: filter 0.5s ease;
 }
 
-.pet-svg.mood-asustado { filter: grayscale(0.5) brightness(0.9) saturate(0.8); }
-.pet-svg.musculoso.estilo-kawaii { filter: drop-shadow(0 0 10px rgba(249, 168, 212, 0.55)); }
-.pet-svg.musculoso.estilo-rudo { filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.5)); }
-.pet-svg.legendario { filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.65)); }
+.pet-svg.mood-asustado { filter: grayscale(0.4) brightness(0.92) saturate(0.85); }
+.pet-svg.musculoso.estilo-kawaii { filter: drop-shadow(0 0 10px color-mix(in srgb, color-mix(in srgb, var(--m-pink) 60%, #fff) 55%, transparent)); }
+.pet-svg.musculoso.estilo-rudo { filter: drop-shadow(0 0 10px color-mix(in srgb, color-mix(in srgb, var(--m-red) 85%, #000) 50%, transparent)); }
+.pet-svg.legendario { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--m-amber) 65%, transparent)); }
 .pet-svg.mood-asustado.musculoso,
-.pet-svg.mood-asustado.legendario { filter: grayscale(0.5) brightness(0.9) saturate(0.8); }
+.pet-svg.mood-asustado.legendario { filter: grayscale(0.4) brightness(0.92) saturate(0.85); }
 
 .pet-svg.saltando { animation: hop 0.65s cubic-bezier(0.3, 0.7, 0.4, 1); }
 
@@ -917,11 +948,8 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
   100% { transform: translateY(0) scale(1, 1); }
 }
 
-/* Trazos compartidos por todas las formas */
 .o { stroke: var(--trazo); stroke-width: var(--sw); stroke-linejoin: round; stroke-linecap: round; }
 .o2 { stroke: var(--trazo); stroke-width: 1.4; stroke-linejoin: round; }
-
-/* ---------- Animaciones del cuerpo ---------- */
 
 @keyframes floatAnim { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-6px) scaleY(1.02); } }
 @keyframes respirar { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.035); } }
@@ -970,26 +998,23 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
 
 .ojos-parpadeo { transform-box: fill-box; transform-origin: center; animation: parpadeo 4.5s ease-in-out infinite; }
 
-/* ---------- Pie de la tarjeta ---------- */
-
 .pet-info-footer { text-align: center; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 
 .pet-stage-tag {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--ff-font-heading);
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   padding: 3px 9px;
   background: rgba(0, 0, 0, 0.45);
-  color: #facc15;
+  color: var(--m-amber);
   border-radius: 6px;
   letter-spacing: 0.6px;
 }
 
-.estilo-rudo .pet-stage-tag { color: #fdba74; }
-.pet-stage-tag.tag-alert { color: #fecaca; background: rgba(127, 29, 29, 0.55); }
+.estilo-rudo .pet-stage-tag { color: var(--m-hl); }
+.pet-stage-tag.tag-alert { color: color-mix(in srgb, var(--m-amber) 55%, #fff); background: color-mix(in srgb, color-mix(in srgb, var(--m-orange) 60%, #000) 45%, transparent); }
 
-/* Siete puntos: una por etapa */
 .stage-track { display: flex; align-items: center; gap: 5px; }
 
 .stage-track i {
@@ -1007,15 +1032,15 @@ const NARIZ_R = 'M 110 126 Q 120 120 130 126 Q 126 135 120 135 Q 114 135 110 126
 .estilo-rudo .stage-track i.now { transform: rotate(45deg) scale(1.25); }
 
 .pet-name {
-  font-family: 'Anton', 'Oswald', sans-serif;
+  font-family: var(--ff-font-heading);
   font-size: 1.1rem;
   margin: 2px 0 0;
-  color: #f5f5f4;
+  color: var(--m-title);
   letter-spacing: 0.5px;
 }
 
-.pet-next { margin: 0; font-size: 11px; color: rgba(245, 245, 244, 0.55); font-weight: 600; }
-.pet-alert-text { margin: 0; font-size: 11px; color: #fca5a5; font-weight: 600; }
+.pet-next { margin: 0; font-size: 11px; color: color-mix(in srgb, var(--m-title) 55%, transparent); font-weight: 600; }
+.pet-alert-text { margin: 0; font-size: 11px; color: color-mix(in srgb, var(--m-amber) 80%, #fff); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

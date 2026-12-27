@@ -1,0 +1,168 @@
+/* =========================================================
+   SAHWA · SISTEMA DE DISEÑO (tokens)
+   Identidad SAHWA: negro profundo, blanco como color de acción y grises para jerarquía.
+   El color queda reservado para estados (éxito, aviso, error).
+   Todo componente nuevo debe usar estas variables, no colores sueltos.
+========================================================= */
+:root {
+  /* Superficies (de la más profunda a la más elevada) */
+  --ff-bg: #080808;
+  --ff-bg-raised: #101010;
+  --ff-surface: #151515;
+  --ff-surface-2: #1d1d1d;
+  --ff-surface-3: #292929;
+  --ff-overlay: rgba(0, 0, 0, 0.72);
+
+  /* Bordes */
+  --ff-border: rgba(255, 255, 255, 0.14);
+  --ff-border-strong: rgba(255, 255, 255, 0.3);
+
+  /* Texto (contraste AA sobre --ff-bg y --ff-surface) */
+  --ff-text: #f5f5f5;
+  --ff-text-2: #c4c4c4;
+  --ff-text-3: #9a9a9a;
+
+  /* Acción: blanco con texto negro (19:1). */
+  --ff-primary: #ffffff;
+  --ff-primary-hover: #e5e5e5;
+  --ff-primary-press: #d4d4d4;
+  --ff-primary-soft: rgba(255, 255, 255, 0.16);
+  --ff-primary-ink: #e5e5e5;
+  --ff-on-primary: #0a0a0a;
+
+  /* Marca: blanco y grises */
+  --ff-accent: #ffffff;
+  --ff-accent-2: #d4d4d4;
+  --ff-highlight: #d4d4d4;
+
+  /* Estados */
+  --ff-success: #34d399;
+  --ff-success-soft: rgba(52, 211, 153, 0.12);
+  --ff-danger: #f87171;
+  --ff-danger-soft: rgba(248, 113, 113, 0.12);
+  --ff-warning: #fbbf24;
+  --ff-warning-soft: rgba(251, 191, 36, 0.12);
+
+  /* Tonos de categoría (etapas de la mascota, series de gráficas): no son estados ni marca */
+  --ff-tono-neutro: #a8a2b4;
+  --ff-tono-naranja: #fb923c;
+  --ff-tono-rosa: #f472b6;
+  --ff-tono-coral: #d4d4d4;
+
+  /* Acento por rol (credenciales con QR y distintivos). Derivan del tema y de los tonos de categoría,
+     oscurecidos para que el texto blanco tenga buen contraste. */
+  --ff-rol-dueno: #0f0f0f;
+  --ff-rol-admin: #2b2b2b;
+  --ff-rol-gerente: color-mix(in srgb, var(--ff-tono-naranja) 76%, #000);
+  --ff-rol-recepcion: color-mix(in srgb, var(--ui-success, #34d399) 56%, #000);
+  --ff-rol-coach: color-mix(in srgb, var(--ff-tono-neutro) 46%, #000);
+  --ff-rol-personal: color-mix(in srgb, var(--ff-tono-neutro) 60%, #000);
+  --ff-rol-socio: color-mix(in srgb, var(--ff-tono-rosa) 74%, #000);
+
+  /* Papel: recibos imprimibles y vistas previas de correo (siempre claros, no siguen el tema) */
+  --ff-papel: #ffffff;
+  --ff-papel-2: #f4f5f7;
+  --ff-papel-linea: #e5e7eb;
+  --ff-tinta: #1f2430;
+  --ff-tinta-2: #4b5263;
+  --ff-tinta-3: #6b7280;
+
+  /* Marcas de terceros (solo en la landing, junto a su logo) */
+  --ff-marca-facebook: #1877f2;
+  --ff-marca-instagram: linear-gradient(45deg, #feda75, #fa7e1e 28%, #d62976 55%, #962fbf 78%, #4f5bd5);
+  --ff-marca-instagram-rosa: #d62976;
+
+  /* Degradado de marca (un solo degradado en todo el sitio) */
+  --ff-gradient-brand: linear-gradient(120deg, #ffffff 0%, #a3a3a3 100%);
+
+  /* Tipografía */
+  --ff-font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --ff-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ff-text-xs: 0.75rem;
+  --ff-text-sm: 0.875rem;
+  --ff-text-base: 1rem;
+  --ff-text-lg: 1.125rem;
+  --ff-text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --ff-text-2xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
+  --ff-text-3xl: clamp(2.1rem, 1.6rem + 2.4vw, 3.25rem);
+  --ff-text-display: clamp(4rem, 2rem + 11vw, 11rem);
+  --ff-leading-tight: 1.15;
+  --ff-leading-body: 1.6;
+  --ff-tracking-eyebrow: 0.18em;
+
+  /* Espaciado (múltiplos de 4) */
+  --ff-space-1: 0.25rem;
+  --ff-space-2: 0.5rem;
+  --ff-space-3: 0.75rem;
+  --ff-space-4: 1rem;
+  --ff-space-5: 1.25rem;
+  --ff-space-6: 1.5rem;
+  --ff-space-8: 2rem;
+  --ff-space-10: 2.5rem;
+  --ff-space-12: 3rem;
+  --ff-space-16: 4rem;
+  --ff-gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --ff-container: 1200px;
+
+  /* Radios */
+  --ff-radius-sm: 10px;
+  --ff-radius-md: 14px;
+  --ff-radius-lg: 20px;
+  --ff-radius-xl: 28px;
+  --ff-radius-pill: 999px;
+
+  /* Sombras (sin blur gigante: baratas de pintar) */
+  --ff-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ff-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ff-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.45);
+  --ff-shadow-primary: 0 10px 28px rgba(255, 255, 255, 0.35);
+
+  /* Foco accesible */
+  --ff-focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.55);
+
+  /* Movimiento: solo transform y opacity; duraciones cortas */
+  --ff-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ff-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ff-dur-fast: 140ms;
+  --ff-dur-base: 220ms;
+  --ff-dur-slow: 420ms;
+
+  /* Capas */
+  --ff-z-header: 50;
+  --ff-z-overlay: 80;
+  --ff-z-modal: 100;
+
+  /* Capas del panel (shell). Orden de abajo hacia arriba; usar estas variables
+     en lugar de números sueltos para que nada quede debajo de la barra inferior.
+     contenido < flotantes (barras de guardado) < encabezado/barra < ayuda
+     < hojas y menú lateral < paneles del coach < modales < avisos (toasts). */
+  --ff-z-sticky: 20;
+  --ff-z-float: 2400;
+  --ff-z-shell-top: 2500;
+  --ff-z-shell-bar: 2600;
+  --ff-z-help: 2650;
+  --ff-z-sheet: 2700;
+  --ff-z-panel: 2800;
+  --ff-z-dialog: 4000;
+  --ff-z-toast: 6000;
+  --ff-z-guia: 11000; /* Fito mientras ayuda a llenar una ventana: encima de cualquier modal */
+
+  /* Espacio libre que un elemento fijo debe dejar abajo en móvil.
+     Sin panel = solo la zona segura; con barra inferior visible =
+     barra (66px) + botón central que sobresale (26px) + zona segura. */
+  --ff-bottom-clear: env(safe-area-inset-bottom, 0px);
+
+  /* Alto de una barra "Guardar cambios" fija al pie; 0 si no hay. La publica useBarraGuardarFlotante()
+     y la suman los avisos flotantes del pie para no tapar el botón Guardar. */
+  --ff-barra-guardar-h: 0px;
+
+  /* Tamaño táctil mínimo */
+  --ff-tap: 44px;
+}
+
+/* Barra inferior del panel visible (GymShell marca <html data-shell-bar>). */
+@media (max-width: 899px) {
+  html[data-shell-bar] { --ff-bottom-clear: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  /* Menú lateral o barra oculta: solo queda la pestaña para mostrarla (26px). */
+  html[data-shell-bar][data-mobile-nav-free] { --ff-bottom-clear: calc(30px + env(safe-area-inset-bottom, 0px)); }
+}

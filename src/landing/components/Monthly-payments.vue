@@ -81,7 +81,7 @@ const selectPlan = (plan: typeof PLANS[0]) => {
 
   // 2. Redirigimos a la vista de registro pasando el plan por query string
   router.push({
-    path: '/record',
+    path: '/registrar-gimnasio',
     query: { plan: plan.name }
   });
 };

@@ -1,49 +1,40 @@
-# Gestion-pagos-V2
+# SAHWA
 
-This template should help get you started developing with Vue 3 in Vite.
+Sistema para gimnasios: membresías, cobros, asistencia, punto de venta, agenda, entrenadores y socios.
+Vue 3, TypeScript, Vite, Pinia y Vue Router. Funciona como aplicación instalable (PWA).
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Empezar
 
 ```sh
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+cp .env.example .env   # y completa los valores
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## Comandos
 
-```sh
-npm run build
-```
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Revisión de tipos y compilación |
+| `npx vitest run` | Pruebas |
+| `npm run lint:diseno` | Evita colores escritos a mano fuera de los tokens |
+| `npm run ui:capturas` | Abre las pantallas con datos de ejemplo y revisa errores, desbordes y textos ilegibles |
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+## Estructura
 
-```sh
-npm run test:unit
-```
+| Carpeta | Contenido |
+| --- | --- |
+| `src/landing` | Portada, acceso y registro |
+| `src/components/GYM` | Pantallas compartidas por dueño, administración, gerencia y recepción |
+| `src/components/GYM_COACH`, `Member`, `Admin` | Pantallas propias de cada rol |
+| `src/components/ui` | Controles comunes: botones, campos, diálogos, idioma, tema |
+| `src/assets/design` | Colores, tamaños y estilos base (tokens) |
+| `src/i18n` | Idiomas |
 
+Una pantalla que usan varios roles existe **una sola vez**; el rol solo cambia permisos y menú.
+
+## Idiomas
+
+Los textos se escriben en español e inglés: `tx('Guardar', 'Save')`. Portugués y francés están en
+`src/i18n/pt.json` y `fr.json`, con el texto en español como clave. Si falta uno, se muestra el inglés.

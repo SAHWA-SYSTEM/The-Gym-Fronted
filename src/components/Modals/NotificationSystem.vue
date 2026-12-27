@@ -8,6 +8,8 @@
           class="ns-toast"
           :class="`ns-${toast.type}`"
           role="status"
+          @mouseenter="pausar(toast.id)"
+          @mouseleave="reanudar(toast.id)"
         >
           <div class="ns-icon">
             <!-- Success -->
@@ -25,15 +27,14 @@
             <p class="ns-message">{{ toast.message }}</p>
           </div>
 
-          <button type="button" class="ns-close" aria-label="Cerrar" @click="removeToast(toast.id)">
+          <button type="button" class="ns-close" :aria-label="$tx('Cerrar', 'Close')" @click="removeToast(toast.id)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
           </button>
 
-          <!-- Barra de tiempo: al terminar cierra el aviso; se pausa con el cursor encima -->
+          <!-- Barra visual de tiempo; el cierre real corre por setTimeout (nunca muere con data-motion="off"). -->
           <span
             class="ns-progress"
             :style="{ animationDuration: toast.duration + 'ms' }"
-            @animationend="removeToast(toast.id)"
           ></span>
         </div>
       </TransitionGroup>
@@ -42,9 +43,12 @@
 </template>
 
 <script setup lang="ts">
+import { textoSeguro } from '@/utils/erroresApi';
+import { suscribirNotificaciones, type TipoNotificacionUi } from '@/utils/notificacionesBus';
+import { uiLang } from '@/composables/useUiLang';
 import { ref, onMounted, onUnmounted } from 'vue';
 
-type ToastType = 'success' | 'error' | 'warning' | 'info';
+type ToastType = TipoNotificacionUi;
 
 interface Toast {
   id: number;
@@ -53,57 +57,122 @@ interface Toast {
   duration: number;
 }
 
+interface TemporizadorToast {
+  timer: number | null;
+  restante: number;
+  iniciadoEn: number;
+}
+
+const props = withDefaults(defineProps<{
+  /** Si es true, escucha también el bus global emitirNotificacion(). */
+  global?: boolean;
+}>(), { global: false });
+
 const MAX_VISIBLE = 3;
 
 const toasts = ref<Toast[]>([]);
+const temporizadores = new Map<number, TemporizadorToast>();
 let uid = 0;
+let desuscribirBus: (() => void) | null = null;
 
 /* ---------- Idioma de los títulos ---------- */
-const lang = ref(localStorage.getItem('owner-idioma') || 'es');
+const leerIdioma = (): string =>
+  uiLang.value || localStorage.getItem('owner-idioma') || localStorage.getItem('ff-lang') || 'es';
+
+const lang = ref(leerIdioma());
 
 const TITLES_ES: Record<ToastType, string> = {
   success: 'Listo',
   warning: 'Atención',
   error: 'Error',
-  info: 'Información'
+  info: 'Información',
 };
 
 const TITLES: Record<string, Record<ToastType, string>> = {
   es: TITLES_ES,
   en: { success: 'Done', warning: 'Heads up', error: 'Error', info: 'Info' },
   fr: { success: 'Terminé', warning: 'Attention', error: 'Erreur', info: 'Information' },
-  pt: { success: 'Pronto', warning: 'Atenção', error: 'Erro', info: 'Informação' }
+  pt: { success: 'Pronto', warning: 'Atenção', error: 'Erro', info: 'Informação' },
 };
 
-const titleFor = (type: ToastType): string => (TITLES[lang.value] ?? TITLES_ES)[type];
+const titleFor = (type: ToastType): string => (TITLES[uiLang.value || lang.value] ?? TITLES_ES)[type];
 
 const handleLangChange = (e: Event) => {
   const detail = (e as CustomEvent<{ idioma?: string }>).detail;
-  if (detail && detail.idioma) lang.value = detail.idioma;
+  if (detail?.idioma) lang.value = detail.idioma;
 };
 
-onMounted(() => window.addEventListener('idioma-changed', handleLangChange));
-onUnmounted(() => window.removeEventListener('idioma-changed', handleLangChange));
+/* ---------- Temporizadores seguros (independientes de CSS animations) ---------- */
+const limpiarTemporizador = (id: number) => {
+  const t = temporizadores.get(id);
+  if (t?.timer !== null && t?.timer !== undefined) window.clearTimeout(t.timer);
+  temporizadores.delete(id);
+};
 
-/* ---------- API ---------- */
+const programarCierre = (id: number, ms: number) => {
+  limpiarTemporizador(id);
+  const dur = Math.max(800, ms);
+  const timer = window.setTimeout(() => removeToast(id), dur);
+  temporizadores.set(id, { timer, restante: dur, iniciadoEn: Date.now() });
+};
+
+const pausar = (id: number) => {
+  const t = temporizadores.get(id);
+  if (!t || t.timer === null) return;
+  window.clearTimeout(t.timer);
+  t.timer = null;
+  t.restante = Math.max(400, t.restante - (Date.now() - t.iniciadoEn));
+};
+
+const reanudar = (id: number) => {
+  const t = temporizadores.get(id);
+  if (!t || t.timer !== null) return;
+  t.iniciadoEn = Date.now();
+  t.timer = window.setTimeout(() => removeToast(id), t.restante);
+};
+
 const removeToast = (id: number) => {
+  limpiarTemporizador(id);
   toasts.value = toasts.value.filter((t) => t.id !== id);
 };
 
 // notify(mensaje, tipo = 'success', duracionMs = 3500)
-const notify = (message: string, type: ToastType = 'success', duration = 3500) => {
+const notify = (crudo: string, type: ToastType = 'success', duration = 3500) => {
+  // Último filtro antes de pintar: nunca se muestran trazas, SQL ni errores de JavaScript.
+  const message = type === 'error' || type === 'warning' ? textoSeguro(crudo) : String(crudo ?? '');
+  const dur = Math.max(1200, Number(duration) || 3500);
   // Si el mismo mensaje ya está visible lo reiniciamos en vez de duplicarlo
+  for (const prev of toasts.value) {
+    if (prev.message === message) limpiarTemporizador(prev.id);
+  }
   toasts.value = toasts.value.filter((t) => t.message !== message);
-  toasts.value.push({ id: ++uid, message, type, duration });
+  const id = ++uid;
+  toasts.value.push({ id, message, type, duration: dur });
+  programarCierre(id, dur);
 
-  if (toasts.value.length > MAX_VISIBLE) toasts.value.shift();
+  while (toasts.value.length > MAX_VISIBLE) {
+    const saliente = toasts.value.shift();
+    if (saliente) limpiarTemporizador(saliente.id);
+  }
 };
+
+onMounted(() => {
+  window.addEventListener('idioma-changed', handleLangChange);
+  if (props.global) {
+    desuscribirBus = suscribirNotificaciones((ev) => notify(ev.mensaje, ev.tipo, ev.duracion));
+  }
+});
+onUnmounted(() => {
+  window.removeEventListener('idioma-changed', handleLangChange);
+  desuscribirBus?.();
+  desuscribirBus = null;
+  for (const id of Array.from(temporizadores.keys())) limpiarTemporizador(id);
+});
 
 defineExpose({ notify });
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 /* Clases propias (ns-*): así no les afectan los :deep(.toast-container) de otras pantallas */
 .ns-stack {
@@ -123,7 +192,7 @@ defineExpose({ notify });
 }
 
 .ns-toast {
-  --ns-color: var(--color-highlight, #3b82f6);
+  --ns-color: var(--color-highlight, #d4d4d4);
 
   position: relative;
   display: flex;
@@ -137,7 +206,7 @@ defineExpose({ notify });
   border-radius: 14px;
   background: var(--bg-cards, #161616);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ff-font-body);
 }
 
 /* Tinte suave del color del tipo */
@@ -149,10 +218,10 @@ defineExpose({ notify });
   pointer-events: none;
 }
 
-.ns-success { --ns-color: #10b981; }
-.ns-warning { --ns-color: #f59e0b; }
-.ns-error   { --ns-color: #ef4444; }
-.ns-info    { --ns-color: var(--color-highlight, #3b82f6); }
+.ns-success { --ns-color: color-mix(in srgb, var(--ui-success) 75%, #000); }
+.ns-warning { --ns-color: color-mix(in srgb, var(--ff-tono-naranja) 80%, #000); }
+.ns-error   { --ns-color: color-mix(in srgb, var(--ui-danger) 85%, #000); }
+.ns-info    { --ns-color: var(--color-highlight, #d4d4d4); }
 
 .ns-icon {
   position: relative;
