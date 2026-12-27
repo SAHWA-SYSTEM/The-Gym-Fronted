@@ -443,7 +443,7 @@ onUnmounted(() => {
 .sh-profile-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--sh-line); }
 
 /* Pantallas de escritorio estrechas */
-@media (min-width: 900px) and (max-width: 1360px) {
+@media (min-width: 900px) and (max-width: 1500px) {
   .sh-bar-inner { gap: 10px; }
   .sh-item { padding: 0 9px; font-size: 0.82rem; }
   .sh-profile-name { display: none; }

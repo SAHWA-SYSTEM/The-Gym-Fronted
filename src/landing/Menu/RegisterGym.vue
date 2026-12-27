@@ -94,6 +94,7 @@ async function enviar() {
     const datos = new FormData();
     for (const [k, v] of Object.entries(form)) if (k !== 'confirmar') datos.append(k, k === 'password' ? v : v.trim());
     datos.append('idioma', idioma.value);
+    datos.append('zona_horaria', Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (logo.value) datos.append('logo', logo.value);
     const r = await fetch(`${API}/api/public/registro-gimnasio`, { method: 'POST', headers: { Accept: 'application/json' }, body: datos });
     const j = await r.json().catch(() => null) as { success?: boolean; message?: string; errors?: Record<string, string[]> } | null;

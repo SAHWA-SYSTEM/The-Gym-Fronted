@@ -9,7 +9,7 @@ import HeadingGYM_ACCOUNT from '../HeadingGYM_ACCOUNT.vue';
 import RegisterGymModal from '../Branches/RegisterBranchModal.vue';
 import RegistrarNuevaCuentaGym from '../../GYM/Modal/RegistrarNuevaCuentaGym.vue';
 import NotificationSystem from '../../Modals/NotificationSystem.vue';
-import { useLiveValidation, reglaCorreo } from '@/composables/useLiveValidation';
+import { useLiveValidation, reglaCelular, reglaCorreo } from '@/composables/useLiveValidation';
 import { validateImageFile } from '@/utils/security';
 import GymPhotoCapture from '@/components/GYM/Media/GymPhotoCapture.vue';
 import StripeCuentaCard from './StripeCuentaCard.vue';
@@ -21,7 +21,8 @@ import { ALL_DAYS, shiftError, type Dia, type Turno } from '@/composables/gym/pr
 // --- MAPA REAQL (Leaflet + OpenStreetMap) ---
 import { useAccountProfileTexto } from '@/composables/gym/profile/useAccountProfileTexto';
 import { useSeccionesPerfil } from '@/composables/gym/profile/useSeccionesPerfil';
-import { nombreTitulo, soloDigitosCelular, formatearCelular } from '@/composables/gym/profile/celularPropietario';
+import { nombreTitulo } from '@/composables/gym/profile/celularPropietario';
+import { escribirTelefono, esCodigoPostal } from '@/utils/paises';
 import { crearFormPerfil } from '@/composables/gym/profile/formPerfil';
 import AccountProfileSidebar from './AccountProfileSidebar.vue';
 import PerfilAcercaSection from './PerfilAcercaSection.vue';
@@ -121,36 +122,14 @@ const showAddSedeModal = ref(false);
 const showAddGymModal = ref(false);
 const showEmailModal = ref(false);
 const toastRef = ref<InstanceType<typeof NotificationSystem> | null>(null);
-// Nombre en formato título y celular mexicano sin +52 (celularPropietario.ts).
+// Nombre en formato título; el teléfono acepta la clave de cualquier país.
 const normalizarNombrePropietario = (): void => {
   form.nombrePropietario = nombreTitulo(form.nombrePropietario);
 };
-const avisoPrefijoCelular = (): void => {
-  showNotification(txt('No incluyas +52. Ingresa solamente los 10 dígitos de tu celular.', 'Do not include +52. Enter only your 10-digit mobile number.'), 'warning');
-};
 const actualizarCelularPropietario = (event: Event): void => {
   const input = event.target as HTMLInputElement;
-  const texto = String(input.value ?? '');
-  const numeros = soloDigitosCelular(texto);
-  if (texto.includes('+') || numeros.length > 10) {
-    avisoPrefijoCelular();
-    input.value = form.celularPropietario;
-    return;
-  }
-  form.celularPropietario = formatearCelular(texto);
-  input.value = form.celularPropietario;
+  form.celularPropietario = input.value = escribirTelefono(input.value);
 };
-const pegarCelularPropietario = (event: ClipboardEvent): void => {
-  const texto = event.clipboardData?.getData('text') || '';
-  if (texto.includes('+') || soloDigitosCelular(texto).length > 10) {
-    event.preventDefault();
-    avisoPrefijoCelular();
-  }
-};
-const bloquearPrefijoCelular = (event: KeyboardEvent): void => {
-  if (event.key === '+') { event.preventDefault(); avisoPrefijoCelular(); }
-};
-const celularPropietarioParaGuardar = (): string => soloDigitosCelular(form.celularPropietario);
 
 type ApiPerfil = {
   perfil: Record<string, unknown>;
@@ -219,7 +198,6 @@ const syncProfile = async (data: ApiPerfil): Promise<void> => {
   previewImage.value = data.logo_url || null;
   previewCoverImage.value = data.portada_url || null;
   form.nombrePropietario = nombreTitulo(form.nombrePropietario);
-  form.celularPropietario = formatearCelular(form.celularPropietario);
   originalEmail.value = form.email;
   branchName.value = data.sede_nombre || `Sede ${getBranchId()}`;
   showStoredPosition();
@@ -252,7 +230,7 @@ const sendProfile = async (): Promise<void> => {
       passwordActual: undefined,
       email: form.email.trim().toLowerCase(),
       nombrePropietario: nombreTitulo(form.nombrePropietario.trim()),
-      celularPropietario: celularPropietarioParaGuardar(),
+      celularPropietario: form.celularPropietario.trim(),
       amenidades: form.amenidades.map(item => ({ nombre: item.nombre.trim() })),
       selectedDays: form.selectedDays,
       horariosCompletos: form.horariosCompletos
@@ -286,12 +264,8 @@ const v = useLiveValidation({
   nombrePropietario: () => (!form.nombrePropietario.trim()
     ? txt('Escribe el nombre del propietario.', 'Enter the owner name.')
     : /^[\p{L}][\p{L}\s.'’-]*$/u.test(form.nombrePropietario.trim()) ? '' : txt('Solo letras, sin números.', 'Letters only, no numbers.')),
-  celularPropietario: () => {
-    if (!form.celularPropietario) return '';
-    const n = celularPropietarioParaGuardar().length;
-    return n === 10 ? '' : txt(`Debe tener 10 dígitos, sin +52 (${n}/10).`, `Must have 10 digits, without +52 (${n}/10).`);
-  },
-  cp: () => (!form.cp || /^\d{5}$/.test(String(form.cp).trim()) ? '' : txt(`El código postal tiene 5 dígitos (${String(form.cp).trim().length}/5).`, `Postal code has 5 digits (${String(form.cp).trim().length}/5).`)),
+  celularPropietario: () => reglaCelular(form.celularPropietario, false, true),
+  cp: () => (!form.cp || esCodigoPostal(String(form.cp)) ? '' : txt('Revisa el código postal.', 'Check the postal code.')),
   email: () => reglaCorreo(form.email, currentLang.value === 'en'),
   password: () => (form.password && form.password.length < 8 ? txt(`Faltan ${8 - form.password.length} caracteres (mínimo 8).`, `${8 - form.password.length} more characters needed (min. 8).`) : ''),
   confirmPassword: () => ((form.password || form.confirmPassword) && form.password !== form.confirmPassword ? txt('Las contraseñas no coinciden.', 'Passwords do not match.') : ''),
@@ -510,9 +484,8 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
                 <div class="input-group">
                   <label for="celularPropietario">{{ tr('labelOwnerPhone', 'Celular del propietario') }}</label>
                   <input id="celularPropietario" :value="form.celularPropietario" @input="actualizarCelularPropietario"
-                    @paste="pegarCelularPropietario" @keydown="bloquearPrefijoCelular"
                     v-bind="v.bind('celularPropietario')"
-                    type="tel" inputmode="tel" autocomplete="tel-national" maxlength="12" placeholder="481 123 4567" />
+                    type="tel" inputmode="tel" autocomplete="tel" placeholder="+52 481 123 4567" />
                   <small v-if="v.error('celularPropietario')" class="lv-msg">{{ v.error('celularPropietario') }}</small>
                 </div>
               </div>

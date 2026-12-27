@@ -228,11 +228,11 @@
                   <label for="staff-cel">{{ t('cellphone') }} <span class="req">*</span></label>
                   <div class="control has-icon">
                     <i class="bi bi-telephone control-icon"></i>
-                    <input id="staff-cel" type="tel" :value="form.celular" @input="onCelularInput" @paste="onCelularPaste"
-                      v-bind="v.bind('celular')" placeholder="481 111 1231" inputmode="tel" autocomplete="tel-national" maxlength="12" aria-describedby="staff-cell-hint" />
+                    <input id="staff-cel" type="tel" :value="form.celular" @input="onCelularInput"
+                      v-bind="v.bind('celular')" placeholder="+52 481 111 1231" inputmode="tel" autocomplete="off" aria-describedby="staff-cell-hint" />
                   </div>
                   <small v-if="v.error('celular')" class="lv-msg">{{ v.error('celular') }}</small>
-                  <small id="staff-cell-hint" class="field-hint">10 dígitos, sin +52. Ejemplo: 481 111 1231.</small>
+                  <small id="staff-cell-hint" class="field-hint">{{ $tx('Con la clave de tu país si es de otro.', 'Include the country code if it is from another country.') }}</small>
                 </div>
               </div>
               <div class="field">
@@ -372,7 +372,8 @@ import { errorDeRespuesta, mensajeErrorRed, textoSeguro } from '@/utils/erroresA
 import { useRoute } from 'vue-router';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
 import PasswordRules from '@/components/ui/PasswordRules.vue';
-import { useLiveValidation } from '@/composables/useLiveValidation';
+import { useLiveValidation, reglaCelular } from '@/composables/useLiveValidation';
+import { escribirTelefono } from '@/utils/paises';
 import GymPhotoCapture from '@/components/GYM/Media/GymPhotoCapture.vue';
 import { traducciones } from '@/components/GYM/Settings/i18n.js';
 
@@ -466,28 +467,8 @@ const form = reactive({
   horaSalida: ''
 });
 
-const celularDigitos = (valor) => String(valor ?? '').replace(/\D/g, '').slice(0, 10);
-const formatoCelular = (valor) => {
-  const d = celularDigitos(valor);
-  return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join(' ');
-};
 const onCelularInput = (event) => {
-  const valor = String(event.target.value ?? '');
-  if (valor.includes('+') || /^\s*52[\s-]/.test(valor)) {
-    warn('No agregues +52. Ingresa solamente los 10 dígitos de tu celular.');
-    form.celular = '';
-    event.target.value = '';
-    return;
-  }
-  form.celular = formatoCelular(valor);
-  event.target.value = form.celular;
-};
-const onCelularPaste = (event) => {
-  const texto = event.clipboardData?.getData('text') ?? '';
-  if (/\+\s*52/.test(texto) || /^\s*52[\s-]/.test(texto)) {
-    event.preventDefault();
-    warn('El número no debe incluir +52. Pega únicamente los 10 dígitos nacionales.');
-  }
+  form.celular = event.target.value = escribirTelefono(event.target.value);
 };
 
 /* =========================================================
@@ -857,10 +838,7 @@ const v = useLiveValidation({
   },
   nombres: () => (form.nombres.trim() ? '' : L('Escribe el nombre.', 'Enter the first name.', 'Entrez le prénom.', 'Digite o nome.')),
   apellidoP: () => (form.apellidoP.trim() ? '' : L('Escribe el apellido paterno.', 'Enter the last name.', 'Entrez le nom.', 'Digite o sobrenome.')),
-  celular: () => {
-    const n = celularDigitos(form.celular).length;
-    return n === 10 ? '' : L(`Debe tener 10 dígitos, sin +52 (${n}/10).`, `Must have 10 digits, without +52 (${n}/10).`, `10 chiffres requis (${n}/10).`, `Deve ter 10 dígitos (${n}/10).`);
-  },
+  celular: () => reglaCelular(form.celular),
   curp: () => curpValidation.value.message,
 });
 
@@ -870,8 +848,7 @@ const validateForm = () => {
   if (!form.nombres.trim() || !form.apellidoP.trim()) {
     return warn(L('Completa los datos personales obligatorios.', 'Complete the required personal information.', 'Complétez les informations personnelles obligatoires.', 'Preencha as informações pessoais obrigatórias.'));
   }
-  if (!form.celular.trim()) return warn('El celular es obligatorio.');
-  if (!/^[0-9]{10}$/.test(celularDigitos(form.celular))) return warn('El celular debe tener exactamente 10 dígitos, sin +52. Ejemplo: 481 111 1231.');
+  if (reglaCelular(form.celular)) return warn(reglaCelular(form.celular));
   if (form.email.trim() && !validarCorreo(form.email)) return warn('Revisa el correo electrónico y su dominio (ej. gmail.com, hotmail.com, outlook.com).');
   if (!form.rol) {
     return warn(L('Selecciona un rol del sistema.', 'Select a system role.', 'Sélectionnez un rôle système.', 'Selecione uma função no sistema.'));
@@ -960,7 +937,7 @@ const saveRegistration = async () => {
       apellidoP: nombreTitulo(form.apellidoP.trim()),
       apellidoM: nombreTitulo(form.apellidoM.trim()),
       fechaNacimiento: form.fechaNacimiento,
-      celular: celularDigitos(form.celular),
+      celular: form.celular.trim(),
       ...(isTrainer.value && {
         especialidad: form.especialidad.trim(),
         facebook: form.facebook.trim(),

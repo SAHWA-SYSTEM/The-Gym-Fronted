@@ -16,4 +16,10 @@ export function paisProbable(): string {
 }
 
 /** Teléfono de cualquier país: 7 a 15 dígitos (norma E.164), con «+» opcional al inicio. */
+/** Lo que se puede escribir en un campo de teléfono: «+» solo al inicio, números y espacios. */
+export const escribirTelefono = (v: string) => v.replace(/(?!^)\+|[^\d\s+()-]/g, '').replace(/\s{2,}/g, ' ').trimStart().slice(0, 22);
+
+/** Código postal de cualquier país (hay países que no usan). */
+export const esCodigoPostal = (v: string) => /^[\p{L}\d][\p{L}\d\s-]{0,11}$/u.test(v.trim());
+
 export const esTelefono = (v: string) => /^\+?\d{7,15}$/.test(v.replace(/[\s().-]/g, ''));

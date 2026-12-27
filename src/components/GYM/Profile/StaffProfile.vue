@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { escribirTelefono, esTelefono } from '@/utils/paises';
 import { traducir } from '@/i18n/traducir';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
 import FfMenuSecciones from '@/components/ui/FfMenuSecciones.vue';
@@ -189,8 +190,7 @@ const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 // Solo dígitos en el celular
 const onPhoneInput = (e: Event) => {
   const input = e.target as HTMLInputElement;
-  form.celular = input.value.replace(/\D/g, '').slice(0, 10);
-  input.value = form.celular;
+  form.celular = input.value = escribirTelefono(input.value);
 };
 /* =========================================================
    GUARDAR
@@ -210,8 +210,8 @@ const validateForm = () => {
   if (edad.value < 18 || edad.value > 110) {
     return warn(txt('La fecha de nacimiento no es válida (mínimo 18 años).', 'Invalid birth date (minimum age 18).'), 'owner-personal');
   }
-  if (form.celular.length !== 10) {
-    return warn(txt('El celular debe tener 10 dígitos.', 'Phone number must have 10 digits.'), 'owner-contact');
+  if (!esTelefono(form.celular)) {
+    return warn(txt('Ingresa un teléfono válido, con la clave de tu país.', 'Enter a valid phone number, with your country code.'), 'owner-contact');
   }
   if (!isValidEmail(form.email)) {
     return warn(txt('Escribe un correo válido.', 'Enter a valid email.'), 'owner-contact');
@@ -564,10 +564,9 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                       id="celular"
                       :value="form.celular"
                       type="tel"
-                      inputmode="numeric"
-                      maxlength="10"
-                      :placeholder="$tx('10 dígitos', '10 digits')"
-                      autocomplete="tel-national"
+                      inputmode="tel"
+                      placeholder="+52 481 111 1231"
+                      autocomplete="tel"
                       required
                       @input="onPhoneInput"
                     />

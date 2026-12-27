@@ -1,14 +1,15 @@
 /**
  * Sesión vencida o revocada (401) en cualquier llamada a la API: borra la sesión local y regresa al login.
  *
- * Los tokens del backend ahora caducan (config/sesiones.php en el backend): 12 h sin uso para el personal,
- * 24 h para el propietario y 30 días para el socio, con un tope absoluto. Las pantallas del gimnasio usan
- * fetch directo y ante un 401 solo mostraban "Tu sesión expiró" sin salir del panel. Este envoltorio de
- * window.fetch lo resuelve en un solo lugar, sin tocar cada componente.
+ * Las sesiones caducan en el servidor y la llave vive en una cookie que el código de la página no puede leer
+ * («auth_token» es solo una marca que dice cuál de las cookies usar). Por eso este envoltorio de window.fetch
+ * manda la cookie y el idioma en cada llamada a la API, y resuelve en un solo lugar la sesión vencida.
  *
  * Solo actúa cuando la petición llevaba el token de la sesión ACTUAL (cabecera Authorization), para no
  * cerrar una sesión recién iniciada por la respuesta tardía de una petición con el token anterior.
  */
+
+import { idioma } from '@/i18n/traducir'
 
 const API = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '').replace(/\/api$/i, '')
 
@@ -45,11 +46,20 @@ function tokenEnviado(input: RequestInfo | URL, init?: RequestInit): string {
   }
 }
 
+const absoluta = (url: string) => (/^https?:\/\//i.test(url) ? url : `${window.location.origin}${url.startsWith('/') ? '' : '/'}${url}`)
+const esApi = (url: string) => absoluta(url).startsWith(`${API || window.location.origin}/api/`)
+
+/** Cookie de sesión e idioma: solo hacia nuestra API, nunca hacia otros sitios. */
+function conSesion(input: RequestInfo | URL, init?: RequestInit): RequestInit | undefined {
+  if (!esApi(urlDe(input))) return init
+  const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
+  if (!headers.has('Accept-Language')) headers.set('Accept-Language', idioma.value)
+  return { ...init, headers, credentials: 'include' }
+}
+
 function esApiProtegida(url: string): boolean {
-  const absoluta = /^https?:\/\//i.test(url) ? url : `${window.location.origin}${url.startsWith('/') ? '' : '/'}${url}`
-  const base = API || window.location.origin
-  if (!absoluta.startsWith(`${base}/api/`)) return false
-  return !EXCLUIDAS.some((patron) => patron.test(absoluta))
+  if (!esApi(url)) return false
+  return !EXCLUIDAS.some((patron) => patron.test(absoluta(url)))
 }
 
 function cerrarSesionLocal(): void {
@@ -75,7 +85,7 @@ export function instalarManejoSesionCaducada(opciones: { redirigir?: (destino: s
   const fetchOriginal = window.fetch.bind(window)
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const respuesta = await fetchOriginal(input, init)
+    const respuesta = await fetchOriginal(input, conSesion(input, init))
     if (respuesta.status === 401 && !redirigiendo) {
       const enviado = tokenEnviado(input, init)
       const vigente = sinBearer(sessionStorage.getItem('auth_token'))

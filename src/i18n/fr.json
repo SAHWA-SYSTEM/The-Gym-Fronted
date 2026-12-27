@@ -611,5 +611,8 @@
  "Letras y números (recomendado)": "Lettres et chiffres (recommandé)",
  "Ambas contraseñas coinciden": "Les deux mots de passe correspondent",
  "Al menos {n} caracteres": "Au moins {n} caractères",
- "Ingresa el celular con la clave de tu país, sin letras.": "Saisissez le mobile avec l’indicatif de votre pays, sans lettres."
+ "Ingresa el celular con la clave de tu país, sin letras.": "Saisissez le mobile avec l’indicatif de votre pays, sans lettres.",
+ "Con la clave de tu país si es de otro.": "Ajoutez l'indicatif s'il vient d'un autre pays.",
+ "Revisa el código postal.": "Vérifiez le code postal.",
+ "Completa nombre, dirección y código postal.": "Indiquez le nom, l'adresse et le code postal."
 }

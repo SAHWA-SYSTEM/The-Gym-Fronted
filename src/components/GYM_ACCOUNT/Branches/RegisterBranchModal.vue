@@ -2,6 +2,8 @@
 import { reactive, ref, nextTick, onMounted, onUnmounted } from 'vue';
 import WeeklySchedule from '../../../landing/Menu/WeeklySchedule.vue';
 import { tx } from '@/composables/useUiLang';
+import { idioma } from '@/i18n/traducir';
+import { esCodigoPostal } from '@/utils/paises';
 import { validateImageFile } from '@/utils/security';
 import { errorDeRespuesta, mensajeErrorRed, textoSeguro } from '@/utils/erroresApi';
 type Horario = { open: string; close: string };
@@ -105,7 +107,7 @@ const useMyLocation = () => {
     form.lat = position.coords.latitude;
     form.lng = position.coords.longitude;
     try {
-      const query = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', 'accept-language': 'es', lat: String(form.lat), lon: String(form.lng) });
+      const query = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', 'accept-language': idioma.value, lat: String(form.lat), lon: String(form.lng) });
       const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, { headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('No se pudo consultar la dirección');
       const data: { address?: Record<string, string> } = await response.json();
@@ -136,8 +138,8 @@ const handleRegisterSede = async (): Promise<void> => {
   if (saving.value || submitted.value) return;
   errorMessage.value = '';
   if (!form.nombreGimnasio.trim() || !form.entidad.trim() || !form.municipio.trim() || !form.colonia.trim() ||
-    !/^\d{5}$/.test(form.cp.trim()) || !form.calle.trim() || !form.numExt.trim()) {
-    errorMessage.value = tx('Completa nombre, dirección y código postal de cinco dígitos.', 'Fill in name, address and a five-digit postal code.');
+    !esCodigoPostal(form.cp) || !form.calle.trim() || !form.numExt.trim()) {
+    errorMessage.value = tx('Completa nombre, dirección y código postal.', 'Fill in name, address and postal code.');
     return;
   }
   if (!(Number(form.precioMes) > 0) || !(Number(form.precioSem) > 0)) {
@@ -293,7 +295,7 @@ onUnmounted(() => {
                      </div>
                      <div class="input-group">
                         <label for="cp">{{ tx('Código postal', 'Postal code') }}</label>
-                        <input id="cp" v-model="form.cp" type="text" inputmode="numeric" placeholder="C.P." required />
+                        <input id="cp" v-model="form.cp" type="text" maxlength="12" autocomplete="postal-code" required />
                      </div>
                      <div class="input-group span-2">
                         <label for="calle">{{ tx('Calle', 'Street') }}</label>

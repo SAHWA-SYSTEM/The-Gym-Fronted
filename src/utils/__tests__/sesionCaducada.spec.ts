@@ -11,7 +11,7 @@ async function preparar(status: number) {
   const redirigir = vi.fn();
   const modulo = await import('../sesionCaducada');
   modulo.instalarManejoSesionCaducada({ redirigir });
-  return { redirigir, modulo };
+  return { redirigir, modulo, fetchFalso };
 }
 
 const conToken = (token: string): RequestInit => ({ headers: { Authorization: `Bearer ${token}` } });
@@ -34,6 +34,18 @@ describe('sesionCaducada', () => {
     expect(sessionStorage.getItem('auth_token')).toBeNull();
     expect(sessionStorage.getItem('user_role')).toBeNull();
     expect(sessionStorage.getItem(modulo.CLAVE_AVISO_SESION_EXPIRADA)).toBe('1');
+  });
+
+  it('manda la cookie y el idioma solo a nuestra API', async () => {
+    const { fetchFalso } = await preparar(200);
+    await window.fetch(`${API}/api/gym/clientes`, conToken('vigente'));
+    await window.fetch('https://otro-sitio.test/api/x');
+    const [propia, ajena] = (fetchFalso.mock.calls as unknown as [string, RequestInit | undefined][]).map((c) => c[1]);
+
+    expect(propia?.credentials).toBe('include');
+    expect(new Headers(propia?.headers).get('Accept-Language')).toBe('es');
+    expect(new Headers(propia?.headers).get('Authorization')).toBe('Bearer vigente');
+    expect(ajena).toBeUndefined();
   });
 
   it('ignora el 401 de una petición hecha con un token anterior', async () => {

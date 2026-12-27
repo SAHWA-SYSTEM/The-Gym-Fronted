@@ -142,7 +142,7 @@
 </template>
 
 <script setup>
-import { IDIOMAS, idioma, idiomaBase } from '@/i18n/traducir';
+import { IDIOMAS, esIdioma, idioma, idiomaBase } from '@/i18n/traducir';
 import { cambiarIdioma as usarIdiomaApp } from '@/composables/useUiLang';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
 import FfMenuSecciones from '@/components/ui/FfMenuSecciones.vue';
@@ -459,10 +459,10 @@ const cargarAparienciaRemota = async () => {
     const respuesta = await apiApariencia();
     if (Date.now() - localEditTimestamp < 2000) return;
     const apariencia = respuesta.apariencia;
-    if (['es', 'en'].includes(respuesta.idioma)) {
-      settings.idioma = respuesta.idioma;
-      localStorage.setItem(`${roleKey.value}-idioma`, respuesta.idioma);
-      if (roleKey.value === 'GYM_ACCOUNT') localStorage.setItem('GYM_ACCOUNT-idioma', respuesta.idioma);
+    if (esIdioma(respuesta.idioma)) {
+      settings.idioma = idiomaBase(respuesta.idioma);
+      localStorage.setItem(`${roleKey.value}-idioma`, settings.idioma);
+      if (roleKey.value === 'GYM_ACCOUNT') localStorage.setItem('GYM_ACCOUNT-idioma', settings.idioma);
       window.dispatchEvent(new CustomEvent('idioma-changed', { detail: { idioma: respuesta.idioma } }));
     }
     if (typeof respuesta.tutorial === 'boolean') {
@@ -515,7 +515,7 @@ const guardarCambios = async () => {
     settings.colors = coloresLimpiados;
     await apiApariencia('PUT', {
       apariencia: { colors: { ...coloresLimpiados }, densidad: settings.densidad, borderRadius: settings.borderRadius, escala: settings.escala },
-      idioma: settings.idioma,
+      idioma: idioma.value,
       tutorial: settings.tutorial
     });
     guardarLocalApariencia();

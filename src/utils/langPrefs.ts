@@ -1,7 +1,7 @@
 // Cambio de idioma desde cualquier header (todos los roles).
 // Guarda el idioma local del rol, avisa a toda la app con `idioma-changed` y lo
 // persiste en los endpoints existentes (sin campos nuevos):
-//  - GYM:    GET/PUT /api/gym/mis-preferencias  (requiere la apariencia guardada)
+//  - GYM:    GET/PUT /api/gym/mis-preferencias  (cada cuenta tiene la suya)
 //  - Member: GET/POST /api/member/configuracion (requiere la configuración completa)
 import { API_BASE, getGymToken, isGymRole } from '@/utils/gymSession';
 import { cambiarIdioma, type UiLang } from '@/composables/useUiLang';
@@ -23,19 +23,15 @@ function avisar(lang: UiLang) {
   window.dispatchEvent(new CustomEvent('language-changed', { detail: { idioma: lang } }));
 }
 
-async function persistirGym(lang: UiLang) {
+async function persistirGym(lang: Idioma) {
   const token = getGymToken();
   if (!token) return;
-  const url = `${API_BASE}/api/gym/mis-preferencias`;
-  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
-  const res = await fetch(url, { headers, cache: 'no-store' });
-  if (!res.ok) return;
-  const actual = await res.json();
-  // Sin apariencia guardada el servidor tampoco tiene idioma: basta el valor local.
-  if (!actual?.apariencia?.colors) return;
-  const body: Record<string, unknown> = { apariencia: actual.apariencia, idioma: lang };
-  if (typeof actual.tutorial === 'boolean') body.tutorial = actual.tutorial;
-  await fetch(url, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const ruta = activeRole().toUpperCase() === 'GYM_COACH' ? '/api/coach/apariencia' : '/api/gym/mis-preferencias';
+  await fetch(`${API_BASE}${ruta}`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idioma: lang }),
+  });
 }
 
 async function persistirMember(lang: UiLang) {
@@ -64,7 +60,7 @@ export async function setUiLang(nuevo: Idioma): Promise<void> {
   avisar(lang);
   const role = activeRole();
   try {
-    if (isGymRole(role)) await persistirGym(lang);
+    if (isGymRole(role)) await persistirGym(nuevo);
     else if (role.toLowerCase() === 'member') await persistirMember(lang);
   } catch (error) {
     console.warn('El idioma se cambió localmente; no se pudo guardar en el servidor.', error);

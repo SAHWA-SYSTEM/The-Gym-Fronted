@@ -252,6 +252,7 @@
 </template>
 
 <script setup lang="ts">
+import { avatarStyle } from '@/utils/avatar';
 import { tx } from '@/composables/useUiLang';
 import FfResumenEstados from '@/components/ui/FfResumenEstados.vue';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -576,15 +577,6 @@ const apiRequest = async <T,>(path: string): Promise<T> => {
   return data as T;
 };
 
-const avatarGradients = [
-  'linear-gradient(135deg,#c43d5e,#8a2a40)',
-  'linear-gradient(135deg,#ea580c,#9a3412)',
-  'linear-gradient(135deg,#db2777,#9d174d)',
-  'linear-gradient(135deg,#dc2626,#7f1d1d)',
-  'linear-gradient(135deg,#6b6b6b,#262626)',
-  'linear-gradient(135deg,#059669,#064e3b)'
-];
-const avatarStyle = (id: number) => ({ backgroundImage: avatarGradients[Math.abs(id) % avatarGradients.length] });
 const getInitials = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase();

@@ -150,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { avatarStyle } from '@/utils/avatar';
 import { traducir } from '@/i18n/traducir';
 import { fechaLegible } from '@/utils/fechaLegible';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -302,19 +303,10 @@ const detailRows = computed(() => {
   ];
 });
 
-const avatarGradients: string[] = [
-  'linear-gradient(135deg, #c43d5e, #8a2a40)',
-  'linear-gradient(135deg, #ea580c, #9a3412)',
-  'linear-gradient(135deg, #db2777, #9d174d)',
-  'linear-gradient(135deg, #dc2626, #7f1d1d)',
-  'linear-gradient(135deg, #6b6b6b, #262626)',
-  'linear-gradient(135deg, #059669, #064e3b)'
-];
 const getInitials = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase();
 };
-const avatarStyle = (id: number) => ({ backgroundImage: avatarGradients[id % avatarGradients.length] });
 
 const loading = ref(false);
 const loadError = ref('');
@@ -567,7 +559,7 @@ onUnmounted(() => {
 .text-muted { color: var(--muted); }
 .type-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--color-texto-general, #ffffff) 4%, transparent); color: var(--color-texto-general, #e5e7eb); font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
 .status-badge2 { min-height: 26px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border: 1px solid; border-radius: 999px; font-size: 0.69rem; font-weight: 650; line-height: 1; white-space: nowrap; }
-.tag-purple { color: var(--ui-danger); border-color: color-mix(in srgb, var(--ui-danger) 25%, transparent); background: color-mix(in srgb, var(--ui-danger) 8%, transparent); }
+.tag-purple { color: var(--ff-text-2); border-color: color-mix(in srgb, var(--ff-text) 18%, transparent); background: color-mix(in srgb, var(--ff-text) 5%, transparent); }
 .tag-red { color: var(--ui-danger); border-color: color-mix(in srgb, var(--ui-danger) 25%, transparent); background: color-mix(in srgb, var(--ui-danger) 8%, transparent); }
 .tag-blue { color: var(--ui-accent); border-color: color-mix(in srgb, var(--ui-accent) 25%, transparent); background: color-mix(in srgb, var(--ui-accent) 8%, transparent); }
 .tag-green { color: var(--ui-success); border-color: color-mix(in srgb, var(--ui-success) 25%, transparent); background: color-mix(in srgb, var(--ui-success) 8%, transparent); }

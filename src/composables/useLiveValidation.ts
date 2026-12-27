@@ -4,9 +4,11 @@
 // - Al enviar, validateAll() muestra los errores de todos los campos y enfoca el primero.
 // - Los errores del servidor se muestran en su campo y se limpian al volver a editarlo.
 //
-// Uso:  const v = useLiveValidation({ celular: () => /^\d{10}$/.test(form.celular) ? '' : 'Debe tener 10 dígitos.' })
+// Uso:  const v = useLiveValidation({ celular: () => reglaCelular(form.celular) })
 //       <input v-model="form.celular" v-bind="v.bind('celular')" /> <small v-if="v.error('celular')">…</small>
 import { onBeforeUnmount, reactive } from 'vue'
+import { tx } from '@/composables/useUiLang'
+import { esTelefono } from '@/utils/paises'
 
 type Regla = () => string | null | undefined | false
 
@@ -90,7 +92,7 @@ export function useLiveValidation<K extends string>(reglas: Record<K, Regla>, op
 
 /* Reglas comunes (mensajes en español/inglés según `en`). */
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-export const reglaCelular = (v: string, en = false, opcional = false) =>
-  !v && opcional ? '' : /^\d{10}$/.test(v) ? '' : (en ? `Phone must have 10 digits (${v.length}/10).` : `El celular debe tener 10 dígitos (${v.length}/10).`)
+export const reglaCelular = (v: string, _en = false, opcional = false) =>
+  !v && opcional ? '' : esTelefono(v) ? '' : tx('Ingresa un teléfono válido, con la clave de tu país.', 'Enter a valid phone number, with your country code.')
 export const reglaCorreo = (v: string, en = false, opcional = false) =>
   !v.trim() && opcional ? '' : EMAIL_RE.test(v.trim()) ? '' : (en ? 'Enter a valid email, e.g. name@mail.com.' : 'Escribe un correo válido, p. ej. nombre@correo.com.')

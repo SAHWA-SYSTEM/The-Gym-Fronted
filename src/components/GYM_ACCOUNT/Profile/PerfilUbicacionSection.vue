@@ -86,7 +86,7 @@ defineExpose({ showStoredPosition });
         </div>
         <div class="input-group">
           <label for="cp">{{ t('labelPostalCode') }}</label>
-          <input id="cp" v-model="form.cp" v-bind="v.bind('cp')" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" required />
+          <input id="cp" v-model="form.cp" v-bind="v.bind('cp')" type="text" maxlength="12" autocomplete="postal-code" required />
           <small v-if="v.error('cp')" class="lv-msg">{{ v.error('cp') }}</small>
         </div>
       </div>

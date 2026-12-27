@@ -7,7 +7,8 @@ import { vincularFechaConCurp } from '@/utils/curp';
 import { useRoute, useRouter } from 'vue-router';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
 import PasswordRules from '@/components/ui/PasswordRules.vue';
-import { useLiveValidation } from '@/composables/useLiveValidation';
+import { useLiveValidation, reglaCelular } from '@/composables/useLiveValidation';
+import { escribirTelefono } from '@/utils/paises';
 import GymPhotoCapture from '@/components/GYM/Media/GymPhotoCapture.vue';
 import { traducciones } from '@/components/GYM/Settings/i18n.js';
 
@@ -222,7 +223,7 @@ const loadUser = async (id) => {
       apellidoPaterno: user.Apellido_P || '',
       apellidoMaterno: user.Apellido_M || '',
       fechaNacimiento: String(user.Fecha_Nacimiento || '').slice(0, 10),
-      celular: formatoCelularEdicion(user.Celular || ''),
+      celular: user.Celular || '',
       especialidad: user.Especialidad || user.datos_extras?.Especialidad || '',
       facebook: user.Facebook || user.datos_extras?.Facebook || '',
       instagram: user.Instagram || user.datos_extras?.Instagram || '',
@@ -368,33 +369,15 @@ const validarCorreoEdicion = value => {
   const equivocados = ['gmail.con', 'gmial.com', 'gmal.com', 'gmai.com', 'gmail.co', 'gmail.comm', 'gmail.om', 'gmail.cmo', 'gnail.com', 'gmaill.com', 'hotmail.con', 'hotmial.com', 'hotmail.co', 'hotmai.com', 'outlook.con', 'outlok.com', 'outlook.co', 'yahoo.con', 'yaho.com', 'icloud.con'];
   return !equivocados.includes(dominio) && dominio.split('.').at(-1).length >= 2;
 };
-const digitosCelularEdicion = v => String(v ?? '').replace(/\D/g, '').slice(0, 10);
-const formatoCelularEdicion = v => {
-  const d = digitosCelularEdicion(v);
-  return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join(' ');
-};
 const inputCelularEdicion = (event, targetForm) => {
-  const texto = String(event.target.value ?? '');
-  if (texto.includes('+') || /^\s*52[\s-]/.test(texto)) {
-    event.target.value = targetForm.celular;
-    return;
-  }
-  targetForm.celular = formatoCelularEdicion(texto);
-  event.target.value = targetForm.celular;
-};
-const pasteCelularEdicion = event => {
-  const t = event.clipboardData?.getData('text') ?? '';
-  if (t.includes('+') || /^\s*52[\s-]/.test(t) || t.replace(/\D/g, '').length > 10) event.preventDefault();
+  targetForm.celular = event.target.value = escribirTelefono(event.target.value);
 };
 
 // Validación por campo mientras se escribe: el error aparece bajo el campo al pausar o salir de él.
 const v = useLiveValidation({
   nombres: () => (form.nombres.trim() ? '' : L('Escribe el nombre.', 'Enter the first name.', 'Entrez le prénom.', 'Digite o nome.')),
   apellidoPaterno: () => (form.apellidoPaterno.trim() ? '' : L('Escribe el apellido paterno.', 'Enter the last name.', 'Entrez le nom.', 'Digite o sobrenome.')),
-  celular: () => {
-    const n = digitosCelularEdicion(form.celular).length;
-    return n === 10 ? '' : L(`Debe tener 10 dígitos, sin +52 (${n}/10).`, `Must have 10 digits, without +52 (${n}/10).`, `10 chiffres requis (${n}/10).`, `Deve ter 10 dígitos (${n}/10).`);
-  },
+  celular: () => reglaCelular(form.celular),
   correo: () => (!form.correo.trim()
     ? L('Ingresa un correo electrónico.', 'Enter an email address.', 'Entrez une adresse e-mail.', 'Digite um endereço de e-mail.')
     : validarCorreoEdicion(form.correo) ? '' : L('Revisa el correo y su dominio (ej. gmail.com, hotmail.com).', 'Check the email and its domain (e.g. gmail.com).', 'Vérifiez l’e-mail et son domaine.', 'Verifique o e-mail e o domínio.')),
@@ -427,7 +410,7 @@ const validateForm = () => {
     );
   }
   if (!validarCorreoEdicion(form.correo)) return warn('Revisa el correo y su dominio (gmail.com, hotmail.com, outlook.com, etc.).');
-  if (!/^\d{10}$/.test(digitosCelularEdicion(form.celular))) return warn('El celular debe tener 10 dígitos nacionales, sin +52.');
+  if (reglaCelular(form.celular)) return warn(reglaCelular(form.celular));
   if (form.curp && (!/^[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[A-Z0-9][0-9]$/.test(form.curp))) return warn('Revisa la CURP: debe contener 18 caracteres.');
   if (needsPassword.value && (form.password || form.confirmPassword)) {
     if (form.password !== form.confirmPassword) {
@@ -488,7 +471,7 @@ const saveChanges = async () => {
       apellidoPaterno: nombreTituloEdicion(form.apellidoPaterno.trim()),
       apellidoMaterno: nombreTituloEdicion(form.apellidoMaterno.trim()),
       fechaNacimiento: form.fechaNacimiento,
-      celular: digitosCelularEdicion(form.celular),
+      celular: form.celular.trim(),
       especialidad: form.especialidad.trim(),
       facebook: form.facebook.trim(),
       instagram: form.instagram.trim(),
@@ -688,7 +671,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8.01 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z" />
                   </svg>
-                  <input id="p-celular" :value="form.celular" v-bind="v.bind('celular')" @input="inputCelularEdicion($event, form)" @paste="pasteCelularEdicion" type="tel" autocomplete="tel-national" placeholder="481 111 1231" inputmode="tel" maxlength="12" />
+                  <input id="p-celular" :value="form.celular" v-bind="v.bind('celular')" @input="inputCelularEdicion($event, form)" type="tel" autocomplete="off" placeholder="+52 481 111 1231" inputmode="tel" />
                 </div>
                 <small v-if="v.error('celular')" class="lv-msg">{{ v.error('celular') }}</small>
               </div>

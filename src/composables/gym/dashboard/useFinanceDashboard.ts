@@ -109,7 +109,7 @@ export function useFinanceDashboard({ role, loadIdentity, lang, tx }: Options) {
       pagos.value = [];
       resumenApi.value = null;
       incomeLoaded.value = false;
-      metricsError.value = 'No se pudieron cargar los ingresos; revisa la API del gimnasio.';
+      metricsError.value = tx('No se pudieron cargar los ingresos. Intenta de nuevo en un momento.', 'Could not load income. Please try again in a moment.');
     }
 
     if (semana.status === 'fulfilled' && Array.isArray(semana.value.asistencias)) {

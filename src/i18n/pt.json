@@ -611,5 +611,8 @@
  "Letras y números (recomendado)": "Letras e números (recomendado)",
  "Ambas contraseñas coinciden": "As duas senhas coincidem",
  "Al menos {n} caracteres": "Pelo menos {n} caracteres",
- "Ingresa el celular con la clave de tu país, sin letras.": "Digite o celular com o código do seu país, sem letras."
+ "Ingresa el celular con la clave de tu país, sin letras.": "Digite o celular com o código do seu país, sem letras.",
+ "Con la clave de tu país si es de otro.": "Inclua o código do país se for de outro.",
+ "Revisa el código postal.": "Verifique o código postal.",
+ "Completa nombre, dirección y código postal.": "Preencha nome, endereço e código postal."
 }

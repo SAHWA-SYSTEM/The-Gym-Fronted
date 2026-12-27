@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { escribirTelefono, esTelefono } from '@/utils/paises';
 import { traducir } from '@/i18n/traducir';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
 import FfMenuSecciones from '@/components/ui/FfMenuSecciones.vue';
@@ -292,8 +293,7 @@ const mapsUrl = computed(() => ubicacion.latitud && ubicacion.longitud ? `https:
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 const onPhoneInput = (e: Event) => {
   const input = e.target as HTMLInputElement;
-  form.celular = input.value.replace(/\D/g, '').slice(0, 10);
-  input.value = form.celular;
+  form.celular = input.value = escribirTelefono(input.value);
 };
 /* =========================================================
    GUARDAR
@@ -304,8 +304,8 @@ const warn = (msg: string, section?: string) => {
   return false;
 };
 const validateForm = () => {
-  if (form.celular.length !== 10) {
-    return warn(txt('El celular debe tener 10 dígitos.', 'Mobile number must have 10 digits.'), 'rec-contact');
+  if (!esTelefono(form.celular)) {
+    return warn(txt('Ingresa un teléfono válido, con la clave de tu país.', 'Enter a valid phone number, with your country code.'), 'rec-contact');
   }
   if (!isValidEmail(form.email)) {
     return warn(txt('Escribe un correo válido.', 'Enter a valid email.'), 'rec-contact');
@@ -686,10 +686,9 @@ onUnmounted(() => {
                       id="celular"
                       :value="form.celular"
                       type="tel"
-                      inputmode="numeric"
-                      maxlength="10"
-                      autocomplete="tel-national"
-                      :placeholder="$tx('10 dígitos', '10 digits')"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      placeholder="+52 481 111 1231"
                       required
                       @input="onPhoneInput"
                     />

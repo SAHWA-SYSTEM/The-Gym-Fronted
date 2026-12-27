@@ -89,6 +89,7 @@
 </template>
 
 <script setup lang="ts">
+import { esIdioma, idiomaBase } from '@/i18n/traducir';
 import { normalizarEscala } from '@/utils/uiScale';
 import { coloresDefault, rolActivo, tokenActivo, cuentaVisualKey, claveTema, claveEscala, aplicarEstilosGlobales } from '@/utils/temaGlobal';
 import { ref, computed, onMounted, onUnmounted, defineAsyncComponent } from 'vue';
@@ -380,9 +381,8 @@ async function cargarAparienciaGimnasio(force = false) {
     const json = await res.json();
     const a = json?.apariencia;
     if (request !== appearanceRequest || themeChangedLocally || rol !== rolActivo()) return;
-    if (['es', 'en'].includes(json?.idioma)) {
-      const roleName = rol.toUpperCase();
-      localStorage.setItem(`${roleName}-idioma`, json.idioma);
+    if (esIdioma(json?.idioma)) {
+      localStorage.setItem(`${rol.toUpperCase()}-idioma`, idiomaBase(json.idioma));
       window.dispatchEvent(new CustomEvent('idioma-changed', { detail: { idioma: json.idioma } }));
     }
     if (!a || typeof a !== 'object' || !a.colors || typeof a.colors !== 'object') return;
