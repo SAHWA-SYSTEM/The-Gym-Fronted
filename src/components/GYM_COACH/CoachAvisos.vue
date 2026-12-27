@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue'
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue'
 import FfSelector from '@/components/ui/FfSelector.vue'
@@ -54,8 +55,8 @@ onMounted(async () => {
 
 // Vista previa: mismo título que arma el servidor (título · nombre del entrenador).
 const ahoraTel = new Date()
-const horaTel = ahoraTel.toLocaleTimeString(region(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Monterrey' })
-const fechaTel = mayusInicial(ahoraTel.toLocaleDateString(region(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Monterrey' }))
+const horaTel = ahoraTel.toLocaleTimeString(region(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zonaActual() })
+const fechaTel = mayusInicial(ahoraTel.toLocaleDateString(region(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: zonaActual() }))
 const tituloPreview = computed(() => {
   const t = form.titulo.trim() || tr('Título del aviso')
   const n = coachSesion.nombre.trim().split(' ')[0]
@@ -103,7 +104,7 @@ const enviar = async () => {
 }
 const cifras = computed<DatoResumen[]>(() => {
   const l = historial.value
-  const mes = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' }).slice(0, 7)
+  const mes = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() }).slice(0, 7)
   const delMes = l.filter((m) => m.fecha?.slice(0, 7) === mes)
   return [
     { etiqueta: tx('Avisos este mes', 'Notices this month'), valor: delMes.length, nota: l.length >= 50 ? tx('Más de 50 en total', 'Over 50 in total') : tx(`${l.length} en total`, `${l.length} in total`), icono: 'M22 2 11 13M22 2l-7 20-4-9-9-4z' },

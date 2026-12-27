@@ -263,7 +263,7 @@
               <span>{{ t('deliverySection') }}</span>
             </div>
             <div class="settings-card">
-              <div class="setting-row">
+              <div v-if="AVISOS_PUSH" class="setting-row">
                 <div class="setting-icon orange">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z" />
@@ -462,6 +462,8 @@ import { categoriaAviso } from '@/utils/avisoCategoria';
 import { tx } from '@/composables/useUiLang';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useWebPush } from '@/composables/useWebPush';
+import { AVISOS_PUSH } from '@/config/funciones';
+import { hoyActual } from '@/utils/region';
 import {
   TONOS,
   actualizarPreferenciasSonido,
@@ -807,15 +809,7 @@ const filteredNotifications = computed(() => {
 });
 
 const isToday = (item: NotificationItem) => {
-  if (item.date) {
-    const date = new Date(item.date);
-    const now = new Date();
-    return (
-      date.getFullYear() === now.getFullYear() &&
-      date.getMonth() === now.getMonth() &&
-      date.getDate() === now.getDate()
-    );
-  }
+  if (typeof item.date === 'string' && item.date) return item.date.slice(0, 10) === hoyActual(); // la fecha ya viene en la hora del gimnasio
   const time = item.time?.toLowerCase() || '';
   return (
     time.includes('min') ||

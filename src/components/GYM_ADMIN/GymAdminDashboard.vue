@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { usarRegion } from '@/utils/region';
+import { BIOMETRIA } from '@/config/funciones';
 // Dashboard del Administrador: finanzas, asistencia, alertas, ubicación y herramientas.
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -37,6 +39,7 @@ const { billingStatus, billingText } = useAccountStatus(ROLE, t, tx);
 
 const loadIdentity = async (id: number): Promise<DashIdentity> => {
   const data = await dashRequest(ROLE, `/api/gym/identidad-visual?sede_id=${id}`);
+  usarRegion(data.gimnasio);
   const sede = data.sede || {};
   const location = locationFromSede(sede, `Sede ${id}`);
   return {
@@ -177,7 +180,7 @@ const mapRows = computed(() => [
         <section id="tutorial-step-11">
           <div class="db-tools">
             <DashToolGroup :title="t.controlAcceso">
-              <DashActionCard :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
+              <DashActionCard v-if="BIOMETRIA" :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
               <DashActionCard :icon="I.qr" :title="t.escanerQr" :text="t.validacionPase" @click="activeModal = 'scanner'" />
             </DashToolGroup>
             <DashToolGroup :title="tx('Horarios y Eventos', 'Schedules & Events')">

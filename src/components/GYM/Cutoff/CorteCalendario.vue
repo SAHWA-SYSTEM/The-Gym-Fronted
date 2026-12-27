@@ -82,6 +82,7 @@
 </template>
 
 <script setup lang="ts">
+import { hoyActual, regionActual } from '@/utils/region';
 /**
  * Vista previa del mes con las reglas de corte (columna lateral de CutoffDates.vue): navegación de meses,
  * cobertura, días de corte y leyenda. Solo lectura; el estado del mes visible vive aquí.
@@ -104,7 +105,7 @@ const reglaIdx = (n: number) => indiceRegla(props.cortes, n);
 const corteIdx = (n: number) => indiceCorte(props.cortes, n);
 const esCorte = (n: number) => corteIdx(n) >= 0;
 
-const hoy = new Date();
+const hoy = new Date(`${hoyActual()}T12:00:00`);
 const vista = reactive({ y: hoy.getFullYear(), m: hoy.getMonth() });
 const dirMes = ref(1);
 const cambiarMes = (d: number) => {
@@ -121,7 +122,7 @@ const irHoy = () => {
 };
 const diasMes = computed(() => new Date(vista.y, vista.m + 1, 0).getDate());
 const offsetMes = computed(() => new Date(vista.y, vista.m, 1).getDay());
-const locale = computed(() => (props.idioma === 'en' ? 'en-US' : 'es-MX'));
+const locale = computed(() => regionActual());
 const tituloMes = computed(() => {
   const s = new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' }).format(new Date(vista.y, vista.m, 1));
   return s.charAt(0).toUpperCase() + s.slice(1);

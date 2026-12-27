@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 /**
  * Cobro automático del cliente seleccionado, en su ficha de cobro (PagoClienteCard).
  * GET /api/gym/clientes/{id}/cobro-automatico: todo el personal de la sede.
@@ -74,9 +75,9 @@ const puedeCancelarMandato = computed(() => puedeCancelar.value && ['activo', 'p
 
 const fecha = (v: string) => {
   const d = new Date(`${String(v).slice(0, 10)}T12:00:00`);
-  return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString(uiLang.value === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' });
 };
-const dinero = (n: number) => Number(n || 0).toLocaleString(uiLang.value === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' });
+const dinero = (n: number) => Number(n || 0).toLocaleString(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' });
 const etiquetaCargo = (e: string) => ({ Pagado: tx('Pagado', 'Paid'), Fallido: tx('Rechazado', 'Declined'), Pendiente: tx('En proceso', 'Processing') } as Record<string, string>)[e] || e;
 
 async function cancelar() {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 /** Serie en el tiempo: `linea` para medidas (peso, fuerza) y `barras` para conteos (visitas por semana). */
 import { computed, ref } from 'vue';
 import { tx } from '@/composables/useUiLang';
@@ -9,7 +10,7 @@ const props = withDefaults(defineProps<{ datos: PuntoGrafica[]; tipo?: 'linea' |
 const AN = 600, AL = 190, ARRIBA = 16, ABAJO = 10, X0 = 10;
 const sel = ref<number | null>(null);
 const activo = computed(() => sel.value ?? props.datos.length - 1);
-const num = (n: number) => n.toLocaleString(tx('es-MX', 'en-US'), { maximumFractionDigits: 1 });
+const num = (n: number) => n.toLocaleString(regionActual(), { maximumFractionDigits: 1 });
 const rango = computed(() => {
   const v = props.datos.map((d) => d.valor), max = Math.max(...v), min = Math.min(...v);
   if (props.tipo === 'barras') return { min: 0, max: Math.max(1, max) };

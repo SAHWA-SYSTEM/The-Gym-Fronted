@@ -3,6 +3,7 @@
  * solo el texto. Al callar la persona se avisa con `alTerminar` (la conversación por voz lo envía). Donde no existe
  * (Firefox, por ejemplo) se avisa y se puede escribir.
  */
+import { regionActual } from '@/utils/region';
 import { onUnmounted, ref } from 'vue';
 import { hayVozNativa, ReconocedorNativo } from '@/native/vozNativa';
 import { tx, uiLang } from '@/composables/useUiLang';
@@ -44,7 +45,7 @@ export function useDictado(alTranscribir: (texto: string) => void, alTerminar: (
     const actual = new C();
     let oido = '';
     r = actual;
-    actual.lang = uiLang.value === 'en' ? 'en-US' : 'es-MX';
+    actual.lang = regionActual();
     actual.interimResults = true;
     actual.continuous = false;
     actual.maxAlternatives = 1;

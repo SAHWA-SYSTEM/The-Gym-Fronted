@@ -1,4 +1,5 @@
 <script setup>
+import { dinero, monedaActual, regionActual } from '@/utils/region';
 import { normalizarColoresParaCaptura } from '@/utils/coloresParaCaptura';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useLang } from '../useLang.js';
@@ -8,7 +9,7 @@ const props = defineProps({
   pago: { type: Object, default: null },
   clienteNombre: { type: String, default: '' },
   gimnasio: { type: Object, default: () => ({}) },
-  locale: { type: String, default: 'es-MX' }
+  locale: { type: String, default: '' }
 });
 
 const emit = defineEmits(['close', 'notify']);
@@ -166,7 +167,7 @@ const formatFecha = (iso) => {
   const clean = String(iso).slice(0, 10);
   const d = new Date(`${clean}T12:00:00`);
   if (Number.isNaN(d.getTime())) return clean;
-  return d.toLocaleDateString(props.locale || 'es-MX', {
+  return d.toLocaleDateString(props.locale || regionActual(), {
     day: '2-digit', month: '2-digit', year: 'numeric'
   });
 };
@@ -177,12 +178,7 @@ const horaPago = computed(() => {
   return match ? match[1] : '—';
 });
 
-const montoFormateado = computed(() =>
-  new Intl.NumberFormat(props.locale || 'es-MX', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(Number(props.pago?.monto) || 0)
-);
+const montoFormateado = computed(() => dinero(props.pago?.monto));
 
 const conceptoTexto = computed(() => {
   const c = props.pago?.concepto;
@@ -433,7 +429,7 @@ const descargarPdf = async () => {
                     <strong>{{ conceptoTexto }}</strong>
                     <span>{{ pago?.plan || '—' }}</span>
                   </div>
-                  <strong class="concept-amount mono">${{ montoFormateado }}</strong>
+                  <strong class="concept-amount mono">{{ montoFormateado }}</strong>
                 </div>
               </section>
 
@@ -441,19 +437,19 @@ const descargarPdf = async () => {
               <section class="totals-section">
                 <div class="subtotal-row">
                   <span>{{ t.subtotal }}</span>
-                  <strong class="mono">${{ montoFormateado }}</strong>
+                  <strong class="mono">{{ montoFormateado }}</strong>
                 </div>
                 <div class="subtotal-row">
                   <span>{{ t.vat }}</span>
-                  <strong class="mono">$0.00</strong>
+                  <strong class="mono">{{ dinero(0) }}</strong>
                 </div>
                 <div class="total-divider"></div>
                 <div class="grand-total">
                   <div>
                     <span>{{ t.totalAmount }}</span>
-                    <small>MXN</small>
+                    <small>{{ monedaActual() }}</small>
                   </div>
-                  <strong class="mono">${{ montoFormateado }}</strong>
+                  <strong class="mono">{{ montoFormateado }}</strong>
                 </div>
               </section>
 

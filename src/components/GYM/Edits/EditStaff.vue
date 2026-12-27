@@ -1,9 +1,10 @@
 <script setup>
+import { ejemploTelefono, enMexico } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
 import { reactive, ref, computed, watch, nextTick, onMounted, onUnmounted, defineAsyncComponent } from 'vue';
-import { vincularFechaConCurp } from '@/utils/curp';
+import { errorCurp, vincularFechaConCurp } from '@/utils/curp';
 import { useRoute, useRouter } from 'vue-router';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
 import PasswordRules from '@/components/ui/PasswordRules.vue';
@@ -411,7 +412,7 @@ const validateForm = () => {
   }
   if (!validarCorreoEdicion(form.correo)) return warn('Revisa el correo y su dominio (gmail.com, hotmail.com, outlook.com, etc.).');
   if (reglaCelular(form.celular)) return warn(reglaCelular(form.celular));
-  if (form.curp && (!/^[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[A-Z0-9][0-9]$/.test(form.curp))) return warn('Revisa la CURP: debe contener 18 caracteres.');
+  if (errorCurp(form.curp)) return warn(errorCurp(form.curp));
   if (needsPassword.value && (form.password || form.confirmPassword)) {
     if (form.password !== form.confirmPassword) {
       return warn(
@@ -642,7 +643,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
               </div>
             </div>
             <div class="form-grid-3">
-              <div class="input-group">
+              <div v-if="enMexico()" class="input-group">
                 <label for="p-curp">CURP</label>
                 <input id="p-curp" v-model="form.curp" @input="form.curp = String($event.target.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 18)" type="text" maxlength="18" placeholder="ABCD010101HDFXXX00" />
               </div>
@@ -671,7 +672,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8.01 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z" />
                   </svg>
-                  <input id="p-celular" :value="form.celular" v-bind="v.bind('celular')" @input="inputCelularEdicion($event, form)" type="tel" autocomplete="off" placeholder="+52 481 111 1231" inputmode="tel" />
+                  <input id="p-celular" :value="form.celular" v-bind="v.bind('celular')" @input="inputCelularEdicion($event, form)" type="tel" autocomplete="off" :placeholder="ejemploTelefono()" inputmode="tel" />
                 </div>
                 <small v-if="v.error('celular')" class="lv-msg">{{ v.error('celular') }}</small>
               </div>

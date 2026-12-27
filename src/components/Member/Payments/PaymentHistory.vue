@@ -1,4 +1,5 @@
 <script setup>
+import { monedaActual, regionActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import AppPagination from '@/components/ui/AppPagination.vue';
 import { usePagination } from '@/composables/usePagination';
@@ -96,7 +97,7 @@ const traducciones = {
 };
 
 const t = computed(() => traducciones[currentLang.value] || traducciones.es);
-const localeActual = computed(() => (currentLang.value === 'en' ? 'en-US' : 'es-MX'));
+const localeActual = computed(() => regionActual());
 
 const toastRef = ref(null);
 const modalReciboVisible = ref(false);
@@ -260,7 +261,7 @@ const totalPagado = computed(() =>
 );
 
 const formatoMoneda = (n) =>
-  new Intl.NumberFormat(localeActual.value, { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 }).format(n);
+  new Intl.NumberFormat(localeActual.value, { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 }).format(n);
 
 const tx = (es, en) => (currentLang.value === 'en' ? traducir(es, en) : es);
 const formatFecha = (iso) =>

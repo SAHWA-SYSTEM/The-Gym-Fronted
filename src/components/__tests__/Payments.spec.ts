@@ -35,10 +35,14 @@ vi.mock('@/components/GYM_ACCOUNT/HeadingGYM_ACCOUNT.vue', async () => {
   return { __esModule: true, default: { setup: (_: unknown, { slots }: { slots: { default?: () => unknown } }) => () => h('div', slots.default?.() as never) } };
 });
 
+const funciones = vi.hoisted(() => ({ BIOMETRIA: false, PAGO_EN_LINEA: true }));
+vi.mock('@/config/funciones', () => funciones);
+
 import Payments from '@/components/GYM/Payments/Payments.vue';
 
 let avisos: string[] = [];
 beforeEach(() => {
+  funciones.PAGO_EN_LINEA = true;
   avisos = [];
   llamadas.length = 0;
   sessionStorage.setItem('token', 'tok');
@@ -91,6 +95,12 @@ describe('Payments con piezas separadas', () => {
     expect(w.find('.btn-pay').attributes('disabled')).toBeDefined();
     await w.find('#folio-referencia').setValue('AUT-123456');
     expect(w.find('.btn-pay').attributes('disabled')).toBeUndefined();
+  });
+
+  it('el cobro en línea no se ofrece mientras no tenga servidor', async () => {
+    funciones.PAGO_EN_LINEA = false;
+    const w = await montar();
+    expect(w.findAll('.method-tile')).toHaveLength(3);
   });
 
   it('tarjeta: muestra la caja de Stripe y su cuenta no habilitada', async () => {

@@ -2,6 +2,7 @@
 // Propietario: nombre consultado en /api/gym/perfil (con respaldo en sesión).
 // Resto de roles: nombre guardado en la sesión.
 import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue';
+import { usarRegion } from '@/utils/region';
 import { SHELL_API_BASE, shellToken } from './gymShellSession';
 
 const clean = (value: unknown) =>
@@ -75,6 +76,7 @@ export function useGymIdentity(options: {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (current !== requestVersion) return;
+      usarRegion(data);
       ownerName.value = clean(
         data?.perfil?.nombrePropietario ?? data?.perfil?.Nombre_Propietario ?? data?.nombrePropietario ?? data?.Nombre_Propietario,
       );

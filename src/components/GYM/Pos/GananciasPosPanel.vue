@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual, zonaActual } from '@/utils/region';
 /**
  * Reporte / Ticket de ganancias del Punto de venta por Día, Semana, Mes o rango personalizado.
  * Muestra KPIs (Ventas totales, Costo total, Ganancia neta, Margen promedio), desglose por producto
@@ -58,7 +59,7 @@ const props = defineProps<{ sedeId: number }>();
 
 const hoyIso = () => {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit',
   }).formatToParts(new Date());
   const g = (t: string) => parts.find((p) => p.type === t)?.value || '';
   return `${g('year')}-${g('month')}-${g('day')}`;
@@ -111,7 +112,7 @@ const rangoTexto = computed(() => {
     : `${datos.value.desde} — ${datos.value.hasta}`;
 });
 
-const fechaCorta = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(tx('es-MX', 'en-US'), { day: 'numeric', month: 'short', year: 'numeric' });
+const fechaCorta = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' });
 const rangoLegible = computed(() => {
   if (!datos.value) return '';
   const { desde: a, hasta: b } = datos.value;

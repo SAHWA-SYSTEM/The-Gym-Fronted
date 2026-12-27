@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simboloMoneda } from '@/utils/region';
 // Ingresos en columnas: cada una es un día, una semana o un mes y la última es la actual. Al tocar una se elige.
 import { computed, ref } from 'vue';
 import { formatMoney, type PuntoIngreso } from '@/composables/gym/dashboard/dashboardApi';
@@ -13,9 +14,9 @@ const maximo = computed(() => Math.max(...props.puntos.map((p) => p.valor), 0));
 const alto = (p: PuntoIngreso) => (visto.value && maximo.value > 0 && p.valor > 0 ? Math.max(6, (p.valor / maximo.value) * 100) : 0);
 /** «$1.1k»: cabe encima de la columna; la cifra exacta se lee arriba al elegirla. */
 function breve(n: number): string {
-  if (n < 1000) return `$${Math.round(n)}`;
+  if (n < 1000) return `${simboloMoneda()}${Math.round(n)}`;
   const [v, u] = n < 999_500 ? [n / 1000, 'k'] : [n / 1e6, 'M'];
-  return `$${v < 99.95 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v)}${u}`;
+  return `${simboloMoneda()}${v < 99.95 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v)}${u}`;
 }
 </script>
 

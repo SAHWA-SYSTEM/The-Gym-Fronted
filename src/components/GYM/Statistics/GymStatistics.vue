@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import FfResumen from '@/components/ui/FfResumen.vue';
 import FfMedidas from '@/components/ui/FfMedidas.vue';
@@ -189,7 +190,7 @@ const diasCalendario = computed(() =>
 
 /** Título del calendario con el mes que manda el servidor (antes decía siempre "Mayo"). */
 const tituloCalendario = computed(() => {
-  const nombre = new Date(year.value, month.value - 1, 1).toLocaleString(currentLang.value === 'en' ? 'en-US' : 'es-MX', { month: 'long' });
+  const nombre = new Date(year.value, month.value - 1, 1).toLocaleString(regionActual(), { month: 'long' });
   const mes = currentLang.value === 'en' ? nombre.charAt(0).toUpperCase() + nombre.slice(1) : nombre;
   return t('calendarHeaderTitle').replace('{mes}', mes);
 });

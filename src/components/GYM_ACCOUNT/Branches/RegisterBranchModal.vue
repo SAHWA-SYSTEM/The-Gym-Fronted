@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simboloMoneda } from '@/utils/region';
 import { reactive, ref, nextTick, onMounted, onUnmounted } from 'vue';
 import WeeklySchedule from '../../../landing/Menu/WeeklySchedule.vue';
 import { tx } from '@/composables/useUiLang';
@@ -334,14 +335,14 @@ onUnmounted(() => {
                      <div class="input-group">
                         <label for="precioMes">{{ tx('Mensualidad', 'Monthly') }}</label>
                         <div class="money-input">
-                           <span>$</span>
+                           <span>{{ simboloMoneda() }}</span>
                            <input id="precioMes" v-model="form.precioMes" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" required />
                         </div>
                      </div>
                      <div class="input-group">
                         <label for="precioSem">{{ tx('Semanal', 'Weekly') }}</label>
                         <div class="money-input">
-                           <span>$</span>
+                           <span>{{ simboloMoneda() }}</span>
                            <input id="precioSem" v-model="form.precioSem" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" required />
                         </div>
                      </div>

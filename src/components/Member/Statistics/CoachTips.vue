@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual } from '@/utils/region';
 // Indicaciones que el entrenador marcó como visibles para el socio (rutina, progreso, alimentación).
 import { traducir } from '@/i18n/traducir';
 import { onMounted, ref } from 'vue';
@@ -9,7 +10,7 @@ const tx = (es, en) => (props.lang === 'en' ? traducir(es, en) : es);
 const items = ref([]);
 const cargado = ref(false);
 const tipos = { nota: ['Nota', 'Note'], progreso: ['Progreso', 'Progress'], rutina: ['Rutina', 'Routine'], alimentacion: ['Alimentación', 'Nutrition'] };
-const fecha = (v) => { const d = new Date(String(v).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(props.lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short' }); };
+const fecha = (v) => { const d = new Date(String(v).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short' }); };
 
 onMounted(async () => {
   try { const d = await solicitudMiembro('/api/member/indicaciones'); items.value = Array.isArray(d.indicaciones) ? d.indicaciones : []; }

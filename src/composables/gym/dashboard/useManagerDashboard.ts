@@ -1,5 +1,6 @@
 // Datos del Dashboard del Gerente: solo su sucursal asignada (gym_account.usuario.sedes),
 // ocupación, asistencias, alertas de cobranza y estado abierto/cerrado (solo lectura).
+import { usarRegion } from '@/utils/region';
 import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { buildWeek, dashRequest, fechaBreve, formatMoney, horarioDe, initialsOf, sedeIdFromEvent, todayMX, validSedeId, weekTotal } from './dashboardApi';
@@ -106,6 +107,7 @@ export function useManagerDashboard(lang: Ref<string>, tx: (es: string, en: stri
       });
       if (current !== identitySeq) return;
       const info = data.gimnasio || {};
+      usarRegion(info);
       const branch = data.sede || {};
       maxCapacity.value = positive(branch.aforo_maximo ?? branch.capacidad_maxima ?? branch.capacidad ?? data.aforo_maximo ?? data.capacidad_maxima);
       identity.value = {

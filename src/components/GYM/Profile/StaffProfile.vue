@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ejemploTelefono } from '@/utils/region';
+import { BIOMETRIA } from '@/config/funciones';
 import { escribirTelefono, esTelefono } from '@/utils/paises';
 import { traducir } from '@/i18n/traducir';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
@@ -486,7 +488,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                 </div>
                 <div class="input-group">
                   <label for="apellidoM">{{ t('labelLastNameM') }}</label>
-                  <input id="apellidoM" v-model="form.apellidoM" type="text" required />
+                  <input id="apellidoM" v-model="form.apellidoM" type="text" />
                 </div>
                 <div class="input-group">
                   <label for="fechaNac">{{ t('labelBirthDate') }}</label>
@@ -565,7 +567,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                       :value="form.celular"
                       type="tel"
                       inputmode="tel"
-                      placeholder="+52 481 111 1231"
+                      :placeholder="ejemploTelefono()"
                       autocomplete="tel"
                       required
                       @input="onPhoneInput"
@@ -703,7 +705,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
             </div>
             <DosFactoresCard v-if="props.variant === 'admin'" />
             <div data-seccion="owner-credencial" class="perfil-grupo">
-            <PasskeysPanel />
+            <PasskeysPanel v-if="BIOMETRIA" />
             <MiCredencialCard endpoint="/api/personal/mi-credencial" />
             </div>
             <!-- GUARDAR -->

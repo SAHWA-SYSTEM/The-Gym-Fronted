@@ -37,7 +37,7 @@ const { txt, formatoMoneda, etiquetaAlcance } = usePagoTexto(() => props.lang);
           <strong>{{ tf.Nombre_Paquete }}</strong>
           <small>{{ tf.Periodo }}<template v-if="Number(tf.Cantidad_Meses) > 1"> · {{ tf.Cantidad_Meses }} {{ txt('meses', 'months') }}</template> · {{ etiquetaAlcance(tf.Acceso_Multisede ? (tf.Alcance_Sedes || 'varias') : 'una') }}</small>
         </span>
-        <span class="rate-option-price">${{ formatoMoneda(tf.Precio) }}</span>
+        <span class="rate-option-price">{{ formatoMoneda(tf.Precio) }}</span>
         <em v-if="Number(tf.ID_Precio) === Number(actualId)" class="rate-tag">{{ txt('Actual', 'Current') }}</em>
       </button>
     </li>

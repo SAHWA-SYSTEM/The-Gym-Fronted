@@ -40,7 +40,7 @@
       <form id="cash-close-form" class="cash-form" novalidate @submit.prevent="registrar">
         <label class="field" :class="{ invalid: intentado && errores.fondo }">
           <span>{{ t('openingFloat') }}</span>
-          <div class="money"><span>$</span><input v-model.number="fondo" type="number" inputmode="decimal" min="0" step="0.01" :aria-invalid="intentado && !!errores.fondo" /></div>
+          <div class="money"><span>{{ simboloMoneda() }}</span><input v-model.number="fondo" type="number" inputmode="decimal" min="0" step="0.01" :aria-invalid="intentado && !!errores.fondo" /></div>
           <small v-if="intentado && errores.fondo" class="field-error" role="alert">{{ errores.fondo }}</small>
         </label>
         <div class="field" :class="{ invalid: intentado && errores.contado }">
@@ -48,7 +48,7 @@
             <label for="cash-counted">{{ t('counted') }}</label>
             <button type="button" class="chip" @click="usarEsperado">{{ t('useExpected') }} {{ dinero(esperado) }}</button>
           </span>
-          <div class="money"><span>$</span><input id="cash-counted" v-model.number="contado" type="number" inputmode="decimal" min="0" step="0.01" :placeholder="esperado.toFixed(2)" :aria-invalid="intentado && !!errores.contado" /></div>
+          <div class="money"><span>{{ simboloMoneda() }}</span><input id="cash-counted" v-model.number="contado" type="number" inputmode="decimal" min="0" step="0.01" :placeholder="esperado.toFixed(2)" :aria-invalid="intentado && !!errores.contado" /></div>
           <small v-if="intentado && errores.contado" class="field-error" role="alert">{{ errores.contado }}</small>
           <small v-else class="field-help">{{ t('countedHelp') }}</small>
         </div>
@@ -101,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual, simboloMoneda, zonaActual } from '@/utils/region';
 import { textoSeguro } from '@/utils/erroresApi';
 // Corte de caja del turno, dentro de la sección de Ingresos. Los totales los calcula el backend.
 import { ref, computed, onMounted } from 'vue';
@@ -180,10 +181,10 @@ const valido = computed(() => !errores.value.fondo && !errores.value.contado);
 const usarEsperado = () => { contado.value = esperado.value; };
 
 const dinero = (v: number | null | undefined) =>
-  num(v).toLocaleString(props.lang === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' });
+  num(v).toLocaleString(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' });
 const fechaHora = (s: string) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
-  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : String(s || '—');
+  const d = new Date(s); // instante exacto; se muestra en la hora del gimnasio
+  return s && !Number.isNaN(d.getTime()) ? d.toLocaleString(regionActual(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: zonaActual() }) : '—';
 };
 
 const request = async (opts: RequestInit = {}) => {

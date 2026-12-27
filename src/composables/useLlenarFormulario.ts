@@ -135,14 +135,14 @@ export function useLlenarFormulario(destino: Destino) {
       case 'paterno': return tx('¿Cuál es su apellido paterno?', "What's the last name?");
       case 'materno': return tx('¿Y el apellido materno?', "And the second last name?");
       case 'nacimiento': return tx('¿Qué día nació? Dime día, mes y año.', 'What is the birth date? Say day, month and year.');
-      case 'celular': return tx('¿Cuál es el celular, a 10 dígitos?', "What's the 10-digit phone number?");
+      case 'celular': return tx('¿Cuál es el celular?', "What's the phone number?");
       case 'correo': return tx('¿Cuál es el correo?', "What's the email?");
       case 'curp': return tx('¿Cuál es la CURP? Si es más fácil, escríbela en su campo y di «sigue».', "What's the CURP? If it's easier, type it in its field and say “next”.");
       default: return c.tipo === 'opcion' || c.tipo === 'lista' ? tx(`¿Qué eliges en ${nombreDe(c)}?`, `What do you choose for ${nombreDe(c)}?`) : tx(`¿Qué pongo en ${nombreDe(c)}?`, `What should I put in ${nombreDe(c)}?`);
     }
   }
   const problema = (c: Campo, tipo: TipoCampo): string => ({
-    telefono: tx('El celular lleva 10 dígitos y no los entendí completos.', "The phone number has 10 digits and I didn't get them all."),
+    telefono: tx('No entendí completo el celular. Dímelo otra vez, dígito por dígito.', "I didn't get the whole phone number. Say it again, digit by digit."),
     correo: tx('Ese correo no me quedó claro. Dilo así: «ana arroba gmail punto com».', 'I didn\'t get that email. Say it like: “ana at gmail dot com”.'),
     fecha: c.es === 'nacimiento' ? tx('Necesito día, mes y año, como «15 de marzo de 1998».', 'I need day, month and year, like “March 15 1998”.') : tx('No entendí la fecha. Dila así: «3 de enero».', 'I didn\'t get the date. Say it like “January 3”.'),
     hora: tx('No entendí la hora. Dila así: «6 y media de la tarde».', 'I didn\'t get the time. Say it like “6:30 pm”.'),

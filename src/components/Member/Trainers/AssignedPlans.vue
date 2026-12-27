@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual, zonaActual } from '@/utils/region';
 // Rutinas / planes que el entrenador asignó al socio (GET /api/member/planes).
 // Muestra el plan activo por días, permite marcar sesiones como hechas (las ve el entrenador como adherencia)
 // y lista los planes anteriores. Con `entrenadorId` solo muestra los planes de ese entrenador.
@@ -24,7 +25,7 @@ const onLang = (e) => { if (e.detail?.idioma) lang.value = e.detail.idioma; };
 const cargando = ref(true);
 const error = ref('');
 const planes = ref([]);
-const hoy = ref(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' }));
+const hoy = ref(new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() }));
 const bloqueSel = ref(0);
 
 const activo = computed(() => planes.value.find((p) => p.estado === 'activo') || null);
@@ -38,7 +39,7 @@ const nivelTexto = (n) => (NIVELES[n] ? NIVELES[n][lang.value === 'en' ? 1 : 0] 
 const fecha = (iso) => {
   if (!iso) return '—';
   const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(lang.value === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short' });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short' });
 };
 const iniciales = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '•';
 

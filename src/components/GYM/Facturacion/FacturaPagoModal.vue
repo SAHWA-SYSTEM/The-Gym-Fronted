@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 // Factura CFDI de un pago (Ingresos → botón "Factura"). Gerencia factura y descarga el XML; cancelar es solo
 // del dueño y Admin (AutorizarRolGym). Estados de Facturas_Gym: Pendiente | Timbrada | Error | Cancelada.
 // El timbrado lleva X-Idempotency-Key: un doble clic o un reintento por red no timbra dos veces.
@@ -16,8 +17,8 @@ export type PagoFacturable = { pagoId: number; nombre: string; monto: number; fe
 const props = defineProps<{ pago: PagoFacturable; lang?: string; puedeCancelar?: boolean; getToken: () => string }>();
 const emit = defineEmits<{ close: []; notify: [mensaje: string, tipo: 'success' | 'error'] }>();
 const tx = (es: string, en: string) => (props.lang === 'en' ? traducir(es, en) : es);
-const dinero = (n: number | string) => Number(n || 0).toLocaleString(props.lang === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' });
-const fechaHora = (iso?: string | null) => (iso ? new Date(iso.replace(' ', 'T')).toLocaleString(props.lang === 'en' ? 'en-US' : 'es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const dinero = (n: number | string) => Number(n || 0).toLocaleString(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' });
+const fechaHora = (iso?: string | null) => (iso ? new Date(iso.replace(' ', 'T')).toLocaleString(regionActual(), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 
 const cargando = ref(true);
 const accion = ref<'' | 'facturar' | 'xml' | 'cancelar'>('');

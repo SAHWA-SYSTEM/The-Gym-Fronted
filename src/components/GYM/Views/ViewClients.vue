@@ -70,7 +70,7 @@
     <!-- Credencial completa con QR (antes un modal solo con el QR): descarga PNG/JPG, impresión, rostro y QR suelto -->
     <CredencialDialogo v-if="credencialDe" :endpoint="`/api/gym/clientes/${credencialDe.id}/credencial`" :titulo="$tx('Credencial del socio', 'Member badge')" @cerrar="credencialDe = null">
       <template #extra>
-        <FfButton variante="fantasma" tamano="sm" @click="abrirRostro">{{ $tx('Biometría', 'Biometrics') }}</FfButton>
+        <FfButton v-if="BIOMETRIA" variante="fantasma" tamano="sm" @click="abrirRostro">{{ $tx('Biometría', 'Biometrics') }}</FfButton>
         <FfButton variante="fantasma" tamano="sm" @click="downloadQR">{{ $tx('Solo QR', 'QR only') }}</FfButton>
       </template>
     </CredencialDialogo>
@@ -99,6 +99,7 @@
 </template>
 
 <script setup>
+import { BIOMETRIA } from '@/config/funciones';
 import { tx } from '@/composables/useUiLang';
 import { enlaceWhatsApp } from '@/utils/whatsapp';
 import { textoSeguro } from '@/utils/erroresApi';

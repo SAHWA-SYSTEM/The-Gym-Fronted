@@ -86,6 +86,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import FfTabs from '@/components/ui/FfTabs.vue';
@@ -130,8 +131,8 @@ const translations: { es: Record<string, string>; en: Record<string, string> } =
 const t = (key: string): string => (idioma.value === 'en' ? translations.en : translations.es)[key] ?? key;
 /** "1 miembro" / "3 miembros", "1 pago" / "2 pagos" (también en inglés). */
 const cuantos = (n: number, clave: 'member' | 'payment'): string => `${n} ${t(n === 1 ? clave : `${clave}s`)}`;
-const locale = computed(() => (idioma.value === 'en' ? 'en-US' : 'es-MX'));
-const money = (value: number) => new Intl.NumberFormat(locale.value, { style: 'currency', currency: 'MXN' }).format(value);
+const locale = computed(() => regionActual());
+const money = (value: number) => new Intl.NumberFormat(locale.value, { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(value);
 const confirmed = computed(() => props.pagos.filter(p => Number.isFinite(Number(p.monto)) && Number(p.monto) > 0));
 const total = computed(() => confirmed.value.reduce((sum, p) => sum + Number(p.monto), 0));
 const pct = (amount: number) => (total.value > 0 ? Math.round((amount / total.value) * 100) : 0);

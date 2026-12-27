@@ -62,9 +62,9 @@
 
           <section id="panel-general" data-seccion="general" class="cfg-panel">
             <header>
-              <h2>{{ $tx('Avisos, idioma y ayuda', 'Alerts, language and help') }}</h2>
+              <h2>{{ AVISOS_PUSH ? $tx('Avisos, idioma y ayuda', 'Alerts, language and help') : $tx('Idioma y ayuda', 'Language and help') }}</h2>
             </header>
-            <label id="row-notificaciones" class="aj-fila aj-interruptor">
+            <label v-if="AVISOS_PUSH" id="row-notificaciones" class="aj-fila aj-interruptor">
               <span>
                 <strong class="aj-titulo">{{ $tx('Notificaciones', 'Notifications') }}<span class="cfg-aviso" :class="pushBadgeClass">{{ pushBadgeLabel }}</span></strong>
                 <small class="aj-nota">{{ $tx('Recibe avisos en este equipo aunque la app esté cerrada.', 'Get alerts on this device even when the app is closed.') }}
@@ -162,6 +162,7 @@ import { reactive, computed, onMounted, onUnmounted, ref, watch, defineAsyncComp
 import { useRoute } from 'vue-router';
 import { useLang } from './useLang.js';
 import { useWebPush } from '@/composables/useWebPush';
+import { AVISOS_PUSH } from '@/config/funciones';
 
 const HEADINGS = {
   GYM_ACCOUNT: defineAsyncComponent(() => import('../../GYM_ACCOUNT/HeadingGYM_ACCOUNT.vue')),

@@ -429,6 +429,7 @@
 </template>
 
 <script setup lang="ts">
+import { regionActual, zonaActual } from '@/utils/region';
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -537,7 +538,7 @@ const opcionesExcepcion = computed(() => [
 const exFechaTxt = (f: string) => {
   const [y, m, d] = String(f || '').slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return String(f || '');
-  return new Date(y, m - 1, d).toLocaleDateString(uiLang.value === 'en' ? 'en-US' : 'es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(y, m - 1, d).toLocaleDateString(regionActual(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 };
 const exTipoTxt = (t: string) => (t === 'cerrado' ? tx('Cerrado', 'Closed') : t === 'especial' ? tx('Horario especial', 'Special hours') : tx('Abierto extra', 'Extra opening'));
 const exTipoIcono = (t: string) => (t === 'cerrado' ? 'door-closed' : t === 'especial' ? 'clock' : 'door-open');
@@ -553,7 +554,7 @@ const hayCambios = computed(() => !!firmaGuardada.value && firmaHorario.value !=
 const hor = (d: string): Dia => horarios.value.find(x => x.dia === d) ?? horarios.value[0]!;
 const indiceHoyMonterrey = (): number => {
   try {
-    const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Monterrey', weekday: 'long' }).format(new Date()).toLowerCase();
+    const weekday = new Intl.DateTimeFormat('en-US', { timeZone: zonaActual(), weekday: 'long' }).format(new Date()).toLowerCase();
     const idx = ids.indexOf(weekday);
     if (idx >= 0) return idx;
   } catch { /* fallback local */ }

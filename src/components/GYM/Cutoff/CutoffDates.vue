@@ -384,6 +384,7 @@
 </template>
 
 <script setup lang="ts">
+import { hoyActual, regionActual } from '@/utils/region';
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -733,8 +734,8 @@ const diasLibres = computed(() => 31 - diasCubiertos.value);
 const mesCompleto = computed(() => cortes.value.length > 0 && diasLibres.value === 0);
 
 /* ---------- Calendario del mes: CorteCalendario.vue ---------- */
-const hoy = new Date();
-const locale = computed(() => (settings.idioma === 'en' ? 'en-US' : 'es-MX'));
+const hoy = new Date(`${hoyActual()}T12:00:00`);
+const locale = computed(() => regionActual());
 
 /* ---------- Tarjetas resumen ---------- */
 const fmtFecha = (f: Date) =>
@@ -894,7 +895,7 @@ onUnmounted(() => {
   document.removeEventListener('click', onDocClick);
 });
 
-const fmtCorta = (f: Date) => f.toLocaleDateString(settings.idioma === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short' });
+const fmtCorta = (f: Date) => f.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short' });
 const datosResumen = computed<DatoResumen[]>(() => {
   const p = proximoCorte.value;
   const a = periodoActual.value;

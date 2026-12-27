@@ -160,7 +160,7 @@
                     </div>
                     <strong>{{ ev.nombre }}</strong>
                     <span class="event-tag" :title="catLabel(ev.categoria)">{{ catLabel(ev.categoria) }}</span>
-                    <span class="event-price">{{ (ev.precio || 0) > 0 ? '$' + Number(ev.precio).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN' : (idioma === 'en' ? 'Free' : 'Gratis') }}</span>
+                    <span class="event-price">{{ (ev.precio || 0) > 0 ? dinero(ev.precio) : (idioma === 'en' ? 'Free' : 'Gratis') }}</span>
                     <div class="event-detail">
                       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>
                       <span>{{ ev.instructor }}</span>
@@ -268,7 +268,7 @@
                 </div>
               </div>
 
-                <div class="mobile-event-price">{{ (ev.precio || 0) > 0 ? '$' + Number(ev.precio).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN' : (idioma === 'en' ? 'Free admission' : 'Entrada gratuita') }}</div>
+                <div class="mobile-event-price">{{ (ev.precio || 0) > 0 ? dinero(ev.precio) : (idioma === 'en' ? 'Free admission' : 'Entrada gratuita') }}</div>
                <div class="mobile-event-details">
                 <span>
                   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
@@ -326,6 +326,7 @@
 </template>
 
 <script setup lang="ts">
+import { dinero, regionActual } from '@/utils/region';
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -461,7 +462,7 @@ const handleLanguageChange = (event: Event) => {
   localStorage.setItem('owner-idioma', next);
 };
 
-const locale = computed(() => (idioma.value === 'en' ? 'en-US' : 'es-MX'));
+const locale = computed(() => regionActual());
 
 /* ============================================================
    API

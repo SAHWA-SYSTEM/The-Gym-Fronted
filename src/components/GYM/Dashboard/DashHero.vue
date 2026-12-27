@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual, zonaActual } from '@/utils/region';
 // Encabezado del Dashboard: logo redondo, nombre del gimnasio, sucursal y estados
 // (abierto/cerrado y suscripción). El estado solo es botón si el rol puede cambiarlo.
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
@@ -29,7 +30,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ toggleStatus: [] }>();
 
 const fecha = computed(() => {
-  const t = new Date().toLocaleDateString(uiLang.value === 'en' ? 'en-US' : 'es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Monterrey' });
+  const t = new Date().toLocaleDateString(regionActual(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: zonaActual() });
   return t.charAt(0).toUpperCase() + t.slice(1);
 });
 
@@ -40,7 +41,7 @@ onBeforeUnmount(() => clearInterval(reloj));
 const jornada = computed<number | null>(() => {
   const m = /^(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/.exec(props.hours);
   if (!m || !props.isOpen) return null;
-  const [h, min] = ahora.value.toLocaleTimeString('en-GB', { timeZone: 'America/Monterrey', hour: '2-digit', minute: '2-digit' }).split(':').map(Number) as [number, number];
+  const [h, min] = ahora.value.toLocaleTimeString('en-GB', { timeZone: zonaActual(), hour: '2-digit', minute: '2-digit' }).split(':').map(Number) as [number, number];
   const abre = Number(m[1]) * 60 + Number(m[2]), dia = (n: number) => ((n % 1440) + 1440) % 1440;
   const total = dia(Number(m[3]) * 60 + Number(m[4]) - abre) || 1440, van = dia(h * 60 + min - abre);
   return van <= total ? van / total : null;

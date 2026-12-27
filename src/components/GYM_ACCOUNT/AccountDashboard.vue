@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIOMETRIA } from '@/config/funciones';
 // Dashboard del Propietario: finanzas, asistencia, alertas, herramientas y sucursales.
 import { computed, ref } from 'vue';
 import HeadingAdmin from './HeadingGYM_ACCOUNT.vue';
@@ -171,7 +172,7 @@ const statusTitle = computed(() => {
         <section id="tutorial-step-11">
           <div class="db-tools">
             <DashToolGroup :title="t.controlAcceso">
-              <DashActionCard :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
+              <DashActionCard v-if="BIOMETRIA" :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
               <DashActionCard :icon="I.qr" :title="t.escanerQr" :text="t.validacionPase" @click="activeModal = 'scanner'" />
             </DashToolGroup>
             <DashToolGroup :title="tx('Horarios y Eventos', 'Schedules & Events')">

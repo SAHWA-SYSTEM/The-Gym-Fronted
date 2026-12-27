@@ -1,4 +1,5 @@
 <script setup>
+import { monedaActual, regionActual, simboloMoneda } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import EstadoVista from '@/components/ui/EstadoVista.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
@@ -207,8 +208,8 @@ const { page: pricePage, pageSize: pricePageSize, items: priceItems } = usePagin
 
 
 const formatCurrency = (value) =>
-  new Intl.NumberFormat(currentLang.value === 'en' ? 'en-US' : 'es-MX', {
-    style: 'currency', currency: 'MXN', maximumFractionDigits: 2
+  new Intl.NumberFormat(regionActual(), {
+    style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol', maximumFractionDigits: 2
   }).format(Number(value || 0));
 
 const precioPorMes = (p) => Number(p.precio || 0) / Math.max(1, Number(p.meses || 1)) / Math.max(1, Number(p.personas || 1));
@@ -618,7 +619,7 @@ onUnmounted(() => {
                   <FfField id="pm-nombre" v-model="modalConfig.form.nombre" :label="tx('Nombre de la promoción', 'Promotion name')" :placeholder="t('promoNamePlaceholder')" required />
                   <label class="pm-precio" for="pm-precio">
                     <span>{{ tx('Precio total del paquete', 'Total package price') }}</span>
-                    <div class="ff-field-box"><b>$</b><input id="pm-precio" v-model="modalConfig.form.precio" type="number" inputmode="decimal" placeholder="0" min="0" step="0.01" required /><em>MXN</em></div>
+                    <div class="ff-field-box"><b>{{ simboloMoneda() }}</b><input id="pm-precio" v-model="modalConfig.form.precio" type="number" inputmode="decimal" placeholder="0" min="0" step="0.01" required /><em>MXN</em></div>
                   </label>
                 </section>
                 <section class="pm-bloque">
@@ -645,7 +646,7 @@ onUnmounted(() => {
                   </div>
                   <label class="pm-precio" for="pm-monto">
                     <span>{{ tx('Precio', 'Price') }}</span>
-                    <div class="ff-field-box"><b>$</b><input id="pm-monto" v-model="modalConfig.form.monto" type="number" inputmode="decimal" placeholder="0" min="0" step="0.01" required /><em>MXN</em></div>
+                    <div class="ff-field-box"><b>{{ simboloMoneda() }}</b><input id="pm-monto" v-model="modalConfig.form.monto" type="number" inputmode="decimal" placeholder="0" min="0" step="0.01" required /><em>MXN</em></div>
                   </label>
                   <p class="pm-nota">{{ tx('Las siglas aparecen junto al nombre del socio en la lista de cada clase. Puedes dejarlas vacías.', 'The initials appear next to the member name in each class list. You can leave them empty.') }}</p>
                 </section>

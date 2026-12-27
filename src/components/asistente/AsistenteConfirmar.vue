@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simboloMoneda } from '@/utils/region';
 /** Confirmación obligatoria de un borrador del asistente. Las acciones delicadas piden además marcar "Entiendo". */
 import { reactive, ref } from 'vue';
 import FfButton from '@/components/ui/FfButton.vue';
@@ -46,7 +47,7 @@ async function confirmar() {
         v-model="valores[c.clave]"
         :type="tipo(c)"
         :label="c.etiqueta"
-        :prefix="c.tipo === 'dinero' ? '$' : ''"
+        :prefix="c.tipo === 'dinero' ? simboloMoneda() : ''"
         :min="c.tipo === 'numero' || c.tipo === 'dinero' ? 0 : undefined"
         :step="c.tipo === 'dinero' ? '0.01' : undefined"
         :maxlength="c.tipo === 'texto' ? 240 : undefined"

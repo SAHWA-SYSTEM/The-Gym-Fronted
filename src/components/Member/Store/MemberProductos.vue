@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 /**
  * Productos de la sede del socio: catálogo, carrito con selector directo (- / +) y apartados para pagar en recepción.
  * El backend valida y reserva las existencias; aquí solo se muestra la disponibilidad y el desglose del pedido.
@@ -207,7 +208,7 @@ const fecha = (iso?: string | Date | null) => {
   const d = iso instanceof Date ? iso : new Date(String(iso).replace(' ', 'T'));
   return Number.isNaN(d.getTime())
     ? '—'
-    : d.toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    : d.toLocaleString(regionActual(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
 
 const aFecha = (v?: string | null) => (v ? new Date(String(v).replace(' ', 'T')) : null);

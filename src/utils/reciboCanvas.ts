@@ -1,3 +1,4 @@
+import { dinero } from '@/utils/region';
 /**
  * Comprobante de pago dibujado con Canvas 2D (sin capturar el DOM).
  *
@@ -203,8 +204,8 @@ export async function dibujarRecibo(d: DatosRecibo): Promise<HTMLCanvasElement> 
     ctx.textAlign = 'left';
     y += 66;
   };
-  concepto(d.concepto, d.plan || '—', `$${d.membresia}`);
-  if (d.recargo) concepto(d.textos.recargo, '', `+ $${d.recargo}`);
+  concepto(d.concepto, d.plan || '—', d.membresia);
+  if (d.recargo) concepto(d.textos.recargo, '', `+ ${d.recargo}`);
   y += 6;
 
   // Totales
@@ -221,9 +222,9 @@ export async function dibujarRecibo(d: DatosRecibo): Promise<HTMLCanvasElement> 
     ctx.fillText(v, W - M - 22, yy);
     ctx.textAlign = 'left';
   };
-  fila(d.textos.subtotal, `$${d.membresia}`, y + 38);
-  if (d.recargo) fila(d.textos.recargo, `+ $${d.recargo}`, y + 70);
-  fila(`${d.textos.iva} (0%)`, '$0.00', y + 70 + extra);
+  fila(d.textos.subtotal, d.membresia, y + 38);
+  if (d.recargo) fila(d.textos.recargo, `+ ${d.recargo}`, y + 70);
+  fila(`${d.textos.iva} (0%)`, dinero(0), y + 70 + extra);
   ctx.fillStyle = linea;
   ctx.fillRect(M + 22, y + 90 + extra, ancho - 44, 2);
   ctx.fillStyle = acento;
@@ -231,7 +232,7 @@ export async function dibujarRecibo(d: DatosRecibo): Promise<HTMLCanvasElement> 
   ctx.fillText(d.textos.total, M + 22, y + 138 + extra);
   ctx.font = `700 40px ${fMono}`;
   ctx.textAlign = 'right';
-  ctx.fillText(`$${d.total}`, W - M - 22, y + 144 + extra);
+  ctx.fillText(d.total, W - M - 22, y + 144 + extra);
   ctx.textAlign = 'left';
   y += 170 + extra + 40;
 

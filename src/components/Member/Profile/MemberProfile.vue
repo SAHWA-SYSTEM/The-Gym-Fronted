@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
 import FfMenuSecciones from '@/components/ui/FfMenuSecciones.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
@@ -469,7 +470,7 @@ const formatDate = (iso: string) => {
   if (!iso) return '—';
   const date = new Date(`${iso}T00:00:00`);
   if (isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString(currentLang.value === 'en' ? 'en-US' : 'es-MX', {
+  return date.toLocaleDateString(regionActual(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric'
@@ -944,7 +945,7 @@ const imc = computed(() => {
 const montoTexto = computed(() => {
   const n = Number(form.montoPagado);
   return form.montoPagado && Number.isFinite(n)
-    ? n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })
+    ? n.toLocaleString(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' })
     : '—';
 });
 

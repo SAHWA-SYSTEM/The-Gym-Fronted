@@ -1,5 +1,6 @@
 // Datos del Dashboard de Recepción: sede autorizada de la sesión, entradas del día,
 // accesos recientes y membresías por vencer.
+import { usarRegion } from '@/utils/region';
 import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { buildWeek, dashRequest, dashToken, DASH_API, fechaBreve, horarioDe, initialsOf, sedeIdFromEvent, todayMX, validSedeId } from './dashboardApi';
@@ -119,6 +120,7 @@ export function useReceptionDashboard(tx: (es: string, en: string) => string) {
       const data = await dashRequest(ROLE, `/api/gym/identidad-visual?sede_id=${id}`);
       if (current !== identitySeq) return;
       const info = data.gimnasio || {};
+      usarRegion(info);
       identity.value = {
         name: String(info.nombre || 'Mi gimnasio'),
         logoUrl: info.logo_url || null,

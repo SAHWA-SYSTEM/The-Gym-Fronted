@@ -2,6 +2,9 @@
 import { textoSeguro } from '@/utils/erroresApi';
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { tx } from '@/composables/useUiLang';
+import { BIOMETRIA } from '@/config/funciones';
+import { esTelefono } from '@/utils/paises';
 import { firmarConPasskey, mensajeErrorPasskey, passkeysSoportadas } from '@/utils/passkeys';
 
 const route = useRoute();
@@ -14,19 +17,19 @@ const estado = ref<'cargando' | 'login' | 'elegir' | 'ok' | 'duplicado' | 'aviso
 const tokenSesion = ref('');
 const huellaError = ref('');
 const huellaCargando = ref(false);
-const titulo = ref('Verificando asistencia...');
-const mensaje = ref('Un momento por favor.');
+const titulo = ref(tx('Verificando asistencia...', 'Checking you in...'));
+const mensaje = ref(tx('Un momento por favor.', 'One moment, please.'));
 // El servidor pide la ubicación solo si la sucursal está marcada en el mapa: el QR impreso no se puede usar desde casa.
 const reintentar = ref<(() => Promise<void>) | null>(null);
 class ErrorUbicacion extends Error {}
 
 const ubicacionActual = () => new Promise<{ lat: number; lng: number; precision: number }>((ok, mal) => {
-  if (!navigator.geolocation) { mal(new ErrorUbicacion('Este teléfono no comparte su ubicación. Pide a recepción que registre tu entrada.')); return; }
+  if (!navigator.geolocation) { mal(new ErrorUbicacion(tx('Este teléfono no comparte su ubicación. Pide a recepción que registre tu entrada.', 'This phone does not share its location. Ask reception to check you in.'))); return; }
   navigator.geolocation.getCurrentPosition(
     (p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude, precision: Math.round(p.coords.accuracy) }),
     (e) => mal(new ErrorUbicacion(e.code === 1
-      ? 'Permite la ubicación de esta página en tu navegador para confirmar que estás en la sucursal, o pide a recepción que registre tu entrada.'
-      : 'No pudimos leer tu ubicación. Activa el GPS e intenta de nuevo, o pide a recepción que registre tu entrada.')),
+      ? tx('Permite la ubicación de esta página en tu navegador para confirmar que estás en la sucursal, o pide a recepción que registre tu entrada.', 'Allow location for this page in your browser to confirm you are at the branch, or ask reception to check you in.')
+      : tx('No pudimos leer tu ubicación. Activa el GPS e intenta de nuevo, o pide a recepción que registre tu entrada.', 'We could not read your location. Turn on GPS and try again, or ask reception to check you in.'))),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
   );
 });
@@ -43,7 +46,7 @@ const enviarEntrada = async (ruta: string, token: string, cuerpo: Record<string,
   };
   let r = await enviar();
   if (r.data?.codigo === 'UBICACION_REQUERIDA') {
-    mensaje.value = 'Permite tu ubicación para confirmar que estás en la sucursal.';
+    mensaje.value = tx('Permite tu ubicación para confirmar que estás en la sucursal.', 'Allow your location to confirm you are at the branch.');
     r = await enviar(await ubicacionActual());
   }
   if (['UBICACION_REQUERIDA', 'FUERA_DE_SUCURSAL'].includes(r.data?.codigo)) throw new ErrorUbicacion(r.data.message);
@@ -52,8 +55,8 @@ const enviarEntrada = async (ruta: string, token: string, cuerpo: Record<string,
 
 const mostrarFallo = (e: unknown, otraVez: () => Promise<void>) => {
   estado.value = 'error';
-  titulo.value = 'No se pudo registrar';
-  mensaje.value = e instanceof ErrorUbicacion ? e.message : textoSeguro(e, 'Intenta escanear nuevamente o acude a recepción.');
+  titulo.value = tx('No se pudo registrar', 'Check-in failed');
+  mensaje.value = e instanceof ErrorUbicacion ? e.message : textoSeguro(e, tx('Intenta escanear nuevamente o acude a recepción.', 'Scan again or go to reception.'));
   reintentar.value = e instanceof ErrorUbicacion ? otraVez : null;
 };
 const sedeNombre = ref('');
@@ -68,14 +71,8 @@ const showPassword = ref(false);
 const loginLoading = ref(false);
 const loginError = ref('');
 
-const onIdentifierInput = () => {
-  const value = email.value.trim();
-  if (!value.includes('@') && /^[0-9+()\s-]+$/.test(value)) {
-    let digits = value.replace(/\D/g, '');
-    if (value.startsWith('+52') && digits.startsWith('52')) digits = digits.slice(2);
-    email.value = digits.slice(0, 10);
-  }
-};
+/** Nombre de la sucursal del cartel. */
+const lugar = () => sedeNombre.value || `${tx('Sede', 'Branch')} ${sedeId}`;
 
 const cargarInfoSede = async () => {
   if (!Number.isInteger(sedeId) || sedeId <= 0) return;
@@ -95,8 +92,8 @@ const cargarInfoSede = async () => {
 const registrarAsistencia = async (token: string) => {
   estado.value = 'cargando';
   reintentar.value = null;
-  titulo.value = 'Registrando asistencia...';
-  mensaje.value = `Confirmando tu entrada en ${sedeNombre.value || `Sede ${sedeId}`}.`;
+  titulo.value = tx('Registrando asistencia...', 'Checking you in...');
+  mensaje.value = tx(`Confirmando tu entrada en ${lugar()}.`, `Confirming your entry at ${lugar()}.`);
 
   try {
     const { res, data } = await enviarEntrada('asistencia-qr', token, {});
@@ -110,8 +107,8 @@ const mostrarResultado = async (res: Response, data: any) => {
   {
     if (res.status === 401) {
       estado.value = 'login';
-      titulo.value = 'Inicia sesión para registrar';
-      mensaje.value = `Escaneaste el QR de ${sedeNombre.value || `Sede ${sedeId}`}. Ingresa tus datos de miembro para marcar tu entrada.`;
+      titulo.value = tx('Inicia sesión para registrar', 'Sign in to check in');
+      mensaje.value = tx(`Escaneaste el QR de ${lugar()}. Escribe tus datos de socio para marcar tu entrada.`, `You scanned the QR at ${lugar()}. Enter your member details to check in.`);
       return;
     }
 
@@ -126,20 +123,20 @@ const mostrarResultado = async (res: Response, data: any) => {
     if (data.bloqueado) {
       // Bloqueo en torniquete por morosidad: no se registró la asistencia.
       estado.value = 'error';
-      titulo.value = 'Acceso denegado';
-      mensaje.value = data.aviso || data.mensaje || 'Tu membresía tiene un pago pendiente. Acude a recepción.';
+      titulo.value = tx('Acceso denegado', 'Access denied');
+      mensaje.value = data.aviso || data.mensaje || tx('Tu membresía tiene un pago pendiente. Acude a recepción.', 'Your membership has a pending payment. Go to reception.');
     } else if (data.duplicado) {
       estado.value = 'duplicado';
-      titulo.value = 'Asistencia ya registrada';
-      mensaje.value = data.mensaje || 'Ya registraste tu asistencia hoy.';
+      titulo.value = tx('Asistencia ya registrada', 'Already checked in');
+      mensaje.value = data.mensaje || tx('Ya registraste tu asistencia hoy.', 'You already checked in today.');
     } else if (data.permitido) {
       estado.value = 'ok';
-      titulo.value = '¡Asistencia registrada!';
-      mensaje.value = `Bienvenido a ${sedeNombre.value || gymNombre.value}. ¡Buen entrenamiento!`;
+      titulo.value = tx('¡Asistencia registrada!', 'You are checked in!');
+      mensaje.value = tx(`Te damos la bienvenida a ${lugar()}. ¡Buen entrenamiento!`, `Welcome to ${lugar()}. Have a great workout!`);
     } else {
       estado.value = 'aviso';
-      titulo.value = 'Asistencia con aviso de pago';
-      mensaje.value = data.aviso || 'Tu membresía presenta un pago pendiente. Acude a recepción.';
+      titulo.value = tx('Asistencia con aviso de pago', 'Checked in, payment pending');
+      mensaje.value = data.aviso || tx('Tu membresía presenta un pago pendiente. Acude a recepción.', 'Your membership has a pending payment. Go to reception.');
     }
   }
 };
@@ -147,14 +144,14 @@ const mostrarResultado = async (res: Response, data: any) => {
 /** Si el socio tiene passkeys y el navegador las admite, le ofrece confirmar con su huella; si no, registra directo. */
 const elegirMetodo = async (token: string) => {
   tokenSesion.value = token;
-  if (passkeysSoportadas()) {
+  if (BIOMETRIA && passkeysSoportadas()) {
     try {
       const res = await fetch(`${API}/api/passkeys`, { headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
       const data = await res.json().catch(() => ({}));
       if (res.ok && Array.isArray(data.passkeys) && data.passkeys.length > 0) {
         estado.value = 'elegir';
-        titulo.value = 'Confirma tu entrada';
-        mensaje.value = `Usa la huella o el rostro de tu teléfono para entrar en ${sedeNombre.value || `Sede ${sedeId}`}.`;
+        titulo.value = tx('Confirma tu entrada', 'Confirm your entry');
+        mensaje.value = tx(`Usa la huella o el rostro de tu teléfono para entrar en ${lugar()}.`, `Use your phone’s fingerprint or face to enter ${lugar()}.`);
         return;
       }
     } catch { /* sin passkeys: registro normal */ }
@@ -173,7 +170,7 @@ const confirmarConHuella = async () => {
     if (!rOpc.ok) throw new Error(opciones?.message || `Error HTTP ${rOpc.status}`);
     const firma = await firmarConPasskey(opciones);
     estado.value = 'cargando';
-    titulo.value = 'Registrando asistencia...';
+    titulo.value = tx('Registrando asistencia...', 'Checking you in...');
     const { res, data } = await enviarEntrada('asistencia-huella', tokenSesion.value, { ...firma });
     await mostrarResultado(res, data);
   } catch (e) {
@@ -190,12 +187,12 @@ const iniciarYRegistrar = async (cuenta = '') => {
   loginError.value = '';
 
   const identifier = email.value.trim();
-  if (!identifier.includes('@') && !/^[0-9]{10}$/.test(identifier)) {
-    loginError.value = 'Escribe los 10 dígitos de tu celular, sin +52, o tu correo.';
+  if (!identifier.includes('@') && !esTelefono(identifier)) {
+    loginError.value = tx('Escribe tu celular o tu correo.', 'Enter your phone or email.');
     return;
   }
   if (identifier.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
-    loginError.value = 'Escribe un correo electrónico válido.';
+    loginError.value = tx('Escribe un correo electrónico válido.', 'Enter a valid email.');
     return;
   }
 
@@ -222,13 +219,13 @@ const iniciarYRegistrar = async (cuenta = '') => {
       }
     }
     if (!res.ok) {
-      loginError.value = data?.message || 'Correo, celular o contraseña incorrectos.';
+      loginError.value = data?.message || tx('Correo, celular o contraseña incorrectos.', 'Wrong email, phone or password.');
       return;
     }
 
     const role = String(data.rol || '').trim();
     if (role !== 'Member' || !data.token) {
-      loginError.value = 'Este QR es exclusivo para cuentas de atletas (miembros).';
+      loginError.value = tx('Este QR es exclusivo para cuentas de atletas (miembros).', 'This QR is only for member accounts.');
       return;
     }
 
@@ -243,7 +240,7 @@ const iniciarYRegistrar = async (cuenta = '') => {
 
     await elegirMetodo(data.token);
   } catch {
-    loginError.value = 'No se pudo conectar con el servidor. Intenta nuevamente.';
+    loginError.value = tx('No se pudo conectar con el servidor. Intenta nuevamente.', 'Could not reach the server. Try again.');
   } finally {
     loginLoading.value = false;
   }
@@ -252,8 +249,8 @@ const iniciarYRegistrar = async (cuenta = '') => {
 onMounted(async () => {
   if (!Number.isInteger(sedeId) || sedeId <= 0) {
     estado.value = 'error';
-    titulo.value = 'Código QR inválido';
-    mensaje.value = 'Este código no contiene una sucursal válida. Pide ayuda en recepción.';
+    titulo.value = tx('Código QR inválido', 'Invalid QR code');
+    mensaje.value = tx('Este código no contiene una sucursal válida. Pide ayuda en recepción.', 'This code has no valid branch. Ask reception for help.');
     return;
   }
 
@@ -266,8 +263,8 @@ onMounted(async () => {
     await elegirMetodo(token);
   } else {
     estado.value = 'login';
-    titulo.value = 'Registrar asistencia';
-    mensaje.value = `Inicia sesión con tu cuenta de atleta para marcar tu entrada en ${sedeNombre.value || `Sede ${sedeId}`}.`;
+    titulo.value = tx('Registrar asistencia', 'Check in');
+    mensaje.value = tx(`Inicia sesión con tu cuenta de socio para marcar tu entrada en ${lugar()}.`, `Sign in with your member account to check in at ${lugar()}.`);
   }
 });
 </script>
@@ -275,7 +272,7 @@ onMounted(async () => {
 <template>
   <main class="qr-checkin-page">
     <section class="qr-card" :class="estado">
-      <span class="kicker">{{ gymNombre }} · {{ sedeNombre || `Sede ${sedeId}` }}</span>
+      <span class="kicker">{{ gymNombre }} · {{ lugar() }}</span>
 
       <!-- Logo del gimnasio (estilo Dashboard) con insignia de estado -->
       <div v-if="logoUrl" class="gym-logo-wrap">
@@ -305,32 +302,32 @@ onMounted(async () => {
       <!-- Formulario directo si abrió en pestaña nueva -->
       <form v-if="estado === 'login'" class="qr-login-form" @submit.prevent="iniciarYRegistrar()">
         <div class="field">
-          <label for="qr-email">Correo o celular (10 dígitos)</label>
+          <label for="qr-email">{{ tx('Correo o celular', 'Email or phone') }}</label>
           <input
             id="qr-email"
             v-model="email"
             type="text"
             autocomplete="username"
-            placeholder="ejemplo@gmail.com o 4811234567"
+            :placeholder="tx('nombre@correo.com o tu celular', 'name@email.com or your phone')"
             required
-            @input="onIdentifierInput(); loginError = ''"
+            @input="loginError = ''"
           />
         </div>
 
         <div class="field">
-          <label for="qr-pass">Contraseña</label>
+          <label for="qr-pass">{{ tx('Contraseña', 'Password') }}</label>
           <div class="pass-wrap">
             <input
               id="qr-pass"
               v-model="password"
               :type="showPassword ? 'text' : 'password'"
               autocomplete="current-password"
-              placeholder="Tu contraseña"
+              :placeholder="tx('Tu contraseña', 'Your password')"
               required
               @input="loginError = ''"
             />
             <button type="button" class="pass-toggle" @click="showPassword = !showPassword">
-              {{ showPassword ? 'Ocultar' : 'Ver' }}
+              {{ showPassword ? tx('Ocultar', 'Hide') : tx('Ver', 'Show') }}
             </button>
           </div>
         </div>
@@ -338,26 +335,26 @@ onMounted(async () => {
         <p v-if="loginError" class="error-msg" role="alert">{{ loginError }}</p>
 
         <button type="submit" class="btn-primary" :disabled="loginLoading">
-          {{ loginLoading ? 'Registrando asistencia...' : 'Iniciar sesión y registrar asistencia' }}
+          {{ loginLoading ? tx('Registrando asistencia...', 'Checking you in...') : tx('Iniciar sesión y registrar asistencia', 'Sign in and check in') }}
         </button>
       </form>
 
       <div v-else-if="estado === 'elegir'" class="metodos">
         <button type="button" class="btn-primary" :disabled="huellaCargando" @click="confirmarConHuella">
-          {{ huellaCargando ? 'Esperando tu huella…' : 'Confirmar con huella o rostro' }}
+          {{ huellaCargando ? tx('Esperando tu huella…', 'Waiting for your fingerprint…') : tx('Confirmar con huella o rostro', 'Confirm with fingerprint or face') }}
         </button>
         <button type="button" class="btn-secondary" :disabled="huellaCargando" @click="registrarAsistencia(tokenSesion)">
-          Registrar solo con el QR
+          {{ tx('Registrar solo con el QR', 'Check in with the QR only') }}
         </button>
         <p v-if="huellaError" class="error-msg" role="alert">{{ huellaError }}</p>
       </div>
 
       <template v-else-if="estado !== 'cargando'">
-        <span v-if="estatusMembresia" class="status-tag">Estatus: {{ estatusMembresia }}</span>
+        <span v-if="estatusMembresia" class="status-tag">{{ tx('Estado', 'Status') }}: {{ estatusMembresia }}</span>
         <div class="actions">
-          <button v-if="estado === 'error' && reintentar" type="button" class="btn-primary" @click="reintentar()">Intentar de nuevo</button>
+          <button v-if="estado === 'error' && reintentar" type="button" class="btn-primary" @click="reintentar()">{{ tx('Intentar de nuevo', 'Try again') }}</button>
           <router-link :to="{ name: 'Member-dashboard' }" :class="reintentar ? 'btn-secondary como-boton' : 'btn-primary'">
-            Ir a mi panel
+            {{ tx('Ir a mi panel', 'Go to my panel') }}
           </router-link>
         </div>
       </template>

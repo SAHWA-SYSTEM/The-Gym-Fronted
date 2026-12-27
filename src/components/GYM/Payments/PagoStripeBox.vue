@@ -1,4 +1,5 @@
 <script setup>
+import { monedaActual } from '@/utils/region';
 /** Cobro con tarjeta (Stripe Connect) en Payments.vue: estado de la cuenta y QR del checkout. */
 import { usePagoTexto } from './usePagoTexto.js';
 
@@ -55,7 +56,7 @@ const { txt, formatoMoneda } = usePagoTexto(() => props.lang);
       </span>
       <div class="qr-amount-block">
         <span class="qr-amount-label">{{ txt('MONTO A COBRAR', 'AMOUNT DUE') }}</span>
-        <strong class="qr-amount">${{ formatoMoneda(qr.monto) }} <small>MXN</small></strong>
+        <strong class="qr-amount">{{ formatoMoneda(qr.monto) }} <small>{{ monedaActual() }}</small></strong>
       </div>
       <p class="qr-note">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>

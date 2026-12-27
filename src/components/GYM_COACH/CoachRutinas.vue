@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue'
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue'
 import { tx } from '@/composables/useUiLang'
@@ -168,7 +169,7 @@ const vista = ref<Plan | null>(null)
 const asignar = reactive<{ plan: Plan | null; socios: Socio[]; elegidos: number[]; filtro: string; fecha: string; cargando: boolean; enviando: boolean; error: string }>({
   plan: null, socios: [], elegidos: [], filtro: '', fecha: '', cargando: false, enviando: false, error: '',
 })
-const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })
 const abrirAsignar = async (p: Plan) => {
   Object.assign(asignar, { plan: p, elegidos: [], filtro: '', fecha: hoyIso, error: '', cargando: true })
   try { asignar.socios = await sociosDeSede<Socio>({ estatus: 'activos' }) }

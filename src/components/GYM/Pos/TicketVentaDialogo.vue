@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 /**
  * Comprobante de venta POS con estilo limpio SAHWA: folio, fecha/hora, sucursal, socio opcional,
  * desglose de productos, método de pago, recibido, cambio y total.
@@ -42,7 +43,7 @@ const metodoTexto = computed(() => {
 });
 const fechaTexto = computed(() => {
   const d = new Date(String(props.ticket.fecha).replace(' ', 'T'));
-  return Number.isNaN(d.getTime()) ? props.ticket.fecha : d.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+  return Number.isNaN(d.getTime()) ? props.ticket.fecha : d.toLocaleString(regionActual(), { dateStyle: 'medium', timeStyle: 'short' });
 });
 const piezas = computed(() => props.ticket.lineas.reduce((s, l) => s + Number(l.cantidad || 0), 0));
 

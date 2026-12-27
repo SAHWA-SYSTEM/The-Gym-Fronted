@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { monedaActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { reactive, ref, computed, onMounted, onUnmounted } from 'vue';
 import { errorDeRespuesta, mensajeErrorRed } from '@/utils/erroresApi';
@@ -277,7 +278,7 @@ const save = async () => {
 
             <div class="ng-two">
               <div class="ng-group">
-                <label for="gym-weekly-price">{{ tx('Precio semanal (MXN)', 'Weekly price (MXN)') }}</label>
+                <label for="gym-weekly-price">{{ tx('Precio semanal', 'Weekly price') }} ({{ monedaActual() }})</label>
                 <div class="ng-input plain">
                   <span class="ng-prefix">$</span>
                   <input
@@ -294,7 +295,7 @@ const save = async () => {
               </div>
 
               <div class="ng-group">
-                <label for="gym-monthly-price">{{ tx('Precio mensual (MXN)', 'Monthly price (MXN)') }}</label>
+                <label for="gym-monthly-price">{{ tx('Precio mensual', 'Monthly price') }} ({{ monedaActual() }})</label>
                 <div class="ng-input plain">
                   <span class="ng-prefix">$</span>
                   <input

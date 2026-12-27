@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { monedaActual, regionActual, simboloMoneda, zonaActual } from '@/utils/region';
 /**
  * Modal propio de Corte de caja del Punto de venta (sucursal activa).
  * Muestra desglose por método de pago (Efectivo, Tarjeta, Transferencia), cancelaciones,
@@ -48,7 +49,7 @@ const emit = defineEmits<{ cerrar: [] }>();
 
 const hoyIso = () => {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit',
   }).formatToParts(new Date());
   const g = (t: string) => parts.find((p) => p.type === t)?.value || '';
   return `${g('year')}-${g('month')}-${g('day')}`;
@@ -90,7 +91,7 @@ const etiquetaDiferencia = computed(() => {
 });
 
 const idioma = computed(() => (uiLang.value === 'en' ? 'en' : 'es'));
-const fechaLegible = computed(() => (datos.value ? new Date(`${String(datos.value.fecha).slice(0, 10)}T12:00:00`).toLocaleDateString(tx('es-MX', 'en-US'), { day: 'numeric', month: 'long', year: 'numeric' }) : ''));
+const fechaLegible = computed(() => (datos.value ? new Date(`${String(datos.value.fecha).slice(0, 10)}T12:00:00`).toLocaleDateString(regionActual(), { day: 'numeric', month: 'long', year: 'numeric' }) : ''));
 const segmentos = computed(() => {
   const d = datos.value;
   if (!d) return [];
@@ -199,8 +200,8 @@ async function descargarPng() {
               inputmode="decimal"
               min="0"
               step="0.5"
-              prefix="$"
-              suffix="MXN"
+              :prefix="simboloMoneda()"
+              :suffix="monedaActual()"
               :label="tx('Fondo inicial en caja', 'Opening cash float')"
             />
             <FfField
@@ -209,8 +210,8 @@ async function descargarPng() {
               inputmode="decimal"
               min="0"
               step="0.5"
-              prefix="$"
-              suffix="MXN"
+              :prefix="simboloMoneda()"
+              :suffix="monedaActual()"
               :placeholder="dinero(efectivoEsperado)"
               :label="tx('Efectivo contado', 'Counted cash')"
             />

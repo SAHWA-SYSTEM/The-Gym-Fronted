@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import FfSelector from '@/components/ui/FfSelector.vue'
 import { tr } from './coachTextos'
 import { textoSeguro } from '@/utils/erroresApi';
@@ -61,7 +62,7 @@ onMounted(async () => {
 const tras = async (mensaje: string) => { emitirNotificacion(mensaje, 'success'); await cargar(); emit('cambio') }
 
 /* Asignar desde rutina guardada */
-const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })
 const asignacion = reactive({ plantilla: 0 as number, fecha: hoyIso })
 const plantillaSel = computed(() => plantillas.value.find((p) => p.id === asignacion.plantilla) || null)
 const ejecutarAsignarPlantilla = async () => {

@@ -1,10 +1,13 @@
 <script setup>
+import { ejemploTelefono, enMexico } from '@/utils/region';
+import { reglaCelular } from '@/composables/useLiveValidation';
+import { escribirTelefono } from '@/utils/paises';
 import { traducir } from '@/i18n/traducir';
 import FfButton from '@/components/ui/FfButton.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
 import { reactive, ref, computed, nextTick, onMounted, onUnmounted, watch, defineAsyncComponent } from 'vue';
-import { vincularFechaConCurp } from '@/utils/curp';
+import { errorCurp, normalizarCurp, vincularFechaConCurp } from '@/utils/curp';
 import { useRouter, useRoute } from 'vue-router';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
 import GymPhotoCapture from '@/components/GYM/Media/GymPhotoCapture.vue';
@@ -158,7 +161,7 @@ const loadClient = async (id) => {
       apellidoMaterno: c.Apellido_M || '',
       curp: String(c.Curp ?? c.curp ?? '').toUpperCase(),
       fechaNacimiento: String(c.Fecha_Nacimiento || '').slice(0, 10),
-      celular: formatoCelularEdicion(c.Celular || ''),
+      celular: String(c.Celular || ''),
       correo: correoNormalEdicion(c.Correo_Electronico || ''),
       peso: c.Peso ?? '',
       altura: c.Altura ?? '',
@@ -233,23 +236,9 @@ const validarCorreoEdicion = value => {
   const equivocados = ['gmail.con', 'gmial.com', 'gmal.com', 'gmai.com', 'gmail.co', 'gmail.comm', 'gmail.om', 'gmail.cmo', 'gnail.com', 'gmaill.com', 'hotmail.con', 'hotmial.com', 'hotmail.co', 'hotmai.com', 'outlook.con', 'outlok.com', 'outlook.co', 'yahoo.con', 'yaho.com', 'icloud.con'];
   return !equivocados.includes(dominio) && dominio.split('.').at(-1).length >= 2;
 };
-const digitosCelularEdicion = v => String(v ?? '').replace(/\D/g, '').slice(0, 10);
-const formatoCelularEdicion = v => {
-  const d = digitosCelularEdicion(v);
-  return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join(' ');
-};
-const inputCelularEdicion = (event, targetForm) => {
-  const texto = String(event.target.value ?? '');
-  if (texto.includes('+') || /^\s*52[\s-]/.test(texto)) {
-    event.target.value = targetForm.celular;
-    return;
-  }
-  targetForm.celular = formatoCelularEdicion(texto);
-  event.target.value = targetForm.celular;
-};
-const pasteCelularEdicion = event => {
-  const t = event.clipboardData?.getData('text') ?? '';
-  if (t.includes('+') || /^\s*52[\s-]/.test(t) || t.replace(/\D/g, '').length > 10) event.preventDefault();
+const inputCelularEdicion = (event) => {
+  form.celular = escribirTelefono(String(event.target.value ?? ''));
+  event.target.value = form.celular;
 };
 const medidaEdicion = (value, decimales = false) => {
   const t = String(value ?? '').replace(',', '.').replace(/[^0-9.]/g, '');
@@ -266,18 +255,6 @@ const medidaValidaEdicion = (value, tipo) => {
 };
 
 /* ============================ GUARDAR ============================ */
-const normalizarCurp = (value) => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 18);
-const curpEstructura = /^[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[A-Z0-9][0-9]$/;
-const curpValida = (value) => {
-  const c = normalizarCurp(value);
-  if (!curpEstructura.test(c)) return false;
-  const yy = Number(c.slice(4, 6));
-  const mm = Number(c.slice(6, 8));
-  const dd = Number(c.slice(8, 10));
-  const year = (/[0-9]/.test(c[16]) ? 1900 : 2000) + yy;
-  const fecha = new Date(Date.UTC(year, mm - 1, dd));
-  return fecha.getUTCFullYear() === year && fecha.getUTCMonth() === mm - 1 && fecha.getUTCDate() === dd;
-};
 
 watch(() => form.curp, (v) => {
   const limpio = normalizarCurp(v);
@@ -288,8 +265,8 @@ const saveChanges = async () => {
   if (saving.value) return;
   if (!clienteId.value) return toastRef.value?.notify('Selecciona un cliente primero.', 'warning');
   if (!form.nombres.trim() || !form.apellidoPaterno.trim()) return toastRef.value?.notify('Nombre y apellido paterno son obligatorios.', 'warning');
-  if (!curpValida(form.curp)) return toastRef.value?.notify('La CURP debe tener 18 caracteres y fecha válida.', 'warning');
-  if (form.celular && !/^\d{10}$/.test(digitosCelularEdicion(form.celular))) return toastRef.value?.notify('El celular debe tener 10 dígitos, sin +52.', 'warning');
+  const fallo = errorCurp(form.curp) || reglaCelular(form.celular, false, true);
+  if (fallo) return toastRef.value?.notify(fallo, 'warning');
   if (!validarCorreoEdicion(form.correo)) return toastRef.value?.notify('Corrige el correo electrónico y su dominio (gmail.com, hotmail.com, outlook.com, etc.).', 'warning');
   if (!medidaValidaEdicion(form.peso, 'peso') || !medidaValidaEdicion(form.altura, 'altura')) return toastRef.value?.notify('Peso: máximo 3 enteros y 1 decimal (999.9 kg). Altura: máximo 3 dígitos (300 cm).', 'warning');
   if (avatarFile.value && !isValidImage(avatarFile.value)) {
@@ -306,7 +283,7 @@ const saveChanges = async () => {
       apellidoM: nombreTituloEdicion(form.apellidoMaterno.trim()),
       curp: normalizarCurp(form.curp),
       fechaNacimiento: form.fechaNacimiento,
-      celular: digitosCelularEdicion(form.celular),
+      celular: form.celular.trim(),
       email: correoNormalEdicion(form.correo),
       peso: form.peso,
       altura: form.altura
@@ -513,8 +490,8 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                   placeholder="García"
                 />
               </div>
-              <div class="input-group">
-                <label for="f-curp">CURP <span aria-hidden="true">*</span></label>
+              <div v-if="enMexico()" class="input-group">
+                <label for="f-curp">CURP <small>({{ $tx('opcional', 'optional') }})</small></label>
                 <input
                   id="f-curp"
                   v-model="form.curp"
@@ -524,11 +501,10 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                   spellcheck="false"
                   maxlength="18"
                   placeholder="ABCD010101HDFXXX00"
-                  aria-required="true"
-                  :aria-invalid="form.curp.length > 0 && !curpValida(form.curp)"
+                  :aria-invalid="!!errorCurp(form.curp)"
                   style="text-transform:uppercase"
                 />
-                <small class="curp-helper" :class="{ 'curp-error': form.curp.length > 0 && !curpValida(form.curp) }">{{ form.curp.length }}/18 caracteres · Campo obligatorio</small>
+                <small v-if="errorCurp(form.curp)" class="curp-helper curp-error">{{ errorCurp(form.curp) }}</small>
                 <a class="curp-link" href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">{{ $tx('¿No conoces tu CURP? Consultarla aquí', 'Don\'t know the CURP? Look it up here') }}</a>
               </div>
               <div class="input-group">
@@ -545,13 +521,12 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                   <input
                     id="f-celular"
                     :value="form.celular"
-                    @input="inputCelularEdicion($event, form)"
-                    @paste="pasteCelularEdicion"
+                    @input="inputCelularEdicion"
                     type="tel"
-                    autocomplete="tel-national"
-                    placeholder="481 111 1231"
-                    inputmode="numeric"
-                    maxlength="12"
+                    autocomplete="tel"
+                    :placeholder="ejemploTelefono()"
+                    inputmode="tel"
+                    maxlength="22"
                   />
                 </div>
               </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import { tr } from './coachTextos'
 // Sesión guiada: el entrenador dirige al socio con su plan activo, marca series, cronometra el descanso y al final
 // registra la sesión en el mismo historial que usa el socio. Las cargas anotadas pueden guardarse como registro.
@@ -19,7 +20,7 @@ const cargando = ref(true)
 const error = ref('')
 const sel = ref(0)
 const paso = ref<'series' | 'cierre'>('series')
-const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })
 const bloque = computed(() => plan.value?.bloques[sel.value] ?? null)
 const yaHoy = computed(() => !!plan.value?.registros.some((r) => r.bloque === sel.value && r.fecha === hoyIso))
 

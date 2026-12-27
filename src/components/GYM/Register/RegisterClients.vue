@@ -23,7 +23,7 @@
         <img v-else-if="qrUrl" :src="qrUrl" :alt="txt('Código QR de inscripción', 'Enrollment QR code')" class="qr-image" />
         <!-- Enrolamiento biométrico en el mismo flujo del alta: rostro con la cámara y huella con el lector.
              Nunca bloquea: si no hay cámara o lector, queda "Pendiente" y se hace después desde la ficha. -->
-        <BiometriaSocioPanel class="qr-bio" :id-inscripto="Number(qrModal.ID_Inscripto)" :nombre="qrModal.nombre || ''" :abrir-rostro="qrModal.abrirRostro === true" />
+        <BiometriaSocioPanel v-if="BIOMETRIA" class="qr-bio" :id-inscripto="Number(qrModal.ID_Inscripto)" :nombre="qrModal.nombre || ''" :abrir-rostro="qrModal.abrirRostro === true" />
         <div class="dialog-actions">
           <button type="button" class="btn btn-primary" @click="descargarQR" :disabled="!qrModal || qrCargando">
             <i class="bi bi-download"></i> {{ txt('Descargar PNG', 'Download PNG') }}
@@ -48,7 +48,7 @@
         <p class="scan-hint"><i class="bi bi-qr-code-scan"></i> {{ txt('Pídele al cliente que escanee el código', 'Ask the client to scan the code') }}</p>
         <div class="stripe-amount">
           <span>{{ txt('MONTO A COBRAR', 'AMOUNT DUE') }}</span>
-          <strong>${{ formatoMoneda(stripeQR.monto) }} <small>MXN</small></strong>
+          <strong>{{ formatoMoneda(stripeQR.monto) }} <small>{{ monedaActual() }}</small></strong>
         </div>
         <span class="state-pill" :class="{ paid: String(stripeEstado).startsWith('Pagado') }">
           <i></i>{{ txt('Estado del pago:', 'Payment status:') }} {{ stripeEstado }}
@@ -97,7 +97,7 @@
             </button>
           </div>
           <p class="profile-hint">{{ txt('Toma una foto o selecciona una desde tu dispositivo.', 'Take a photo or select one from your device.') }}</p>
-          <div class="bio-opciones">
+          <div v-if="BIOMETRIA" class="bio-opciones">
             <label class="bio-opcion">
               <input v-model="escanearRostroAlTerminar" type="checkbox" :disabled="!hayCamara" />
               <span>
@@ -168,14 +168,14 @@
                 <small v-if="v.error('apellidoP')" class="lv-msg">{{ v.error('apellidoP') }}</small>
               </div>
               <div class="field">
-                <label>{{ t('lastNameM') }} <span class="req">*</span></label>
+                <label>{{ t('lastNameM') }}</label>
                 <input type="text" v-model="form.apellidoM" @input="normalizarCampo('apellidoM')" :placeholder="t('placeholderLastNameM')" />
               </div>
-              <div class="field">
-                <label for="cliente-curp">{{ txt('CURP', 'CURP') }} <span class="req">*</span></label>
+              <div v-if="enMexico()" class="field">
+                <label for="cliente-curp">CURP <small>({{ txt('opcional', 'optional') }})</small></label>
                 <div class="control has-icon" :class="{ ok: form.curp && curpValidation.valid, bad: !!v.error('curp') }">
                   <i class="bi control-icon" :class="curpValidation.valid && form.curp ? 'bi-patch-check' : 'bi-person-vcard'"></i>
-                  <input id="cliente-curp" type="text" v-model="form.curp" @input="form.curp = String($event.target.value || '').toUpperCase()" placeholder="ABCD010101HDFXXX00" maxlength="18" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" required v-bind="v.bind('curp')" />
+                  <input id="cliente-curp" type="text" v-model="form.curp" @input="form.curp = String($event.target.value || '').toUpperCase()" placeholder="ABCD010101HDFXXX00" maxlength="18" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" v-bind="v.bind('curp')" />
                 </div>
                 <small v-if="v.error('curp')" class="curp-feedback">{{ v.error('curp') }}</small>
                 <small v-if="erroresServidor.curp" class="curp-feedback" role="alert">{{ erroresServidor.curp }}</small>
@@ -183,7 +183,7 @@
                 <a class="curp-lookup" href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> {{ txt('¿No sabes tu CURP? Búscala aquí', 'Don’t know your CURP? Look it up here') }}</a>
               </div>
               <div class="field">
-                <label>{{ t('birthDate') }} <span class="req">*</span></label>
+                <label>{{ t('birthDate') }}</label>
                 <input type="date" v-model="form.fechaNacimiento" :readonly="fechaDesdeCurpBloqueada" :aria-readonly="fechaDesdeCurpBloqueada" :title="fechaDesdeCurpBloqueada ? 'Calculada automáticamente desde la CURP' : ''" />
                 <small v-if="fechaDesdeCurpBloqueada" style="display:block;margin-top:4px;font-size:0.6875rem;opacity:.75">{{ $tx('Calculada automáticamente desde la CURP', 'Automatically calculated from the CURP') }}</small>
               </div>
@@ -191,11 +191,10 @@
                 <label>{{ t('cellphone') }}</label>
                 <div class="control has-icon">
                   <i class="bi bi-telephone control-icon"></i>
-                  <input type="tel" :value="form.celular" @input="actualizarCelular" @paste="pegarCelular" @keydown="bloquearPrefijoCelular"
-                    v-bind="v.bind('celular')" placeholder="481 111 1231" inputmode="tel" autocomplete="tel-national" maxlength="12" aria-describedby="cliente-cel-hint" />
+                  <input type="tel" :value="form.celular" @input="actualizarCelular" v-bind="v.bind('celular')" :placeholder="ejemploTelefono()" inputmode="tel" autocomplete="tel" maxlength="22" aria-describedby="cliente-cel-hint" />
                 </div>
                 <small v-if="v.error('celular')" class="lv-msg">{{ v.error('celular') }}</small>
-                <small v-else id="cliente-cel-hint" class="lv-hint">{{ txt('10 dígitos, sin +52.', '10 digits, without +52.') }}</small>
+                <small v-else id="cliente-cel-hint" class="lv-hint">{{ txt('Si es de otro país, empieza con + y su clave.', 'For another country, start with + and its code.') }}</small>
                 <small v-if="erroresServidor.celular" class="curp-feedback" role="alert">{{ erroresServidor.celular }}</small>
               </div>
               <div class="field">
@@ -462,18 +461,21 @@
 </template>
 
 <script setup>
+import { escribirTelefono } from '@/utils/paises';
+import { BIOMETRIA, PAGO_EN_LINEA } from '@/config/funciones';
+import { dinero, ejemploTelefono, enMexico, hoyActual, monedaActual, regionActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { tx } from '@/composables/useUiLang';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted, defineAsyncComponent } from 'vue';
-import { vincularFechaConCurp } from '@/utils/curp';
+import { errorCurp, vincularFechaConCurp } from '@/utils/curp';
 import { errorDeRespuesta, mensajeErrorRed, textoSeguro } from '@/utils/erroresApi';
 import { useRoute } from 'vue-router';
 import CutoffDates from '@/components/GYM/Cutoff/CutoffDates.vue';
 import Help from '@/components/GYM/Extras/GymHelp.vue';
 import ReciboPago from '@/components/GYM/Payments/ReciboPago.vue';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
-import { useLiveValidation } from '@/composables/useLiveValidation';
+import { reglaCelular, useLiveValidation } from '@/composables/useLiveValidation';
 import GymPhotoCapture from '@/components/GYM/Media/GymPhotoCapture.vue';
 import { traducciones } from '@/components/GYM/Settings/i18n.js';
 import { operacionIdempotente } from '@/utils/apiCliente';
@@ -528,10 +530,7 @@ watch(roleKey, () => {
    ESTADO GENERAL
 ========================================================= */
 const toastRef = ref(null);
-const fechaLocal = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const fechaLocal = hoyActual;
 const fechaSolo = (v) => String(v || '').slice(0, 10);
 const nombreTitulo = (valor) => String(valor ?? '').toLocaleLowerCase('es-MX').replace(/(^|[\s'-])([\p{L}])/gu, (_, sep, letra) => sep + letra.toLocaleUpperCase('es-MX'));
 const limitarMedidaRegistro = (value, decimal = false) => {
@@ -557,33 +556,7 @@ const validarCorreo = (valor) => {
 };
 const normalizarCampo = (clave) => { form[clave] = nombreTitulo(form[clave]); };
 const normalizarCorreo = () => { form.email = correoNormal(form.email); };
-const validarCURP = (entrada) => {
-  const curp = String(entrada || '').trim().toUpperCase();
-  if (!curp) return { valid: false, message: 'La CURP es obligatoria.' };
-  if (curp.length !== 18) return { valid: false, message: 'La CURP debe tener exactamente 18 caracteres.' };
-  const patron = /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/;
-  if (!patron.test(curp)) return { valid: false, message: 'La estructura de la CURP no es válida.' };
-  const yy = Number(curp.slice(4, 6));
-  const mm = Number(curp.slice(6, 8));
-  const dd = Number(curp.slice(8, 10));
-  const year = (/[0-9]/.test(curp[16]) ? 1900 : 2000) + yy;
-  const fecha = new Date(Date.UTC(year, mm - 1, dd));
-  const hoy = new Date();
-  if (fecha.getUTCFullYear() !== year || fecha.getUTCMonth() !== mm - 1 || fecha.getUTCDate() !== dd || fecha.getTime() > hoy.getTime()) {
-    return { valid: false, message: 'La fecha de nacimiento dentro de la CURP es inválida.' };
-  }
-  const alfabeto = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
-  let suma = 0;
-  for (let i = 0; i < 17; i++) {
-    const valor = alfabeto.indexOf(curp[i]);
-    if (valor < 0) return { valid: false, message: 'La CURP contiene caracteres no permitidos.' };
-    suma += valor * (18 - i);
-  }
-  const digito = (10 - (suma % 10)) % 10;
-  if (digito !== Number(curp[17])) return { valid: false, message: 'El dígito verificador de la CURP es incorrecto.' };
-  return { valid: true, message: '' };
-};
-const curpValidation = computed(() => validarCURP(form.curp));
+const curpValidation = computed(() => { const message = errorCurp(form.curp); return { valid: !message, message }; });
 const form = reactive({
   nombres: '',
   curp: '',
@@ -641,38 +614,10 @@ const apiRequest = async (path, options = {}) => {
 /* =========================================================
    CELULAR
 ========================================================= */
-const soloDigitosCelular = (valor) => String(valor ?? '').replace(/\D/g, '');
-const formatearCelular = (valor) => {
-  const n = soloDigitosCelular(valor).slice(0, 10);
-  if (n.length <= 3) return n;
-  if (n.length <= 6) return `${n.slice(0, 3)} ${n.slice(3)}`;
-  return `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`;
-};
-const errorPrefijoCelular = () =>
-  toastRef.value?.notify('No incluyas +52. Ingresa solamente los 10 dígitos de tu celular.', 'warning');
 const actualizarCelular = (event) => {
-  const texto = String(event.target.value ?? '');
-  const numeros = soloDigitosCelular(texto);
-  if (texto.includes('+') || numeros.length > 10) {
-    errorPrefijoCelular();
-    event.target.value = form.celular;
-    return;
-  }
-  form.celular = formatearCelular(texto);
+  form.celular = escribirTelefono(String(event.target.value ?? ''));
   event.target.value = form.celular;
 };
-const pegarCelular = (event) => {
-  const texto = event.clipboardData?.getData('text') || '';
-  if (texto.includes('+') || soloDigitosCelular(texto).length > 10) {
-    event.preventDefault();
-    errorPrefijoCelular();
-  }
-};
-const bloquearPrefijoCelular = (event) => {
-  if (event.key === '+') { event.preventDefault(); errorPrefijoCelular(); }
-};
-const celularParaGuardar = () => soloDigitosCelular(form.celular);
-const celularValido = () => /^\d{10}$/.test(celularParaGuardar());
 
 /* =========================================================
    PERIODOS / MÉTODOS DE PAGO
@@ -688,7 +633,8 @@ const periodoLabel = computed(() => periodos.value[periodoIndex.value]?.label ||
 const metodos = computed(() => [
   { value: 'Efectivo', label: txt('Efectivo', 'Cash'), hint: txt('Folio automático', 'Automatic reference'), icon: 'bi-cash-coin' },
   { value: 'Transferencia', label: txt('Transferencia', 'Bank transfer'), hint: txt('Requiere folio', 'Reference required'), icon: 'bi-bank' },
-  { value: 'Tarjeta', label: txt('Tarjeta', 'Card'), hint: txt('QR de Stripe', 'Stripe QR'), icon: 'bi-credit-card-2-front' }
+  { value: 'Tarjeta terminal', label: txt('Tarjeta / Terminal', 'Card / Terminal'), hint: txt('No. de autorización', 'Authorization no.'), icon: 'bi-credit-card' },
+  ...(PAGO_EN_LINEA ? [{ value: 'Tarjeta', label: txt('Tarjeta', 'Card'), hint: txt('QR de Stripe', 'Stripe QR'), icon: 'bi-credit-card-2-front' }] : [])
 ]);
 const folioAutomatico = computed(() => metodoPagoRegistro.value === 'Efectivo' || metodoPagoRegistro.value === 'Tarjeta');
 const usaStripe = computed(() => metodoPagoRegistro.value === 'Tarjeta');
@@ -696,12 +642,14 @@ const folioPlaceholder = computed(() => {
   if (metodoPagoRegistro.value === 'Efectivo') return txt('Se asigna al confirmar el pago', 'Assigned when you confirm');
   if (metodoPagoRegistro.value === 'Tarjeta') return txt('Lo asigna Stripe al cobrar', 'Assigned by Stripe on charge');
   if (metodoPagoRegistro.value === 'Transferencia') return txt('Folio o referencia del comprobante', 'Reference from the transfer receipt');
+  if (metodoPagoRegistro.value === 'Tarjeta terminal') return txt('Número de autorización de la terminal', 'Terminal authorization number');
   return txt('Elige primero un método de pago', 'Choose a payment method first');
 });
 const folioAyuda = computed(() => ({
   Efectivo: txt('El folio real se genera al confirmar el pago y aparecerá en el recibo.', 'The real reference is generated when you confirm the payment and will appear on the receipt.'),
   Tarjeta: txt('El folio se asigna cuando Stripe confirma el cobro y aparecerá en el recibo.', 'The reference is assigned once Stripe confirms the charge and will appear on the receipt.'),
-  Transferencia: txt('Captura el folio o número de referencia que aparece en el comprobante de la transferencia.', 'Enter the reference number shown on the transfer receipt.')
+  Transferencia: txt('Captura el folio o número de referencia que aparece en el comprobante de la transferencia.', 'Enter the reference number shown on the transfer receipt.'),
+  'Tarjeta terminal': txt('Captura el número de autorización que imprime la terminal.', 'Enter the authorization number printed by the terminal.')
 })[metodoPagoRegistro.value] || '');
 const textoGuardar = computed(() => {
   if (guardando.value || stripeLoading.value) return txt('Guardando...', 'Saving...');
@@ -786,13 +734,10 @@ const elegirDiaCorte = (d) => {
   openSelect.value = '';
 };
 const formatoPrecio = (value) =>
-  new Intl.NumberFormat(currentLang.value === 'en' ? 'en-US' : 'es-MX', {
-    style: 'currency', currency: 'MXN', maximumFractionDigits: 2
+  new Intl.NumberFormat(regionActual(), {
+    style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol', maximumFractionDigits: 2
   }).format(Number(value || 0));
-const formatoMoneda = (n) =>
-  new Intl.NumberFormat(currentLang.value === 'en' ? 'en-US' : 'es-MX', {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-  }).format(Number(n) || 0);
+const formatoMoneda = dinero;
 const cerrarSelectsAlClickFuera = (event) => {
   if (!event.target?.closest?.('.ff-select')) openSelect.value = '';
 };
@@ -801,7 +746,7 @@ const cerrarSelectsAlClickFuera = (event) => {
    QR DE ACCESO
 ========================================================= */
 const qrModal = ref(null);
-const hayCamara = camaraDisponible();
+const hayCamara = BIOMETRIA && camaraDisponible();
 const escanearRostroAlTerminar = ref(hayCamara);
 const qrUrl = ref('');
 const qrError = ref('');
@@ -961,7 +906,7 @@ const consultarEstadoStripe = async (silent = false) => {
       detenerStripe();
       ultimoPago.value = {
         folio,
-        fecha: fechaSolo(pago?.Fecha_Pagada || data.fecha || new Date().toISOString()),
+        fecha: fechaSolo(pago?.Fecha_Pagada || data.fecha || hoyActual()),
         cliente: qr.cliente,
         metodo: 'Stripe',
         monto: Number(pago?.Monto ?? qr.monto),
@@ -1002,7 +947,7 @@ const ocultarStripe = async () => {
 ========================================================= */
 const ultimoPago = ref(null);
 const reciboVisible = ref(false);
-const reciboLocale = computed(() => (currentLang.value === 'en' ? 'en-US' : 'es-MX'));
+const reciboLocale = computed(() => regionActual());
 const downloadReceipt = () => {
   if (!ultimoPago.value) {
     toastRef.value?.notify(txt('Primero registra y confirma un pago para generar el recibo.', 'Register and confirm a payment first to generate the receipt.'), 'warning');
@@ -1059,11 +1004,7 @@ const v = useLiveValidation({
   nombres: () => (form.nombres.trim() ? '' : txt('Escribe el nombre.', 'Enter the first name.')),
   apellidoP: () => (form.apellidoP.trim() ? '' : txt('Escribe el apellido paterno.', 'Enter the last name.')),
   curp: () => curpValidation.value.message,
-  celular: () => {
-    if (!form.celular) return '';
-    const n = celularParaGuardar().length;
-    return n === 10 ? '' : txt(`Debe tener 10 dígitos, sin +52 (${n}/10).`, `Must have 10 digits, without +52 (${n}/10).`);
-  },
+  celular: () => reglaCelular(form.celular, false, true),
   email: () => (!String(form.email || '').trim()
     ? txt('Escribe el correo del cliente.', 'Enter the client email.')
     : validarCorreo(form.email) ? '' : txt('Revisa el correo y su dominio (ej. gmail.com, hotmail.com).', 'Check the email and its domain (e.g. gmail.com).')),
@@ -1077,7 +1018,6 @@ const saveRegistration = async () => {
     avisar('Nombre, apellido paterno y tarifa son obligatorios.');
     return;
   }
-  if (!curpValidation.value.valid) { avisar(curpValidation.value.message); return; }
   if (!medidaRegistroValida(form.peso, 'peso') || !medidaRegistroValida(form.altura, 'altura')) {
     avisar('Peso: máximo 999.9 kg y altura: máximo 300 cm, con 3 dígitos enteros.');
     return;
@@ -1086,14 +1026,13 @@ const saveRegistration = async () => {
     avisar(txt('Ingresa un correo válido y verifica su dominio, como gmail.com, hotmail.com u outlook.com.', 'Enter a valid email and check its domain.'));
     return;
   }
-  if (form.celular && !celularValido()) { avisar('El celular debe tener exactamente 10 dígitos, sin +52.'); return; }
   if (!sedeActual()) { avisar('Selecciona una sucursal.'); return; }
   if (!tarifaSeleccionada.value) { avisar('La tarifa no coincide con la membresía.'); return; }
   if (!form.fechaInscripcion || !form.fechaCorte) { avisar('Espera a que se calcule la fecha de vencimiento.'); return; }
   if (avatarFile.value && !isValidImage(avatarFile.value)) { notifyInvalidImage(); return; }
   if (!metodoPagoRegistro.value) { avisar('Selecciona el método de pago.'); return; }
   if (!(Number(tarifaSeleccionada.value.Precio) > 0)) { avisar('La tarifa debe tener un precio válido.'); return; }
-  if (metodoPagoRegistro.value === 'Transferencia' && !referenciaPagoRegistro.value.trim()) {
+  if (!folioAutomatico.value && !referenciaPagoRegistro.value.trim()) {
     avisar('Ingresa la referencia del pago.');
     return;
   }
@@ -1121,7 +1060,7 @@ const saveRegistration = async () => {
       apellidoP: nombreTitulo(form.apellidoP.trim()),
       apellidoM: nombreTitulo(form.apellidoM.trim()),
       fechaNacimiento: form.fechaNacimiento,
-      celular: celularParaGuardar(),
+      celular: form.celular.trim(),
       email: correoNormal(form.email),
       peso: form.peso,
       altura: form.altura,
@@ -1157,7 +1096,7 @@ const saveRegistration = async () => {
     if (cobrar && pagoConfirmado) {
       ultimoPago.value = {
         folio: result.folio || result.Folio_Referencia || '',
-        fecha: fechaSolo(result.fecha || new Date().toISOString()),
+        fecha: fechaSolo(result.fecha || hoyActual()),
         cliente: nombreCliente,
         metodo,
         monto: Number(result.monto ?? tarifa.Precio),

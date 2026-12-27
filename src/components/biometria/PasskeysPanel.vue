@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 /**
  * Passkeys de la cuenta (huella, rostro o PIN del dispositivo): registrar, probar y revocar.
  * Solo para roles operativos (dueño, admin, gerente, recepción); los socios y coaches no lo ven.
@@ -33,7 +34,7 @@ const compacto = computed(() => !detectando.value && !cargando.value && (!soport
 const fecha = (v: string | null) => {
   if (!v) return tx('Nunca', 'Never');
   const f = new Date(v.replace(' ', 'T'));
-  return Number.isNaN(f.getTime()) ? v : f.toLocaleString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(f.getTime()) ? v : f.toLocaleString(regionActual(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
 const cargar = async () => {

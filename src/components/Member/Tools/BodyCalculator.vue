@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useLang } from '../useLang.js';
@@ -375,7 +376,7 @@ const formatear = (iso, opciones) => {
   const d = aFecha(iso);
   return Number.isNaN(d.getTime())
     ? String(iso).slice(0, 10)
-    : d.toLocaleDateString(lang.value === 'es' ? 'es-MX' : 'en-US', opciones);
+    : d.toLocaleDateString(regionActual(), opciones);
 };
 const formatShortDate = (iso) => formatear(iso, { day: 'numeric', month: 'short' });
 const formatFullDate = (iso) => formatear(iso, { day: '2-digit', month: 'short', year: 'numeric' });

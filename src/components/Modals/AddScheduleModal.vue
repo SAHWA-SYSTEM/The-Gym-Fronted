@@ -512,7 +512,7 @@
 
           <p class="price-preview">
             {{ Number(form.precio) > 0
-              ? '$' + Number(form.precio).toLocaleString(settings.idioma === 'en' ? 'en-US' : 'es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN'
+              ? dinero(form.precio)
               : (settings.idioma === 'en' ? 'Free admission' : 'Entrada gratuita') }}
           </p>
           <ul class="summary-meta">
@@ -593,6 +593,7 @@
 </template>
 
 <script setup>
+import { dinero, regionActual } from '@/utils/region';
 import SelectorInstructor from '@/components/GYM/Eventos/SelectorInstructor.vue';
 import { reactive, ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { categoryGroups, categoryColor, categoryLabel } from './scheduleCategories.ts';
@@ -680,7 +681,7 @@ const translations = {
     instructorPlaceholder: 'Ej. Marisol Reyes',
     capacityLabel: 'Cupo',
     capacityPlaceholder: 'Ej. 20 personas',
-    priceLabel: 'Precio de entrada (MXN)',
+    priceLabel: 'Precio de entrada',
     pricePlaceholder: 'Ej. 150.00',
     priceHint: 'Escribe 0 para un evento gratuito. Si tiene precio, el socio reserva en la app y paga al escanear su QR en recepción.',
     startTimeLabel: 'Hora de inicio',
@@ -759,7 +760,7 @@ const translations = {
     instructorPlaceholder: 'E.g. Marisol Reyes',
     capacityLabel: 'Capacity',
     capacityPlaceholder: 'E.g. 20 people',
-    priceLabel: 'Entry price (MXN)',
+    priceLabel: 'Entry price',
     pricePlaceholder: 'E.g. 150.00',
     priceHint: 'Enter 0 for a free event. Paid events are booked in the app and paid when scanning the QR at reception.',
     startTimeLabel: 'Start time',
@@ -1109,7 +1110,7 @@ const descargarAnuncioPng = async () => {
     ctx.stroke();
 
     const precioTxt = Number(form.precio) > 0
-      ? `$${Number(form.precio).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`
+      ? dinero(form.precio)
       : (settings.idioma === 'en' ? 'FREE' : 'GRATIS');
 
     const fechaTxt = `${selectedDayDisplay.value || ''} ${form.fecha || ''}`.trim();
@@ -1173,7 +1174,7 @@ const formatTime = (time) => {
   const [hours = '0', minutes = '0'] = time.split(':');
   const date = new Date();
   date.setHours(Number(hours), Number(minutes), 0);
-  return date.toLocaleTimeString(settings.idioma === 'en' ? 'en-US' : 'es-MX', {
+  return date.toLocaleTimeString(regionActual(), {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true

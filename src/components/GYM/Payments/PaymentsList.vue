@@ -143,6 +143,7 @@
 </template>
 
 <script setup>
+import { regionActual } from '@/utils/region';
 import { textoSeguro } from '@/utils/erroresApi';
 import AppPagination from '@/components/ui/AppPagination.vue';
 import EstadoVista from '@/components/ui/EstadoVista.vue';
@@ -263,7 +264,7 @@ const apiRequest = async (path, options = {}) => {
 const formatDate = (date) => {
   const f = String(date || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return '—';
-  return new Date(`${f}T12:00:00`).toLocaleDateString(uiLang.value === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(`${f}T12:00:00`).toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' });
 };
 /* Días hacia o desde el corte: los calcula el backend (EstatusMembresiaGym) con la fecha de Monterrey. */
 const plazo = (user) => {

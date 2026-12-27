@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import FfSelector from '@/components/ui/FfSelector.vue'
 // Tareas del entrenador: pendientes del día, atrasadas y próximas, con alta rápida y recordatorio por fecha.
 // Son privadas de cada entrenador (el servidor filtra por ID_Personal).
@@ -18,7 +19,7 @@ const texto = ref('')
 const cuando = ref<'hoy' | 'manana' | 'sin'>('hoy')
 const guardando = ref(false)
 
-const iso = (d: number) => new Date(Date.now() + d * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const iso = (d: number) => new Date(Date.now() + d * 86400000).toLocaleDateString('en-CA', { timeZone: zonaActual() })
 const hoy = iso(0)
 const cargar = async () => {
   try {

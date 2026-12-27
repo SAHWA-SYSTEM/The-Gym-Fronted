@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import { tx } from '@/composables/useUiLang'
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina'
 import { comprimirImagen, validarArchivoImagen } from '@/utils/comprimirImagen'
@@ -199,7 +200,7 @@ onMounted(async () => {
 /* ---------- Horario: semana completa por sede ---------- */
 const SEMANA = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo']
 const sinAcentos = (t: string) => t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-const diaHoy = SEMANA[(new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' }) + 'T12:00:00').getDay() + 6) % 7]!
+const diaHoy = SEMANA[(new Date(new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() }) + 'T12:00:00').getDay() + 6) % 7]!
 const semanaDe = (horarios: Horario[]) => SEMANA.map((d) => ({ dia: d, hoy: d === diaHoy, turnos: horarios.filter((h) => sinAcentos(h.dia) === d) }))
 // Turnos guardados sin día («Sin especificar»): aplican a su jornada en general.
 const generales = (horarios: Horario[]) => horarios.filter((h) => !SEMANA.includes(sinAcentos(h.dia)))

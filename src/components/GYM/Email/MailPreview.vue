@@ -4,6 +4,7 @@
 import { computed, ref, watch } from 'vue';
 import type { GymBrand } from '@/composables/useMailComposer';
 import { sanitizeRichHtml } from '@/utils/security';
+import { regionActual } from '@/utils/region';
 
 const props = defineProps<{
   subject: string;
@@ -21,7 +22,7 @@ const logoFailed = ref(false);
 watch(() => props.brand.logo, () => { logoFailed.value = false; });
 const safeHtml = computed(() => sanitizeRichHtml(props.html || ''));
 const date = computed(() =>
-  new Intl.DateTimeFormat(en.value ? 'en-US' : 'es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date())
+  new Intl.DateTimeFormat(regionActual(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date())
 );
 </script>
 

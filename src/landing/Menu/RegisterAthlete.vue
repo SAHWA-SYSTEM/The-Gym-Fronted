@@ -2,6 +2,7 @@
 import FondoVivo from '@/landing/components/FondoVivo.vue';
 import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue';
 import { vincularFechaConCurp } from '@/utils/curp';
+import { dinero } from '@/utils/region';
 import { errorDeRespuesta, mensajeErrorRed, textoSeguro } from '@/utils/erroresApi';
 import NoGymModal from './NoGymModal.vue';
 import { defineAsyncComponent } from 'vue';
@@ -16,7 +17,7 @@ import FfDialogo from '@/components/ui/FfDialogo.vue';
 import FfButton from '@/components/ui/FfButton.vue';
 import FfField from '@/components/ui/FfField.vue';
 
-type Sucursal = { ID_Gym: number; ID_Sede: number; Nombre_Gym: string; Nombre_Sede: string; Ciudad?: string; Estado?: string; Direccion?: string };
+type Sucursal = { ID_Gym: number; ID_Sede: number; Nombre_Gym: string; Nombre_Sede: string; Ciudad?: string; Estado?: string; Direccion?: string; Moneda?: string };
 type Tarifa = { ID_Precio: number; Nombre_Paquete: string; Precio: number; Periodo?: string };
 type CampoNombre = 'nombres' | 'apellidoP' | 'apellidoM';
 
@@ -627,7 +628,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => (validarCurp(form.cur
                       <strong>{{ p.Nombre_Paquete }}</strong>
                       <small>{{ p.Periodo || tx('Membresía', 'Membership') }}</small>
                     </span>
-                    <b>${{ Number(p.Precio).toFixed(2) }}</b>
+                    <b>{{ dinero(p.Precio, selectedGym?.Moneda) }}</b>
                   </button>
                   <p v-if="!tarifas.length" class="membership-note">{{ tx('Esta sucursal no tiene tarifas disponibles.', 'This branch has no rates available.') }}</p>
                 </div>

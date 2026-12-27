@@ -92,7 +92,7 @@ describe('ClassesBooking con modales separados', () => {
     solicitud.mockImplementationOnce(async () => ({ checkout_url: 'https://checkout.stripe.com/c/pay/cs_test_x' }));
     boton(w.findAll('.cl-clase')[1]!.element, 'Pagar y reservar').click();
     await flushPromises();
-    expect(enCuerpo('.cp-monto strong')?.textContent).toBe('$120.00 MXN');
+    expect(enCuerpo('.cp-monto strong')?.textContent).toBe('$120.00');
     expect(dialogo().textContent).toContain('Básico');
     boton(dialogo(), 'Pagar en línea').click();
     await flushPromises();

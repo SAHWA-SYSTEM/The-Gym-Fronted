@@ -1,4 +1,5 @@
 <script setup>
+import { monedaActual, regionActual } from '@/utils/region';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
 import { ref, computed, onMounted, onUnmounted, watch, defineAsyncComponent } from 'vue';
@@ -373,13 +374,9 @@ const setRemindDays = (days) => {
 
 const fmt = (number) => {
   const value = Number(number) || 0;
-  return (
-    '$' +
-    value.toLocaleString(currentLang.value === 'en' ? 'en-US' : 'es-MX', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2
-    })
-  );
+  return value.toLocaleString(regionActual(), {
+    style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 2
+  });
 };
 
 const graceFineValue = computed(() => Math.max(Number(settings.value.graceFine) || 0, 0));

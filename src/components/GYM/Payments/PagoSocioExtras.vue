@@ -1,4 +1,5 @@
 <script setup>
+import { PAGO_EN_LINEA } from '@/config/funciones';
 /** Debajo del cobro: últimos pagos del socio y opciones de su membresía (congelar, cobro automático). */
 import { computed } from 'vue';
 import CongelarMembresia from './CongelarMembresia.vue';
@@ -24,14 +25,14 @@ const metodo = m => ({
       <h2>{{ txt('Últimos pagos', 'Latest payments') }}</h2>
       <ol v-if="historial.length">
         <li v-for="p in historial" :key="p.ID_Pago">
-          <span>{{ fechaCorta(p.Fecha_Pagada) }}</span><em>{{ metodo(p.Tipo_Pago) }}</em><strong>${{ formatoMoneda(p.Cantidad_Pagada) }}</strong>
+          <span>{{ fechaCorta(p.Fecha_Pagada) }}</span><em>{{ metodo(p.Tipo_Pago) }}</em><strong>{{ formatoMoneda(p.Cantidad_Pagada) }}</strong>
         </li>
       </ol>
       <p v-else>{{ txt('Todavía no tiene pagos registrados.', 'No payments recorded yet.') }}</p>
     </div>
     <div class="px__opciones">
       <h2>{{ txt('Membresía', 'Membership') }}</h2>
-      <CobroAutomaticoCliente :inscripcion-id="Number(inscripcion.ID_Inscripto)" @cambio="m => emit('cambio', m)" @error="m => emit('error', m)" />
+      <CobroAutomaticoCliente v-if="PAGO_EN_LINEA" :inscripcion-id="Number(inscripcion.ID_Inscripto)" @cambio="m => emit('cambio', m)" @error="m => emit('error', m)" />
       <CongelarMembresia :inscripcion-id="Number(inscripcion.ID_Inscripto)" :estado="estado" @cambio="m => emit('cambio', m)" @error="m => emit('error', m)" />
       <p class="px__nada">{{ txt('Sin opciones disponibles para este socio.', 'No options available for this member.') }}</p>
     </div>

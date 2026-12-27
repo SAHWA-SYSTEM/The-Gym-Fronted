@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ejemploTelefono } from '@/utils/region';
+import { BIOMETRIA } from '@/config/funciones';
 import { escribirTelefono, esTelefono } from '@/utils/paises';
 import { traducir } from '@/i18n/traducir';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
@@ -688,7 +690,7 @@ onUnmounted(() => {
                       type="tel"
                       inputmode="tel"
                       autocomplete="tel"
-                      placeholder="+52 481 111 1231"
+                      :placeholder="ejemploTelefono()"
                       required
                       @input="onPhoneInput"
                     />
@@ -940,7 +942,7 @@ onUnmounted(() => {
             </section>
             </div>
             <div data-seccion="rec-credencial" class="perfil-grupo">
-            <PasskeysPanel />
+            <PasskeysPanel v-if="BIOMETRIA" />
             <MiCredencialCard endpoint="/api/personal/mi-credencial" />
             </div>
             <!-- GUARDAR -->

@@ -1,6 +1,7 @@
 // Reporte mensual por socio en PDF (jsPDF, ya incluido en el proyecto; se carga solo al generarlo).
 // Contenido pensado para entregarse al socio: asistencia, medidas, récords, metas y plan.
 // NO incluye notas privadas ni datos de salud del expediente.
+import { zonaActual } from '@/utils/region';
 import { tr } from './coachTextos'
 import type { Medida, Record_ } from './CoachProgreso.vue'
 import type { Logros } from './CoachMetas.vue'
@@ -162,7 +163,7 @@ export async function generarReporteMensual(d: DatosReporte, mes: string): Promi
   const paginas = doc.getNumberOfPages()
   for (let p = 1; p <= paginas; p++) {
     doc.setPage(p); doc.setFontSize(8); doc.setTextColor(...gris); doc.setFont('helvetica', 'normal')
-    doc.text(tr('Generado el {0} · Página {1} de {2}', fecha(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })), p, paginas), M, H - 8)
+    doc.text(tr('Generado el {0} · Página {1} de {2}', fecha(new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })), p, paginas), M, H - 8)
   }
   const archivo = tr('reporte-{0}-{1}.pdf', d.cliente.nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase(), mes)
   doc.save(archivo)

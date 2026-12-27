@@ -1,4 +1,5 @@
 <script setup>
+import { monedaActual, regionActual } from '@/utils/region';
 // Membresía y pagos del socio: estado, desglose del plan, adeudo, pago en línea (Stripe Checkout sobre la cuenta
 // del gimnasio) y la alternativa de pagar en recepción. Los montos siempre los calcula el backend.
 import { traducir } from '@/i18n/traducir';
@@ -27,8 +28,8 @@ const datos = ref(null);
 const cargando = ref(true);
 const errorApi = ref('');
 
-const locale = computed(() => (lang.value === 'en' ? 'en-US' : 'es-MX'));
-const dinero = (n) => Number(n || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+const locale = computed(() => regionActual());
+const dinero = (n) => Number(n || 0).toLocaleString(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' });
 const fecha = (iso, opts = { day: '2-digit', month: 'short', year: 'numeric' }) => {
   if (!iso) return '—';
   const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIOMETRIA } from '@/config/funciones';
 /**
  * Credencial propia mostrada completa en el perfil, con su QR, descarga e impresión
  * (dueño: /api/gym/mi-credencial · personal: /api/personal/mi-credencial · coach: /api/coach/mi-credencial ·
@@ -25,7 +26,7 @@ const verRostro = ref(false);
       </div>
     </header>
     <CredencialVista :endpoint="endpoint" :nota="false">
-      <template v-if="endpointRostro" #extra>
+      <template v-if="BIOMETRIA && endpointRostro" #extra>
         <FfButton variante="fantasma" tamano="sm" @click="verRostro = true">{{ tx('Rostro', 'Face') }}</FfButton>
       </template>
     </CredencialVista>

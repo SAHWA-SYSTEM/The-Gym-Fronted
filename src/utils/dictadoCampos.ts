@@ -4,6 +4,7 @@
  */
 
 import { CURP_ESTRUCTURA } from './curp';
+import { enMexico } from './region';
 
 /** Minúsculas y sin acentos, letra por letra: conserva el largo para poder cortar el texto original. */
 export const llano = (t: string): string => Array.from(t.normalize('NFC'), (c) => (c.length > 1 ? c : c.normalize('NFD').charAt(0).toLowerCase())).join('');
@@ -59,10 +60,10 @@ export function comoNumero(texto: string): string | null {
   const n = /\d+(?:[.,]\d+)?/.exec(t)?.[0];
   return n ? n.replace(',', '.') : null;
 }
-/** 10 dígitos, dictados de uno en uno, por pares o de corrido. */
+/** Teléfono dictado de uno en uno, por pares o de corrido: 10 dígitos en México, de 7 a 15 en los demás países. */
 export function comoTelefono(texto: string): string | null {
   const d = numerosEnCifras(texto).replace(/\D/g, '').replace(/^(?:52|521)(?=\d{10}$)/, '');
-  return d.length === 10 ? d : null;
+  return (enMexico() ? d.length === 10 : d.length >= 7 && d.length <= 15) ? d : null;
 }
 
 /* ── Correo ── */

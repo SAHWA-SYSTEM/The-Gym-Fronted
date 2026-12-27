@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 /** Empleados dados de baja del gimnasio: su cuenta se conserva y aquí se recupera con el mismo puesto y contraseña. */
 import { computed, onMounted, ref } from 'vue';
 import FfDialogo from '@/components/ui/FfDialogo.vue';
@@ -27,7 +28,7 @@ const iniciales = (b: Baja) => `${b.Nombre?.[0] ?? ''}${b.Apellido_P?.[0] ?? ''}
 const detalle = (b: Baja) => {
   const f = b.Fecha_Baja ? new Date(b.Fecha_Baja) : null;
   const fecha = f && !Number.isNaN(f.getTime())
-    ? tx('Baja: ', 'Since ') + f.toLocaleDateString(uiLang.value === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    ? tx('Baja: ', 'Since ') + f.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   return [PUESTOS.value[b.Nombre_Rol] ?? b.Nombre_Rol, b.Nombre_Sede, fecha].filter(Boolean).join(' · ');
 };
 

@@ -528,6 +528,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import FfResumen from '@/components/ui/FfResumen.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import SelectorInstructor from '@/components/GYM/Eventos/SelectorInstructor.vue';
@@ -629,7 +630,7 @@ const clasesDelDia = computed(() => [...(diaActual.value?.clases ?? [])].sort((a
 const pad = (n: number) => String(n).padStart(2, '0');
 const corta = (f: string) => { const [, m, d] = f.split('-'); return `${d}/${m}`; };
 const hora12 = (h: string) => { const [hh, mm] = String(h || '').split(':').map(Number); const s = (hh ?? 0) >= 12 ? 'PM' : 'AM'; return `${((hh ?? 0) % 12) || 12}:${pad(mm ?? 0)} ${s}`; };
-const money = (n: number | string | null) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(n) || 0);
+const money = (n: number | string | null) => new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(Number(n) || 0);
 const iniciales = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((p) => p[0] ?? '').join('').toUpperCase() || '?';
 const nombrePaquete = (p: Paquete) => (p.Codigo_Paquete ? `${p.Codigo_Paquete} · ` : '') + p.Nombre_Paquete;
 const rangoTexto = computed(() => (rango.inicio ? `${tx('Semana del', 'Week of')} ${corta(rango.inicio)} ${tx('al', 'to')} ${corta(rango.fin)}` : ''));

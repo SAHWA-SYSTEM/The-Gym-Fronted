@@ -80,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { textoSeguro } from '@/utils/erroresApi';
 import { ref, computed, watch } from 'vue';
 import { useUiLang } from '@/composables/useUiLang';
@@ -110,7 +111,7 @@ const error = ref('');
 const monto = computed(() => Number(props.data.evento.precio || 0));
 watch(metodo, (m) => { if (m !== 'Transferencia') referencia.value = ''; });
 
-const moneda = (n: number) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
+const moneda = (n: number) => new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(n);
 
 const confirmar = async () => {
   if (guardando.value) return;

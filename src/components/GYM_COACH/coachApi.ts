@@ -1,4 +1,5 @@
 // Cliente HTTP del panel del entrenador (GYM_COACH): token de la sesión, sede elegida y manejo de 401.
+import { regionActual } from '@/utils/region';
 import { textos, tr } from './coachTextos'
 import { reactive } from 'vue'
 import { uiLang } from '@/composables/useUiLang'
@@ -148,7 +149,7 @@ export async function coachApiForm<T = any>(path: string, form: FormData): Promi
 }
 
 /** Región para fechas según el idioma del panel. */
-export const region = () => (uiLang.value === 'en' ? 'en-US' : 'es-MX')
+export const region = () => regionActual()
 
 export const fechaCorta = (iso?: string | null) => {
   if (!iso) return '—'

@@ -229,13 +229,13 @@
                   <div class="control has-icon">
                     <i class="bi bi-telephone control-icon"></i>
                     <input id="staff-cel" type="tel" :value="form.celular" @input="onCelularInput"
-                      v-bind="v.bind('celular')" placeholder="+52 481 111 1231" inputmode="tel" autocomplete="off" aria-describedby="staff-cell-hint" />
+                      v-bind="v.bind('celular')" :placeholder="$tx('Con clave de país', 'With country code')" inputmode="tel" autocomplete="off" aria-describedby="staff-cell-hint" />
                   </div>
                   <small v-if="v.error('celular')" class="lv-msg">{{ v.error('celular') }}</small>
                   <small id="staff-cell-hint" class="field-hint">{{ $tx('Con la clave de tu país si es de otro.', 'Include the country code if it is from another country.') }}</small>
                 </div>
               </div>
-              <div class="field">
+              <div v-if="enMexico()" class="field">
                 <label for="staff-curp">
                   {{ t('curp') }}
                   <span class="badge opt">{{ L('OPCIONAL', 'OPTIONAL', 'FACULTATIF', 'OPCIONAL') }}</span>
@@ -249,7 +249,7 @@
                 <a class="curp-lookup" href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">{{ L('¿No conoces tu CURP? Consúltala aquí', 'Don’t know your CURP? Look it up', 'Consulter la CURP', 'Consultar CURP') }}</a>
                 <p v-if="form.curp && (curpValidation.valid || v.error('curp'))" id="curp-validation-message" class="note" :class="curpValidation.valid ? 'ok' : 'bad'" aria-live="polite">
                   <i class="bi" :class="curpValidation.valid ? 'bi-check-circle' : 'bi-x-circle'"></i>
-                  <span>{{ curpValidation.valid ? 'CURP válida en formato y dígito verificador' : curpValidation.message }}</span>
+                  <span>{{ curpValidation.valid ? $tx('CURP válida', 'Valid CURP') : curpValidation.message }}</span>
                 </p>
               </div>
             </div>
@@ -356,6 +356,7 @@
 </template>
 
 <script setup>
+import { enMexico } from '@/utils/region';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import {
   ref,
@@ -367,7 +368,7 @@ import {
   nextTick,
   defineAsyncComponent
 } from 'vue';
-import { vincularFechaConCurp } from '@/utils/curp';
+import { errorCurp, vincularFechaConCurp } from '@/utils/curp';
 import { errorDeRespuesta, mensajeErrorRed, textoSeguro } from '@/utils/erroresApi';
 import { useRoute } from 'vue-router';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
@@ -791,34 +792,7 @@ const warn = (message) => {
   return false;
 };
 
-const validarCURP = (entrada) => {
-  const curp = String(entrada || '').trim().toUpperCase();
-  if (!curp) return { valid: true, message: '' };
-  if (curp.length !== 18) return { valid: false, message: 'La CURP debe tener exactamente 18 caracteres.' };
-  const patron = /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/;
-  if (!patron.test(curp)) return { valid: false, message: 'La estructura de la CURP no es válida.' };
-  const yy = Number(curp.slice(4, 6));
-  const mm = Number(curp.slice(6, 8));
-  const dd = Number(curp.slice(8, 10));
-  const year = (/[0-9]/.test(curp[16]) ? 1900 : 2000) + yy;
-  const fecha = new Date(Date.UTC(year, mm - 1, dd));
-  const hoy = new Date();
-  if (fecha.getUTCFullYear() !== year || fecha.getUTCMonth() !== mm - 1 || fecha.getUTCDate() !== dd || fecha.getTime() > hoy.getTime()) {
-    return { valid: false, message: 'La fecha de nacimiento dentro de la CURP es inválida.' };
-  }
-  const alfabeto = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
-  let suma = 0;
-  for (let i = 0; i < 17; i++) {
-    const valor = alfabeto.indexOf(curp[i]);
-    if (valor < 0) return { valid: false, message: 'La CURP contiene caracteres no permitidos.' };
-    suma += valor * (18 - i);
-  }
-  const digito = (10 - (suma % 10)) % 10;
-  if (digito !== Number(curp[17])) return { valid: false, message: 'El dígito verificador de la CURP es incorrecto.' };
-  return { valid: true, message: '' };
-};
-
-const curpValidation = computed(() => validarCURP(form.curp));
+const curpValidation = computed(() => { const message = errorCurp(form.curp); return { valid: !message, message }; });
 
 // Validación por campo mientras se escribe: el error aparece bajo el campo al pausar o salir de él.
 const v = useLiveValidation({

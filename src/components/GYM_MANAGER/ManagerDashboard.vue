@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIOMETRIA } from '@/config/funciones';
 // Dashboard del Gerente: ocupación y operación de su sucursal, cobranza, actividad y agenda.
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -122,7 +123,7 @@ const mapRows = computed(() => {
 
           <div id="mgr-step-tools" class="herramientas">
             <DashToolGroup :title="t.controlAcceso">
-              <DashActionCard :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
+              <DashActionCard v-if="BIOMETRIA" :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
               <DashActionCard :icon="I.qr" :title="t.escanerQr" :text="t.validacionPase" @click="activeModal = 'scanner'" />
             </DashToolGroup>
             <DashToolGroup :title="t.adminTurnos">

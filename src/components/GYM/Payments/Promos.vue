@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { textoSeguro } from '@/utils/erroresApi';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
@@ -181,9 +182,9 @@ const ofertasValidas = computed(() =>
 );
 
 const formatoPrecio = (precio: number) =>
-  new Intl.NumberFormat(idioma.value === 'en' ? 'en-US' : 'es-MX', {
+  new Intl.NumberFormat(regionActual(), {
     style: 'currency',
-    currency: 'MXN',
+    currency: monedaActual(), currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: 2
   }).format(precio);
 

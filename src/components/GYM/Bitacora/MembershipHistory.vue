@@ -166,6 +166,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { avatarStyle } from '@/utils/avatar';
 import { traducir } from '@/i18n/traducir';
 import { fechaLegible } from '@/utils/fechaLegible';
@@ -250,7 +251,7 @@ const typeClass = (t: Movement) => ({
   'Cambio': 'tag-orange',
   'Cancelación': 'tag-red'
 }[t]);
-const money = (n: number) => new Intl.NumberFormat(lang.value === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' }).format(n);
+const money = (n: number) => new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(n);
 
 const search = ref('');
 const branch = ref('1');

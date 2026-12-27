@@ -150,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual, zonaActual } from '@/utils/region';
 import { avatarStyle } from '@/utils/avatar';
 import { tx } from '@/composables/useUiLang';
 import { enlaceWhatsApp } from '@/utils/whatsapp';
@@ -321,7 +322,7 @@ const sedeId = (): number => {
   return getStoredSede() || 1;
 };
 
-const formatCurrency = (n: number) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
+const formatCurrency = (n: number) => new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(n);
 const formatDate = (value: string | null | undefined): string => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '—';
@@ -340,7 +341,7 @@ const membershipClass = (value: string) => (value === 'Quincenal' ? 'type-quince
 const daysLate = (date: string | null | undefined): number => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || ''));
   if (!m) return 0;
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const v = (key: string) => Number(parts.find(p => p.type === key)?.value || 0);
   const today = Date.UTC(v('year'), v('month') - 1, v('day'));
   const due = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));

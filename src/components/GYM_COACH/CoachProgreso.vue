@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import FfSelector from '@/components/ui/FfSelector.vue'
 import { tr } from './coachTextos'
 // Progreso del socio (panel del entrenador): gráfica por medida, comparación entre dos fechas,
@@ -31,7 +32,7 @@ const ICON = {
   trofeo: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3',
   borrar: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
 }
-const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })
 const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
 
 /* ---------- Gráfica por medida ---------- */

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import { tr } from './coachTextos'
 // Metas y logros del socio: metas con fecha y avance calculado en el servidor con datos reales
 // (último peso, visitas del mes, mejor carga del ejercicio), rachas de asistencia e insignias obtenidas.
@@ -48,7 +49,7 @@ const plazo = (m: Meta) => {
   if (d === 0) return { t: tr('Vence hoy'), tono: 'pend' }
   return { t: tr('Faltan {0}', plural(d, 'día')), tono: d <= 7 ? 'pend' : '' }
 }
-const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })
 
 /* ---------- Alta ---------- */
 const abierto = ref(false)

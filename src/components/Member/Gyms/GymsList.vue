@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual } from '@/utils/region';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import '../miembro.css';
@@ -219,7 +220,7 @@ const fecha = (iso) => {
   if (!iso) return '';
   const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString(currentLang.value === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 /* ---------- Agrupación por estado ---------- */

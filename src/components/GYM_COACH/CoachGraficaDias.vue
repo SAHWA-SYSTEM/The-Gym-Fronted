@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 // Asistencias por día (14 días reales). Cada día tiene su carril para que se lea aunque haya pocas entradas;
 // al pasar el cursor, tocar o usar las flechas, el renglón de arriba dice el día y la cifra.
 import { computed, ref } from 'vue'
@@ -12,7 +13,7 @@ const actual = computed(() => Math.min(elegido.value ?? ultimo.value, ultimo.val
 // Con muy pocas entradas la escala no baja de 4: una sola visita no llena toda la altura.
 const tope = computed(() => Math.max(4, ...props.puntos.map((p) => p.total)))
 const total = computed(() => props.puntos.reduce((a, p) => a + p.total, 0))
-const idioma = computed(() => (uiLang.value === 'en' ? 'en-US' : 'es-MX'))
+const idioma = computed(() => regionActual())
 const fecha = (iso: string) => new Date(`${iso}T12:00:00`)
 const letra = (iso: string) => fecha(iso).toLocaleDateString(idioma.value, { weekday: 'narrow' }).toUpperCase()
 const largo = (iso: string) => { const t = fecha(iso).toLocaleDateString(idioma.value, { weekday: 'long', day: 'numeric', month: 'short' }); return t.charAt(0).toUpperCase() + t.slice(1) }

@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual, zonaActual } from '@/utils/region';
 // Bitácora de comidas del socio ("qué comí"): registro rápido por día y total de calorías.
 // Su entrenador puede consultarla desde el panel del coach.
 import { traducir } from '@/i18n/traducir';
@@ -10,7 +11,7 @@ import { solicitudMiembro } from '../memberSesion.js';
 
 const props = defineProps({ lang: { type: String, default: 'es' }, metaCalorias: { type: Number, default: null } });
 const tx = (es, en) => (props.lang === 'en' ? traducir(es, en) : es);
-const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' });
+const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() });
 
 const comidas = ref([]);
 const disponible = ref(true);
@@ -64,7 +65,7 @@ const porDia = computed(() => {
   for (const c of comidas.value) (grupos[c.fecha] ||= []).push(c);
   return Object.entries(grupos).map(([fecha, lista]) => ({ fecha, lista, total: lista.reduce((s, c) => s + (c.calorias || 0), 0) }));
 });
-const fechaTexto = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(props.lang === 'en' ? 'en-US' : 'es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+const fechaTexto = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(regionActual(), { weekday: 'short', day: 'numeric', month: 'short' });
 onMounted(cargar);
 </script>
 

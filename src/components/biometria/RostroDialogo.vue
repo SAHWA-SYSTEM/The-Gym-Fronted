@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 /**
  * Registro del rostro para la asistencia facial, con consentimiento explícito, y eliminación de los datos.
  * Lo usan recepción (endpoint /api/gym/clientes/{id}/rostro, socio presente) y el propio socio
@@ -54,7 +55,7 @@ let vivo = true;
 const hayCamara = camaraDisponible();
 const fechaConsentimiento = computed(() => {
   const f = estado.value?.consentimiento_en ? new Date(estado.value.consentimiento_en.replace(' ', 'T')) : null;
-  return f && !Number.isNaN(f.getTime()) ? f.toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
+  return f && !Number.isNaN(f.getTime()) ? f.toLocaleDateString(regionActual(), { day: '2-digit', month: 'long', year: 'numeric' }) : '';
 });
 
 const cargar = async () => {

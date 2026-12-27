@@ -194,6 +194,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual, zonaActual } from '@/utils/region';
 import { avatarStyle } from '@/utils/avatar';
 import { traducir } from '@/i18n/traducir';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -266,7 +267,7 @@ const updateWidth = (): void => { isMobile.value = window.innerWidth <= 900; };
 const pad = (n: number): string => String(n).padStart(2, '0');
 const hoyGym = () => {
   const partes = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit'
+    timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit'
   }).formatToParts(new Date());
   const num = (t: string) => Number(partes.find(p => p.type === t)?.value ?? 0);
   return { y: num('year'), m: num('month'), d: num('day') };
@@ -282,7 +283,7 @@ const isCurrentMonth = computed(() => viewKey.value >= todayKey.value);
 const monthValue = computed(() => `${viewYear.value}-${pad(viewMonth.value)}`);
 const maxMonthValue = computed(() => `${fechaActual.value.y}-${pad(fechaActual.value.m)}`);
 const daysInMonth = computed(() => new Date(Date.UTC(viewYear.value, viewMonth.value, 0)).getUTCDate());
-const locale = computed(() => (lang.value === 'en' ? 'en-US' : 'es-MX'));
+const locale = computed(() => regionActual());
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const monthLabel = computed(() => capitalize(new Intl.DateTimeFormat(locale.value, {
   month: 'long', year: 'numeric', timeZone: 'UTC'
@@ -333,7 +334,7 @@ const selected = ref<EventIncome | null>(null);
 const loading = ref(false);
 const loadError = ref('');
 
-const money = (n: number) => new Intl.NumberFormat(lang.value === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' }).format(Number(n) || 0);
+const money = (n: number) => new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(Number(n) || 0);
 const formatDate = (value: string | null | undefined): string => {
   const raw = String(value || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '—';

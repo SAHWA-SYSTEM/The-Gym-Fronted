@@ -1,4 +1,5 @@
 <script setup>
+import { dinero, monedaActual } from '@/utils/region';
 import { tx } from '@/composables/useUiLang';
 import { descargarReciboPdf, descargarReciboPng } from '@/utils/reciboCanvas';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
@@ -7,7 +8,7 @@ import { useLang } from '@/components/GYM/Settings/useLang.js';
 const props = defineProps({
   visible: { type: Boolean, default: false },
   pago: { type: Object, default: null },
-  locale: { type: String, default: 'es-MX' }
+  locale: { type: String, default: '' }
 });
 
 const emit = defineEmits(['close', 'notify']);
@@ -216,16 +217,10 @@ const formatHora = () => {
 
 const montoFormateado = computed(() => {
   const val = Number(props.pago?.monto) || 0;
-  return new Intl.NumberFormat(props.locale || 'es-MX', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(val);
+  return dinero(val);
 });
 
-const formatoMonto = (n) => new Intl.NumberFormat(props.locale || 'es-MX', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-}).format(Number(n) || 0);
+const formatoMonto = dinero;
 /* Desglose real del pago: membresía + recargo cobrado = total pagado. */
 const recargoPago = computed(() => Math.max(0, Number(props.pago?.recargo) || 0));
 const tieneRecargo = computed(() => recargoPago.value > 0);
@@ -432,37 +427,37 @@ const descargarPdf = async () => {
                 <strong>{{ conceptoTexto }}</strong>
                 <span>{{ pago?.plan || '—' }}</span>
               </div>
-              <strong class="concept-amount mono">${{ tieneRecargo ? membresiaFormateada : montoFormateado }}</strong>
+              <strong class="concept-amount mono">{{ tieneRecargo ? membresiaFormateada : montoFormateado }}</strong>
             </div>
             <div v-if="tieneRecargo" class="concept-row">
               <div>
                 <strong>{{ t.surcharge }}</strong>
                 <span>{{ t.monthlySurcharge }}</span>
               </div>
-              <strong class="concept-amount mono">+ ${{ recargoFormateado }}</strong>
+              <strong class="concept-amount mono">+ {{ recargoFormateado }}</strong>
             </div>
           </section>
 
           <section class="totals-section">
             <div class="subtotal-row">
               <span>{{ t.subtotal }}</span>
-              <strong class="mono">${{ tieneRecargo ? membresiaFormateada : montoFormateado }}</strong>
+              <strong class="mono">{{ tieneRecargo ? membresiaFormateada : montoFormateado }}</strong>
             </div>
             <div v-if="tieneRecargo" class="subtotal-row">
               <span>{{ t.surcharge }}</span>
-              <strong class="mono">+ ${{ recargoFormateado }}</strong>
+              <strong class="mono">+ {{ recargoFormateado }}</strong>
             </div>
             <div class="subtotal-row">
               <span>{{ t.vat }} (0%)</span>
-              <strong class="mono">$0.00</strong>
+              <strong class="mono">{{ dinero(0) }}</strong>
             </div>
             <div class="total-divider"></div>
             <div class="grand-total">
               <div>
                 <span>{{ t.totalAmount }}</span>
-                <small>MXN</small>
+                <small>{{ monedaActual() }}</small>
               </div>
-              <strong class="mono">${{ montoFormateado }}</strong>
+              <strong class="mono">{{ montoFormateado }}</strong>
             </div>
           </section>
 

@@ -3,6 +3,7 @@
  * obligatorio) y se llenan como si la persona los hubiera escrito. Nunca se leen contraseñas, archivos ni casillas de
  * consentimiento, y aquí no hay nada que guarde o envíe: eso lo toca la persona.
  */
+import { regionActual } from '@/utils/region';
 import { nextTick } from 'vue';
 import { tx } from '@/composables/useUiLang';
 import { comoCorreo, comoCurp, comoFecha, comoHora, comoNumero, comoTelefono, conMayusculas, cualOpcion, limpiarNombre, llano, plano } from './dictadoCampos';
@@ -158,7 +159,7 @@ export async function llenarCampo(c: Campo, dicho: string): Promise<Resultado> {
   if (!valor) return mal;
   escribir(c.el, valor);
   await nextTick();
-  if (c.tipo === 'fecha') return { valor: new Date(`${valor}T12:00:00`).toLocaleDateString(tx('es-MX', 'en-US'), { day: 'numeric', month: 'long', year: 'numeric' }) };
+  if (c.tipo === 'fecha') return { valor: new Date(`${valor}T12:00:00`).toLocaleDateString(regionActual(), { day: 'numeric', month: 'long', year: 'numeric' }) };
   return { valor };
 }
 export function vaciarCampo(c: Campo): boolean {

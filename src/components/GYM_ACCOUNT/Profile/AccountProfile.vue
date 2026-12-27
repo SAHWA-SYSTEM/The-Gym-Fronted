@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ejemploTelefono } from '@/utils/region';
+import { BIOMETRIA, PAGO_EN_LINEA } from '@/config/funciones';
 import { tx } from '@/composables/useUiLang';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -485,7 +487,7 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
                   <label for="celularPropietario">{{ tr('labelOwnerPhone', 'Celular del propietario') }}</label>
                   <input id="celularPropietario" :value="form.celularPropietario" @input="actualizarCelularPropietario"
                     v-bind="v.bind('celularPropietario')"
-                    type="tel" inputmode="tel" autocomplete="tel" placeholder="+52 481 123 4567" />
+                    type="tel" inputmode="tel" autocomplete="tel" :placeholder="ejemploTelefono()" />
                   <small v-if="v.error('celularPropietario')" class="lv-msg">{{ v.error('celularPropietario') }}</small>
                 </div>
               </div>
@@ -557,7 +559,7 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
 
             <!-- COBRO CON TARJETA (Stripe Connect) -->
             <div data-seccion="gym-payments" class="perfil-grupo">
-            <StripeCuentaCard :lang="currentLang" :get-token="tokenFromStorage" />
+            <StripeCuentaCard v-if="PAGO_EN_LINEA" :lang="currentLang" :get-token="tokenFromStorage" />
             </div>
 
             <!-- FACTURACIÓN ELECTRÓNICA (CFDI): datos fiscales del emisor, solo el dueño -->
@@ -569,7 +571,7 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
             <div data-seccion="gym-security" class="perfil-grupo">
             <PerfilSeguridadSection :form="form" :lang="currentLang" :v="v" :correo-cambia="form.email.trim().toLowerCase() !== originalEmail.trim().toLowerCase()" />
             <DosFactoresCard />
-            <PasskeysPanel />
+            <PasskeysPanel v-if="BIOMETRIA" />
             <MiCredencialCard endpoint="/api/gym/mi-credencial" />
             </div>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue'
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue'
 import FfButton from '@/components/ui/FfButton.vue'
@@ -22,7 +23,7 @@ const dias = ref<Dia[]>([])
 const soloMias = ref(!!coachSesion.prefs.agenda_solo_mias) // valor inicial de Configuración
 const cargando = ref(true)
 const error = ref('')
-const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })
 const ICON = {
   rostro: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M12 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
   qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3M17 21h4v-4',
@@ -93,7 +94,7 @@ const MIS_HOY = computed(() => (dias.value.find((d) => d.fecha === hoyIso)?.clas
 // Sin sesiones propias hoy abre el modo prueba: no llama al backend ni registra asistencia.
 const SESION_DEMO = { id: 0, nombre: tr('Prueba'), inicio: '--:--', fin: '--:--', capacidad: 0, reservas: 0, asistieron: 0 }
 const sesionRapida = computed(() => {
-  const ahora = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Monterrey' })
+  const ahora = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zonaActual() })
   const propias = MIS_HOY.value
   return propias.find((c) => c.fin >= ahora) || propias[propias.length - 1] || null
 })
@@ -124,7 +125,7 @@ const partesDia = (iso: string) => {
 }
 const minutos = (h: string) => { const [a, b] = (h || '').split(':').map(Number); return (a || 0) * 60 + (b || 0) }
 const ahoraMin = ref(0)
-const actualizarAhora = () => { const t = new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Monterrey', hour: '2-digit', minute: '2-digit' }); ahoraMin.value = minutos(t) }
+const actualizarAhora = () => { const t = new Date().toLocaleTimeString('en-GB', { timeZone: zonaActual(), hour: '2-digit', minute: '2-digit' }); ahoraMin.value = minutos(t) }
 actualizarAhora()
 const reloj = window.setInterval(actualizarAhora, 60000)
 onUnmounted(() => window.clearInterval(reloj))

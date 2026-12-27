@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import FfSelector from '@/components/ui/FfSelector.vue'
 import { tr } from './coachTextos'
 // Expediente del socio (panel del entrenador): resumen de membresía y asistencia, plan actual,
@@ -89,7 +90,7 @@ const ultimaTexto = computed(() => {
   return d === 0 ? tr('Vino hoy') : d === 1 ? tr('Vino ayer') : tr('Hace {0}', plural(d, 'día'))
 })
 const notasPrivadas = computed(() => props.datos.notas.filter((n) => !n.visible_miembro).slice(0, 3))
-const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: zonaActual() })
 </script>
 
 <template>

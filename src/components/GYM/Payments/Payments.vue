@@ -1,4 +1,6 @@
 <script setup>
+import { PAGO_EN_LINEA } from '@/config/funciones';
+import { hoyActual, monedaActual, regionActual, simboloMoneda } from '@/utils/region';
 import { tx } from '@/composables/useUiLang';
 import { operacionIdempotente } from '@/utils/apiCliente';
 import { ref, computed, watch, onMounted, onUnmounted, nextTick, defineAsyncComponent } from 'vue';
@@ -90,7 +92,6 @@ const stripeEstado = ref('');
 const stripeLoading = ref(false);
 let stripeTimer = null;
 const API = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '').replace(/\/api$/i, '');
-const fotoDefault = new URL('../../../assets/humano.jpg', import.meta.url).href;
 
 /* =========================================================
    SESIÓN / API
@@ -151,7 +152,7 @@ const apiRequest = async (path, options = {}) => {
 /* =========================================================
    CLIENTE / INSCRIPCIÓN
 ========================================================= */
-const cliente = ref({ nombre: '', apellido: '', id: '', foto: fotoDefault, estado: 'Pendiente' });
+const cliente = ref({ nombre: '', apellido: '', id: '', foto: '', estado: 'Pendiente' });
 const clienteActual = computed(() => [cliente.value.nombre, cliente.value.apellido].filter(Boolean).join(' '));
 const inscripcion = ref(null);
 const fechaSolo = v => String(v || '').slice(0, 10);
@@ -238,9 +239,9 @@ const sumarMeses = (fecha, meses) => {
 /* Promociones: se conservan las reglas propias de la promoción (duración desde hoy o desde el corte vigente). */
 const fechaCortePromocion = () => {
   const original = fechaSolo(inscripcion.value?.Fecha_Vencimiento);
-  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(original) ? new Date(`${original}T12:00:00`) : new Date();
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(original) ? new Date(`${original}T12:00:00`) : new Date(`${hoyActual()}T12:00:00`);
   if (Number.isNaN(fecha.getTime())) return '—';
-  const hoy = new Date(); hoy.setHours(12, 0, 0, 0);
+  const hoy = new Date(`${hoyActual()}T12:00:00`);
   if (fecha.getTime() < hoy.getTime()) { fecha.setFullYear(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()); }
   switch (periodoOferta.value) {
     case 'diario': fecha.setDate(fecha.getDate() + 1); break;
@@ -306,13 +307,13 @@ const metodosPago = computed(() => [
   { value: 'Efectivo', label: t('cashOption'), hint: txt('Calcula el cambio', 'Calculates change'), icon: 'cash' },
   { value: 'Tarjeta terminal', label: txt('Tarjeta / Terminal', 'Card / Terminal'), hint: txt('No. de autorización', 'Authorization no.'), icon: 'card' },
   { value: 'Transferencia', label: t('transferOption'), hint: txt('Requiere folio', 'Reference required'), icon: 'transfer' },
-  { value: 'Tarjeta', label: txt('Cobro en línea', 'Online payment'), hint: txt('QR / enlace de Stripe', 'Stripe QR / link'), icon: 'online' }
+  ...(PAGO_EN_LINEA ? [{ value: 'Tarjeta', label: txt('Cobro en línea', 'Online payment'), hint: txt('QR / enlace de Stripe', 'Stripe QR / link'), icon: 'online' }] : [])
 ]);
 
 /* =========================================================
    MONTOS
 ========================================================= */
-const reciboLocale = computed(() => (currentLang.value === 'en' ? 'en-US' : 'es-MX'));
+const reciboLocale = computed(() => regionActual());
 const montoMostrado = computed(() => formatoMoneda(montoRecibir.value));
 /* Total a cobrar: si hay cobros pendientes es su saldo real (membresía + recargo); si no, el precio del plan. */
 const recargosPendientes = computed(() => (ofertaSeleccionada.value ? 0 : Number(inscripcion.value?.recargos_pendientes) || 0));
@@ -417,7 +418,7 @@ const normalizarCliente = c => ({
   inscripcionId: c.ID_Inscripto ?? c.ID_Inscripcion ?? c.id_inscripto,
   clienteId: c.ID_Cliente ?? c.id_cliente,
   nombre: [c.Nombre, c.Apellido_P, c.Apellido_M].filter(Boolean).join(' '),
-  foto: c.foto_url || fotoDefault
+  foto: c.foto_url || ''
 });
 
 /* =========================================================
@@ -604,7 +605,7 @@ const cargarCliente = async () => {
       nombre: found.Nombre || '',
       apellido: [found.Apellido_P, found.Apellido_M].filter(Boolean).join(' '),
       id: found.ID_Cliente != null ? String(found.ID_Cliente) : '',
-      foto: found.foto_url || fotoDefault,
+      foto: found.foto_url || '',
       estado: found.Estatus || 'Pendiente'
     };
     if (!stripeQR.value) montoRecibir.value = totalSugerido.value || null;
@@ -672,7 +673,7 @@ const confirmPayment = async () => {
     opPago.renovar(); // cobro hecho: la siguiente operación usa otra clave
     const pagoGuardado = {
       folio: result.folio || result.Folio_Referencia,
-      fecha: fechaSolo(result.fecha || new Date().toISOString()),
+      fecha: fechaSolo(result.fecha || hoyActual()),
       cliente: clienteActual.value,
       metodo: tipoPago.value,
       monto: Number(result.monto ?? montoRecibir.value),
@@ -806,7 +807,7 @@ const consultarEstadoStripe = async (silent = false) => {
       detenerStripe();
       ultimoPago.value = {
         folio,
-        fecha: fechaSolo(pago?.Fecha_Pagada || data.fecha || new Date().toISOString()),
+        fecha: fechaSolo(pago?.Fecha_Pagada || data.fecha || hoyActual()),
         cliente: clienteActual.value,
         metodo: 'Stripe',
         monto: Number(pago?.Cantidad_Pagada ?? pago?.Monto ?? qr.monto),
@@ -955,18 +956,18 @@ watch(() => [route.params.id, route.query.sede_id], () => {
               </header>
 
               <div class="amount-box">
-                <span class="amount-symbol">$</span>
+                <span class="amount-symbol">{{ simboloMoneda() }}</span>
                 <input v-model="montoRecibir" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" :aria-label="txt('Monto a cobrar', 'Amount to charge')" />
-                <span class="amount-mxn">MXN</span>
+                <span class="amount-mxn">{{ monedaActual() }}</span>
               </div>
               <div v-if="montosRapidos.length" class="quick-row" role="group" :aria-label="txt('Montos rápidos', 'Quick amounts')">
                 <button v-for="q in montosRapidos" :key="q.id" type="button" class="quick" :class="{ on: Math.round(Number(montoRecibir) * 100) === Math.round(q.valor * 100) }" :disabled="!!ofertaSeleccionada && q.id !== 'total'" @click="montoRecibir = q.valor">
-                  <small>{{ txt(q.es, q.en) }}</small><strong>${{ formatoMoneda(q.valor) }}</strong>
+                  <small>{{ txt(q.es, q.en) }}</small><strong>{{ formatoMoneda(q.valor) }}</strong>
                 </button>
               </div>
               <p class="amount-state" :class="{ ok: cantidadRecibida > 0 && faltanteTotal === 0, warn: cantidadRecibida > 0 && faltanteTotal > 0 }">
                 <template v-if="!(cantidadRecibida > 0)">{{ txt('Ingresa un monto mayor a $0.', 'Enter an amount greater than $0.') }}</template>
-                <template v-else-if="faltanteTotal > 0">{{ txt(`Abono parcial: faltan $${formatoMoneda(faltanteTotal)} del total.`, `Partial payment: $${formatoMoneda(faltanteTotal)} short of the total.`) }}</template>
+                <template v-else-if="faltanteTotal > 0">{{ txt(`Abono parcial: faltan ${formatoMoneda(faltanteTotal)} del total.`, `Partial payment: ${formatoMoneda(faltanteTotal)} short of the total.`) }}</template>
                 <template v-else-if="!ofertaSeleccionada && unidadesPagadas > 0">{{ txt('Cubre', 'Covers') }} <strong>{{ duracionPlan }}</strong> {{ txt('de membresía.', 'of membership.') }}</template>
                 <template v-else>{{ txt('Cubre el total.', 'Covers the total.') }}</template>
               </p>
@@ -1003,13 +1004,13 @@ watch(() => [route.params.id, route.query.sede_id], () => {
                   <div class="rate-plan old">
                     <span>{{ txt('Plan anterior', 'Previous plan') }}</span>
                     <strong>{{ planAnterior || '—' }}</strong>
-                    <small v-if="cambioPreview?.tarifa_anterior">${{ formatoMoneda(cambioPreview.tarifa_anterior.precio) }} · {{ etiquetaAlcance(cambioPreview.tarifa_anterior.alcance) }}</small>
+                    <small v-if="cambioPreview?.tarifa_anterior">{{ formatoMoneda(cambioPreview.tarifa_anterior.precio) }} · {{ etiquetaAlcance(cambioPreview.tarifa_anterior.alcance) }}</small>
                   </div>
                   <span class="cut-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
                   <div class="rate-plan new">
                     <span>{{ txt('Nuevo plan', 'New plan') }}</span>
                     <strong>{{ tarifaNueva.Nombre_Paquete }}</strong>
-                    <small>${{ formatoMoneda(tarifaNueva.Precio) }}<template v-if="cambioPreview?.tarifa_nueva"> · {{ etiquetaAlcance(cambioPreview.tarifa_nueva.alcance) }}</template></small>
+                    <small>{{ formatoMoneda(tarifaNueva.Precio) }}<template v-if="cambioPreview?.tarifa_nueva"> · {{ etiquetaAlcance(cambioPreview.tarifa_nueva.alcance) }}</template></small>
                   </div>
                 </div>
                 <p v-if="cargandoPreview" class="rate-note">{{ txt('Calculando el efecto en las sedes…', 'Checking the effect on branches…') }}</p>
@@ -1099,18 +1100,18 @@ watch(() => [route.params.id, route.query.sede_id], () => {
                 <div class="cash-head">
                   <label for="efectivo-recibido">{{ txt('Efectivo recibido', 'Cash received') }}</label>
                   <div class="cash-input">
-                    <span>$</span>
+                    <span>{{ simboloMoneda() }}</span>
                     <input id="efectivo-recibido" v-model="efectivoRecibido" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
                   </div>
                 </div>
                 <div class="quick-row bills" role="group" :aria-label="txt('Billetes rápidos', 'Quick bills')">
                   <button v-for="(b, i) in billetesRapidos" :key="b" type="button" class="quick" :class="{ on: efectivoRecibidoNum === b }" @click="efectivoRecibido = b">
-                    <small>{{ i === 0 ? txt('Exacto', 'Exact') : txt('Billete', 'Bill') }}</small><strong>${{ formatoMoneda(b) }}</strong>
+                    <small>{{ i === 0 ? txt('Exacto', 'Exact') : txt('Billete', 'Bill') }}</small><strong>{{ formatoMoneda(b) }}</strong>
                   </button>
                 </div>
                 <div class="cash-result" :class="{ warn: faltaEfectivo > 0 }">
                   <span>{{ faltaEfectivo > 0 ? txt('Falta recibir', 'Still to receive') : txt('Cambio a entregar', 'Change to give') }}</span>
-                  <strong>${{ formatoMoneda(faltaEfectivo > 0 ? faltaEfectivo : cambioEfectivo) }}</strong>
+                  <strong>{{ formatoMoneda(faltaEfectivo > 0 ? faltaEfectivo : cambioEfectivo) }}</strong>
                 </div>
               </div>
               <div v-if="requiereFolio" class="folio-group">
@@ -1145,28 +1146,28 @@ watch(() => [route.params.id, route.query.sede_id], () => {
                   <span>{{ txt('Se cobra ahora', 'Charging now') }}</span>
                   <span class="ticket-state" :class="{ ready: !isButtonDisabled }"><i></i>{{ isButtonDisabled ? txt('Incompleto', 'Incomplete') : txt('Listo', 'Ready') }}</span>
                 </header>
-                <strong class="ticket-monto">${{ montoMostrado }}</strong>
+                <strong class="ticket-monto">{{ montoMostrado }}</strong>
                 <p class="ticket-who">{{ clienteActual || '—' }}</p>
               </div>
               <div class="ticket-cuerpo">
               <dl class="ticket-lines">
-                <div><dt>{{ ofertaSeleccionada ? txt('Promoción', 'Promotion') : planActual }}</dt><dd>${{ formatoMoneda(ofertaSeleccionada ? totalAPagar : membresiaPorCobrar) }}</dd></div>
-                <div v-if="recargosPendientes > 0" class="warn"><dt>{{ txt('Recargos', 'Surcharges') }}</dt><dd>+ ${{ formatoMoneda(recargosPendientes) }}</dd></div>
-                <div v-if="descuentosPendientes > 0" class="ok"><dt>{{ txt('Descuentos', 'Discounts') }}</dt><dd>− ${{ formatoMoneda(descuentosPendientes) }}</dd></div>
-                <div v-if="saldoAFavor > 0" class="ok"><dt>{{ txt('Saldo a favor', 'Credit balance') }}</dt><dd>− ${{ formatoMoneda(saldoAFavor) }}</dd></div>
-                <div v-if="requiereGrupo"><dt>{{ txt('Por persona', 'Per person') }} ({{ personasPromo }})</dt><dd>${{ formatoMoneda(precioPorPersonaPago) }}</dd></div>
-                <div class="total"><dt>{{ txt('Total del periodo', 'Period total') }}</dt><dd>${{ totalMostrado }}</dd></div>
+                <div><dt>{{ ofertaSeleccionada ? txt('Promoción', 'Promotion') : planActual }}</dt><dd>{{ formatoMoneda(ofertaSeleccionada ? totalAPagar : membresiaPorCobrar) }}</dd></div>
+                <div v-if="recargosPendientes > 0" class="warn"><dt>{{ txt('Recargos', 'Surcharges') }}</dt><dd>+ {{ formatoMoneda(recargosPendientes) }}</dd></div>
+                <div v-if="descuentosPendientes > 0" class="ok"><dt>{{ txt('Descuentos', 'Discounts') }}</dt><dd>− {{ formatoMoneda(descuentosPendientes) }}</dd></div>
+                <div v-if="saldoAFavor > 0" class="ok"><dt>{{ txt('Saldo a favor', 'Credit balance') }}</dt><dd>− {{ formatoMoneda(saldoAFavor) }}</dd></div>
+                <div v-if="requiereGrupo"><dt>{{ txt('Por persona', 'Per person') }} ({{ personasPromo }})</dt><dd>{{ formatoMoneda(precioPorPersonaPago) }}</dd></div>
+                <div class="total"><dt>{{ txt('Total del periodo', 'Period total') }}</dt><dd>{{ totalMostrado }}</dd></div>
                 <div><dt>{{ txt('Método', 'Method') }}</dt><dd>{{ metodoPagoLabel }}</dd></div>
                 <div v-if="requiereFolio"><dt>{{ txt('Folio', 'Reference') }}</dt><dd class="mono">{{ folioResumen }}</dd></div>
-                <div v-if="tipoPago === 'Efectivo' && efectivoRecibidoNum > 0"><dt>{{ txt('Recibido', 'Received') }}</dt><dd>${{ formatoMoneda(efectivoRecibidoNum) }}</dd></div>
-                <div v-if="tipoPago === 'Efectivo' && cambioEfectivo > 0" class="ok"><dt>{{ txt('Cambio', 'Change') }}</dt><dd>${{ formatoMoneda(cambioEfectivo) }}</dd></div>
+                <div v-if="tipoPago === 'Efectivo' && efectivoRecibidoNum > 0"><dt>{{ txt('Recibido', 'Received') }}</dt><dd>{{ formatoMoneda(efectivoRecibidoNum) }}</dd></div>
+                <div v-if="tipoPago === 'Efectivo' && cambioEfectivo > 0" class="ok"><dt>{{ txt('Cambio', 'Change') }}</dt><dd>{{ formatoMoneda(cambioEfectivo) }}</dd></div>
                 <div><dt>{{ esPrimerPago ? txt('Primer corte', 'First due date') : txt('Nuevo corte', 'New due date') }}</dt><dd>{{ fechaCorta(fechaNuevoCorte) }}</dd></div>
               </dl>
               <p v-if="motivoBloqueo" class="ticket-hint">{{ motivoBloqueo }}</p>
 
               <div id="tutorial-step-2" class="ticket-actions">
                 <div v-if="confirmando" class="ticket-confirm" role="alertdialog" :aria-label="txt('Confirmar cobro', 'Confirm charge')">
-                  <p>{{ txt('¿Cobrar', 'Charge') }} <strong>${{ montoMostrado }}</strong> {{ txt('a', 'to') }} <strong>{{ clienteActual }}</strong> {{ txt('con', 'by') }} {{ metodoPagoLabel.toLowerCase() }}?</p>
+                  <p>{{ txt('¿Cobrar', 'Charge') }} <strong>{{ montoMostrado }}</strong> {{ txt('a', 'to') }} <strong>{{ clienteActual }}</strong> {{ txt('con', 'by') }} {{ metodoPagoLabel.toLowerCase() }}?</p>
                   <div>
                     <button type="button" class="btn-ghost" @click="confirmando = false">{{ txt('Revisar', 'Review') }}</button>
                     <button type="button" class="btn-pay small" :disabled="isButtonDisabled || saving" @click="confirmPayment">{{ saving ? txt('Registrando…', 'Saving…') : txt('Sí, cobrar', 'Yes, charge') }}</button>
@@ -1174,7 +1175,7 @@ watch(() => [route.params.id, route.query.sede_id], () => {
                 </div>
                 <button v-else type="button" class="btn-pay" :disabled="isButtonDisabled" @click="tipoPago === 'Tarjeta' ? confirmPayment() : pedirConfirmacion()">
                   <span>{{ tipoPago === 'Tarjeta' ? txt('Generar cobro en línea', 'Create online payment') : txt('Cobrar', 'Charge') }}</span>
-                  <strong>${{ montoMostrado }}</strong>
+                  <strong>{{ montoMostrado }}</strong>
                 </button>
               </div>
               </div>
@@ -1185,7 +1186,7 @@ watch(() => [route.params.id, route.query.sede_id], () => {
               <div class="ticket-talon">
               <span class="receipt-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
               <h3>{{ txt('Pago registrado', 'Payment registered') }}</h3>
-              <p class="receipt-amount">${{ formatoMoneda(ultimoPago.monto) }}</p>
+              <p class="receipt-amount">{{ formatoMoneda(ultimoPago.monto) }}</p>
               </div>
               <div class="ticket-cuerpo">
               <dl class="ticket-lines">
@@ -1194,8 +1195,8 @@ watch(() => [route.params.id, route.query.sede_id], () => {
                 <div><dt>{{ txt('Socio', 'Member') }}</dt><dd>{{ ultimoPago.cliente }}</dd></div>
                 <div><dt>{{ txt('Plan', 'Plan') }}</dt><dd>{{ ultimoPago.plan }}</dd></div>
                 <div><dt>{{ txt('Método', 'Method') }}</dt><dd>{{ ultimoPago.metodo }}</dd></div>
-                <div v-if="ultimoPago.recargo > 0" class="warn"><dt>{{ txt('Incluye recargo', 'Includes surcharge') }}</dt><dd>${{ formatoMoneda(ultimoPago.recargo) }}</dd></div>
-                <div v-if="ultimoPago.cambio > 0" class="ok"><dt>{{ txt('Cambio entregado', 'Change given') }}</dt><dd>${{ formatoMoneda(ultimoPago.cambio) }}</dd></div>
+                <div v-if="ultimoPago.recargo > 0" class="warn"><dt>{{ txt('Incluye recargo', 'Includes surcharge') }}</dt><dd>{{ formatoMoneda(ultimoPago.recargo) }}</dd></div>
+                <div v-if="ultimoPago.cambio > 0" class="ok"><dt>{{ txt('Cambio entregado', 'Change given') }}</dt><dd>{{ formatoMoneda(ultimoPago.cambio) }}</dd></div>
                 <div v-if="ultimoPago.nuevoCorte"><dt>{{ txt('Nuevo corte', 'New due date') }}</dt><dd>{{ fechaCorta(ultimoPago.nuevoCorte) }}</dd></div>
                 <div v-if="ultimoPago.participantes?.length > 1"><dt>{{ txt('Personas', 'People') }}</dt><dd>{{ ultimoPago.participantes.join(' · ') }}</dd></div>
               </dl>

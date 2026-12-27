@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIOMETRIA } from '@/config/funciones';
 /** Botones QR / Rostro / Lector para encontrar al socio sin escribir. Los usan el listado de Pagos y el cobro. */
 import { defineAsyncComponent, ref } from 'vue';
 import { tx } from '@/composables/useUiLang';
@@ -21,12 +22,13 @@ const alIdentificar = (id: number) => {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3" /></svg>
       <span>QR</span>
     </button>
-    <button type="button" :aria-label="tx('Identificar por rostro', 'Identify by face')" :data-tip="tx('Identificar por rostro', 'Identify by face')" @click="modo = 'rostro'">
+    <button v-if="BIOMETRIA" type="button" :aria-label="tx('Identificar por rostro', 'Identify by face')" :data-tip="tx('Identificar por rostro', 'Identify by face')" @click="modo = 'rostro'">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="10" r="3" /><path d="M7.5 17a5 5 0 0 1 9 0" /></svg>
       <span>{{ tx('Rostro', 'Face') }}</span>
     </button>
-    <button type="button" :aria-label="tx('Lector o huella', 'Reader or fingerprint')" :data-tip="tx('Lector o huella', 'Reader or fingerprint')" @click="modo = 'lector'">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 21a12 12 0 0 0 .5-3.5V11a3 3 0 0 1 6 0v1M17.6 19a16 16 0 0 0 .4-3.5V11a6 6 0 0 0-9-5.2M4.5 8.6A8 8 0 0 0 4 11v4.5" /></svg>
+    <button type="button" :aria-label="BIOMETRIA ? tx('Lector o huella', 'Reader or fingerprint') : tx('Lector de códigos', 'Code reader')" :data-tip="BIOMETRIA ? tx('Lector o huella', 'Reader or fingerprint') : tx('Lector de códigos', 'Code reader')" @click="modo = 'lector'">
+      <svg v-if="!BIOMETRIA" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M17.5 6v12M20 6v12" /></svg>
+      <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 21a12 12 0 0 0 .5-3.5V11a3 3 0 0 1 6 0v1M17.6 19a16 16 0 0 0 .4-3.5V11a6 6 0 0 0-9-5.2M4.5 8.6A8 8 0 0 0 4 11v4.5" /></svg>
       <span>{{ tx('Lector', 'Reader') }}</span>
     </button>
     <IdentificarSocioDialogo v-if="modo" :sede-id="sedeId" :modo="modo" @identificado="alIdentificar" @cerrar="modo = ''" />

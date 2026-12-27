@@ -9,6 +9,7 @@ import CoachIcono from './CoachIcono.vue'
 import CoachVacio from './CoachVacio.vue'
 import { coachSesion, fechaCorta } from './coachApi'
 import { useWebPush } from '@/composables/useWebPush'
+import { AVISOS_PUSH } from '@/config/funciones'
 import { uiLang } from '@/composables/useUiLang'
 import { getGymToken } from '@/utils/gymSession'
 
@@ -177,7 +178,7 @@ onUnmounted(() => window.removeEventListener('keydown', onTecla))
 
           <template v-else>
             <div class="cn-scroll cn-prefs">
-              <label class="cn-pref">
+              <label v-if="AVISOS_PUSH" class="cn-pref">
                 <span class="cn-ico t-acento"><CoachIcono :d="ICON.campana" :tam="20" /></span>
                 <span><strong>{{ tr('Avisarme en este dispositivo') }}</strong><small>{{ push.statusMessage.value || tr('Reservas de tus clases, sesiones de tus socios y el resumen de Fito, aunque la app esté cerrada.') }}</small></span>
                 <span class="c-switch"><input type="checkbox" :checked="push.enabled.value" :disabled="push.busy.value" @change="cambiarPush" /><i></i></span>

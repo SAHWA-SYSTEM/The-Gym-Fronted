@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simboloMoneda } from '@/utils/region';
 /**
  * Alta de un producto en el catálogo de la sucursal (gerencia): imagen opcional, categoría, SKU sugerido, precio,
  * costo con margen en vivo y existencia inicial. Al terminar emite `creado` con el aviso ya redactado.
@@ -126,8 +127,8 @@ async function guardar() {
       </div>
 
       <div class="alta__fila">
-        <FfField v-model="form.Precio" type="number" inputmode="decimal" prefix="$" :min="0" :step="0.01" required :label="tx('Precio de venta', 'Sale price')" placeholder="0.00" />
-        <FfField v-model="form.Costo" type="number" inputmode="decimal" prefix="$" :min="0" :step="0.01" :label="tx('Costo', 'Cost')" :placeholder="tx('Opcional', 'Optional')" />
+        <FfField v-model="form.Precio" type="number" inputmode="decimal" :prefix="simboloMoneda()" :min="0" :step="0.01" required :label="tx('Precio de venta', 'Sale price')" placeholder="0.00" />
+        <FfField v-model="form.Costo" type="number" inputmode="decimal" :prefix="simboloMoneda()" :min="0" :step="0.01" :label="tx('Costo', 'Cost')" :placeholder="tx('Opcional', 'Optional')" />
         <FfField v-model="form.Stock_Inicial" type="number" inputmode="numeric" :min="0" :step="1" :label="tx('Existencia inicial', 'Initial stock')" />
         <FfField v-model="form.Stock_Minimo" type="number" inputmode="numeric" :min="0" :step="1" :label="tx('Avisar cuando queden', 'Alert when left')" />
       </div>

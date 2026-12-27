@@ -1,4 +1,6 @@
 <script setup>
+import { hoyActual } from '@/utils/region';
+import { BIOMETRIA } from '@/config/funciones';
 /**
  * Franja del socio en el cobro (Payments.vue): foto, estatus, vigencia o días de atraso, plan, último pago y
  * acciones rápidas (credencial/QR, biometría, recordatorio). El historial y las opciones de la membresía van en
@@ -34,7 +36,7 @@ const tono = computed(() => TONO[String(props.cliente.estado || '').trim()] || '
 const vigencia = computed(() => {
   const f = String(props.inscripcion?.Fecha_Vencimiento || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return null;
-  const hoy = new Date(); hoy.setHours(12, 0, 0, 0);
+  const hoy = new Date(`${hoyActual()}T12:00:00`);
   const dias = Math.round((new Date(`${f}T12:00:00`).getTime() - hoy.getTime()) / 86400000);
   if (dias < 0) return { tono: 'bad', valor: -dias, texto: txt(-dias === 1 ? 'día de atraso' : 'días de atraso', -dias === 1 ? 'day overdue' : 'days overdue') };
   if (dias === 0) return { tono: 'warn', valor: 0, texto: txt('vence hoy', 'due today') };
@@ -75,7 +77,7 @@ const puedeRecordar = computed(() => props.inscripcion && ['Pendiente', 'Inactiv
     <div><dt>{{ txt('Plan', 'Plan') }}</dt><dd>{{ planActual || '—' }}</dd></div>
     <div>
       <dt>{{ txt('Último pago', 'Last payment') }}</dt>
-      <dd v-if="ultimoPago">${{ formatoMoneda(ultimoPago.Cantidad_Pagada) }} · {{ fechaCorta(ultimoPago.Fecha_Pagada) }}</dd>
+      <dd v-if="ultimoPago">{{ formatoMoneda(ultimoPago.Cantidad_Pagada) }} · {{ fechaCorta(ultimoPago.Fecha_Pagada) }}</dd>
       <dd v-else>{{ txt('Sin pagos', 'No payments') }}</dd>
     </div>
     <div v-if="requiereGrupo">
@@ -93,7 +95,7 @@ const puedeRecordar = computed(() => props.inscripcion && ['Pendiente', 'Inactiv
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
       {{ txt('Credencial', 'Badge') }}
     </button>
-    <button type="button" @click="emit('biometria')">
+    <button v-if="BIOMETRIA" type="button" @click="emit('biometria')">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 21a12 12 0 0 0 .5-3.5V11a3 3 0 0 1 6 0v1M17.6 19a16 16 0 0 0 .4-3.5V11a6 6 0 0 0-9-5.2M4.5 8.6A8 8 0 0 0 4 11v4.5" /></svg>
       {{ txt('Biometría', 'Biometrics') }}
     </button>

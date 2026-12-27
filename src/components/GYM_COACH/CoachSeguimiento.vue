@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import { tr } from './coachTextos'
 // Seguimiento de rutinas: por cada plan activo de la sede, qué días entrenó el socio (últimas 4 semanas),
 // cumplimiento y aviso de abandono. Datos de Coach_Plan_Registros (sesiones marcadas por el socio).
@@ -32,7 +33,7 @@ const cargar = async () => {
 onMounted(cargar)
 
 // 28 días (más antiguo → hoy) agrupados en 4 semanas para la tira de cumplimiento.
-const dias28 = computed(() => Array.from({ length: 28 }, (_, i) => new Date(Date.now() - (27 - i) * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })))
+const dias28 = computed(() => Array.from({ length: 28 }, (_, i) => new Date(Date.now() - (27 - i) * 86400000).toLocaleDateString('en-CA', { timeZone: zonaActual() })))
 const tono = (a: number | null) => (a === null ? '' : a >= 75 ? 'ok' : a >= 40 ? 'pend' : 'off')
 const abandonos = computed(() => filas.value.filter((f) => f.abandono).length)
 const bajos = computed(() => filas.value.filter((f) => !f.abandono && (f.adherencia ?? 0) < 40).length)

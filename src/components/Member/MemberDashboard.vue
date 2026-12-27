@@ -334,6 +334,7 @@
 </template>
 
 <script setup>
+import { dinero, regionActual, zonaActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -402,7 +403,7 @@ const translations = {
 };
 
 const ui = computed(() => translations[currentLang.value] || translations.es);
-const locale = computed(() => (currentLang.value === 'en' ? 'en-US' : 'es-MX'));
+const locale = computed(() => regionActual());
 
 const loadingDashboard = ref(true);
 const dashboardError = ref('');
@@ -428,7 +429,7 @@ const planSemanalHoy = ref({ isRest: true, routines: [] });
 
 const diaHoyKey = () => {
   const shortWeekday = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Monterrey',
+    timeZone: zonaActual(),
     weekday: 'short'
   }).format(new Date()).toLowerCase().slice(0, 3);
   const map = { mon: 'mon', tue: 'tue', wed: 'wed', thu: 'thu', fri: 'fri', sat: 'sat', sun: 'sun' };
@@ -621,7 +622,7 @@ const formatDate = (iso) => {
 };
 
 const formatMoney = (n) =>
-  `$${Number(n || 0).toLocaleString(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  dinero(n);
 
 const nextCutText = computed(() => formatDateShort(member.value.nextCut));
 const balanceText = computed(() => (member.value.balance == null ? '—' : formatMoney(member.value.balance)));
@@ -744,7 +745,7 @@ const tickDash = `1.2 ${OUTER_LENGTH / 60 - 1.2}`;
 const sweepDash = `${OUTER_LENGTH * 0.1} ${OUTER_LENGTH}`;
 
 const hoyISO = () => {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 };
@@ -840,7 +841,7 @@ const nextActivities = computed(() =>
       title: a.nombre,
       time: a.hora || '—',
       trainer: a.instructor || '—',
-      priceText: price > 0 ? `$${price.toFixed(2)} MXN` : ui.value.free,
+      priceText: price > 0 ? dinero(price) : ui.value.free,
       status: a.reservada ? ui.value.booked : ui.value.available,
       booked: !!a.reservada
     };

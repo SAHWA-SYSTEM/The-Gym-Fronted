@@ -3,6 +3,7 @@
  * Los comparten ClassesBooking.vue y sus modales; código movido sin cambios desde ClassesBooking.vue.
  * @param {import('vue').Ref<boolean>} pagoEnLinea  ¿El gimnasio cobra en línea? (lo da /api/member/clases)
  */
+import { dinero, regionActual, zonaActual } from '@/utils/region';
 import { ref, computed } from 'vue';
 import { useLang } from '../useLang.js';
 import { sesionMiembro } from '../memberSesion.js';
@@ -18,10 +19,10 @@ export function useClaseHelpers(pagoEnLinea = ref(false)) {
   };
   const catColor = cat => categoryColors[cat] || 'var(--color-highlight, #d4d4d4)';
   const MINIMO_EN_LINEA = 10; // MXN; el backend valida lo mismo
-  const locale = computed(() => (lang.value === 'en' ? 'en-US' : 'es-MX'));
+  const locale = computed(() => regionActual());
   const shortDate = iso => parseIso(iso).toLocaleDateString(locale.value, { weekday: 'short', day: 'numeric', month: 'short' });
   const translateLevel = level => ({ Principiante: t.value.levelBeginner, Intermedio: t.value.levelIntermediate, Avanzado: t.value.levelAdvanced }[level] || level);
-  const money = n => '$' + Number(n || 0).toFixed(2) + ' MXN';
+  const money = n => dinero(n);
   const PERIODO_PASES = {
     es: { ciclo: 'en tu periodo actual', semana: 'esta semana', mes: 'este mes' },
     en: { ciclo: 'in your current period', semana: 'this week', mes: 'this month' }
@@ -53,7 +54,7 @@ export function useClaseHelpers(pagoEnLinea = ref(false)) {
   /** Ya terminó: el servidor solo dice que comenzó, así que se compara su hora de salida con la hora de la sede. */
   const terminada = cls => {
     if (!cls.started) return false;
-    const [h, m] = cls.startTime.split(':').map(Number), [ah, am] = new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Monterrey', hour: '2-digit', minute: '2-digit' }).split(':').map(Number);
+    const [h, m] = cls.startTime.split(':').map(Number), [ah, am] = new Date().toLocaleTimeString('en-GB', { timeZone: zonaActual(), hour: '2-digit', minute: '2-digit' }).split(':').map(Number);
     return ah * 60 + am >= h * 60 + m + Number(cls.duration || 0);
   };
   const bookLabel = cls => (terminada(cls) ? t.value.endedBtn : cls.started ? t.value.startedBtn : spotsLeft(cls) <= 0 ? t.value.fullBtn : cls.included ? t.value.bookBtn : t.value.payBookBtn);

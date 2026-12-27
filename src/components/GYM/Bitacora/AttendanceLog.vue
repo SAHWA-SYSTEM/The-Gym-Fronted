@@ -252,6 +252,7 @@
 </template>
 
 <script setup lang="ts">
+import { regionActual, zonaActual } from '@/utils/region';
 import { avatarStyle } from '@/utils/avatar';
 import { tx } from '@/composables/useUiLang';
 import FfResumenEstados from '@/components/ui/FfResumenEstados.vue';
@@ -386,7 +387,7 @@ const formatDate = (value: string | null | undefined): string => {
 };
 const dateParts = (): [number, number, number] => {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit'
+    timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit'
   }).formatToParts(new Date());
   const value = (key: string) => Number(parts.find(part => part.type === key)?.value || 0);
   return [value('year'), value('month'), value('day')];
@@ -405,7 +406,7 @@ const membershipFromRow = (row: ApiRow): string => {
   const remaining = dayDiff(row.fecha_vencimiento);
   if (remaining === null) return String(row.plan || '—');
   if (remaining <= 0) return currentLang.value === 'en' ? 'Expired' : 'Sin vigencia';
-  const months = Math.max(1, Math.ceil(remaining / 30.44));
+  const months = Math.max(1, Math.round(remaining / 30.44));
   return currentLang.value === 'en'
     ? `${months} ${months === 1 ? 'Month' : 'Months'}`
     : `${months} ${months === 1 ? 'Mes' : 'Meses'}`;
@@ -431,7 +432,7 @@ const isCurrentMonth = computed(() => viewKey.value >= todayKey.value);
 const monthValue = computed(() => `${viewYear.value}-${pad(viewMonth.value)}`);
 const maxMonthValue = computed(() => { const p = dateParts(); return `${p[0]}-${pad(p[1])}`; });
 const daysInMonth = computed(() => new Date(Date.UTC(viewYear.value, viewMonth.value, 0)).getUTCDate());
-const locale = computed(() => (currentLang.value === 'en' ? 'en-US' : 'es-MX'));
+const locale = computed(() => regionActual());
 const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const monthLabel = computed(() => capitalize(new Intl.DateTimeFormat(locale.value, {
   month: 'long', year: 'numeric', timeZone: 'UTC'

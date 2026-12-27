@@ -1,4 +1,5 @@
 import { computed, watch, type ComputedRef } from 'vue';
+import { tx } from '@/composables/useUiLang';
 
 /**
  * Reglas compartidas para obtener datos desde la CURP (misma lógica que el Registro Público).
@@ -21,6 +22,21 @@ export function fechaDesdeCurp(valor: unknown): string {
   const d = new Date(`${fecha}T00:00:00Z`);
   if (Number.isNaN(d.getTime()) || !d.toISOString().startsWith(fecha) || d.getTime() > Date.now()) return '';
   return fecha;
+}
+
+const ESTADOS = 'AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE';
+const COMPLETA = new RegExp(`^[A-Z][AEIOUX][A-Z]{2}\\d{6}[HMX](${ESTADOS})[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\\d$`);
+const ALFABETO = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+
+/** Qué tiene mal la CURP, o '' si está bien. Vacía es válida: solo existe en México y nunca es obligatoria. */
+export function errorCurp(valor: unknown): string {
+  const curp = String(valor ?? '').trim().toUpperCase();
+  if (!curp) return '';
+  if (curp.length !== 18) return tx('La CURP debe tener 18 caracteres.', 'The CURP must have 18 characters.');
+  if (!COMPLETA.test(curp)) return tx('La estructura de la CURP no es válida.', 'The CURP structure is not valid.');
+  if (!fechaDesdeCurp(curp)) return tx('La fecha dentro de la CURP no es válida.', 'The date inside the CURP is not valid.');
+  const suma = Array.from(curp.slice(0, 17)).reduce((t, c, i) => t + ALFABETO.indexOf(c) * (18 - i), 0);
+  return (10 - (suma % 10)) % 10 === Number(curp[17]) ? '' : tx('El último dígito de la CURP no coincide.', 'The CURP check digit does not match.');
 }
 
 /** 'H' | 'M' | '' según la posición 11 de la CURP. */

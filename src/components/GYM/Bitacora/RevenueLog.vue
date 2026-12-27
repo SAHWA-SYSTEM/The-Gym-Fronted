@@ -193,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual, zonaActual } from '@/utils/region';
 import { avatarStyle } from '@/utils/avatar';
 import { textoSeguro } from '@/utils/erroresApi';
 import AppPagination from '@/components/ui/AppPagination.vue';
@@ -304,7 +305,7 @@ type PagoConfirmado = {
 const pad = (n: number): string => String(n).padStart(2, '0');
 const hoyGym = (): { y: number; m: number; d: number } => {
   const partes = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit'
+    timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit'
   }).formatToParts(new Date());
   const numero = (tipo: string): number => Number(partes.find(p => p.type === tipo)?.value ?? 0);
   return { y: numero('year'), m: numero('month'), d: numero('day') };
@@ -321,7 +322,7 @@ const isCurrentMonth = computed(() => viewKey.value >= todayKey.value);
 const monthValue = computed(() => `${viewYear.value}-${pad(viewMonth.value)}`);
 const maxMonthValue = computed(() => `${fechaActual.value.y}-${pad(fechaActual.value.m)}`);
 const daysInMonth = computed(() => new Date(Date.UTC(viewYear.value, viewMonth.value, 0)).getUTCDate());
-const locale = computed(() => (currentLang.value === 'en' ? 'en-US' : 'es-MX'));
+const locale = computed(() => regionActual());
 const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const monthLabel = computed(() => capitalize(new Intl.DateTimeFormat(locale.value, {
   month: 'long', year: 'numeric', timeZone: 'UTC'
@@ -454,7 +455,7 @@ const getPeriodClass = (periodo: string): string => ({
 } as Record<string, string>)[periodo] || '';
 
 const formatCurrency = (value: number): string => new Intl.NumberFormat(
-  currentLang.value === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' }
+  regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }
 ).format(Number(value) || 0);
 
 const formatDate = (value: string | null | undefined): string => {

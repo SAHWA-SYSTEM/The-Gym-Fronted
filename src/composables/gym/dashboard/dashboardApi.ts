@@ -1,4 +1,5 @@
 // Utilidades de datos compartidas por los Dashboards de los 4 roles GYM.
+import { monedaActual, regionActual, hoyActual } from '@/utils/region';
 import type { GymRoleKey } from '@/utils/gymSession';
 import { SHELL_API_BASE, shellToken } from '@/composables/gym/gymShellSession';
 
@@ -47,11 +48,8 @@ export async function dashRequest<T = any>(role: GymRoleKey, path: string, optio
 
 /** Fecha de hoy y mes actual en la zona horaria del gimnasio (AAAA-MM-DD / AAAA-MM). */
 export function todayMX(): { today: string; month: string } {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(new Date());
-  const get = (type: string) => parts.find((p) => p.type === type)?.value || '';
-  return { today: `${get('year')}-${get('month')}-${get('day')}`, month: `${get('year')}-${get('month')}` };
+  const today = hoyActual();
+  return { today, month: today.slice(0, 7) };
 }
 
 /** Rango lunes–domingo (AAAA-MM-DD) de la semana actual en la zona horaria del gimnasio. */
@@ -72,7 +70,7 @@ export const initialsOf = (name: string): string =>
 export const formatMoney = (value: number | null | undefined): string =>
   value === null || value === undefined
     ? '—'
-    : new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(value) || 0);
+    : new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(Number(value) || 0);
 
 /** Fecha corta para listas: «Hoy», «Ayer» o «22 dic». */
 export function fechaBreve(valor: unknown, lang: string): string {
@@ -81,7 +79,7 @@ export function fechaBreve(valor: unknown, lang: string): string {
   const dias = Math.round((Date.parse(`${todayMX().today}T00:00:00Z`) - Date.parse(`${iso}T00:00:00Z`)) / 864e5);
   if (dias === 0) return lang === 'en' ? 'Today' : 'Hoy';
   if (dias === 1) return lang === 'en' ? 'Yesterday' : 'Ayer';
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
 }
 
 /** Horario del día que manda /api/gym/estado («06:00–22:00») o vacío si no lo trae. */
@@ -154,7 +152,7 @@ export function seriesIngresos(pagos: Array<{ fecha_pago?: string | null; monto?
   const utc = (iso: string) => new Date(`${iso}T12:00:00Z`);
   const iso = (f: Date) => f.toISOString().slice(0, 10);
   const mas = (desde: string, dias: number) => iso(new Date(utc(desde).getTime() + dias * 864e5));
-  const texto = (dia: string, formato: Intl.DateTimeFormatOptions) => utc(dia).toLocaleDateString(en ? 'en-US' : 'es-MX', { ...formato, timeZone: 'UTC' }).replace(/\./g, '');
+  const texto = (dia: string, formato: Intl.DateTimeFormatOptions) => utc(dia).toLocaleDateString(regionActual(), { ...formato, timeZone: 'UTC' }).replace(/\./g, '');
   const dia = (d: string) => texto(d, { day: 'numeric', month: 'short' });
   const lunes = weekRangeMX(hoy).start;
   const atras = (n: number) => Array.from({ length: n }, (_, i) => n - 1 - i);

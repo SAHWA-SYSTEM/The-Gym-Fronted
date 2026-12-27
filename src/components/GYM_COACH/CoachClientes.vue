@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { zonaActual } from '@/utils/region';
 import { enlaceWhatsApp } from '@/utils/whatsapp';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue'
 import FfSelector from '@/components/ui/FfSelector.vue'
@@ -255,7 +256,7 @@ const comidasPorDia = computed(() => {
 const mapaAsistencia = computed(() => {
   const vino = new Set(detalle.value?.asistencias || [])
   return Array.from({ length: 60 }, (_, i) => {
-    const fecha = new Date(Date.now() - (59 - i) * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
+    const fecha = new Date(Date.now() - (59 - i) * 86400000).toLocaleDateString('en-CA', { timeZone: zonaActual() })
     return { fecha, vino: vino.has(fecha) }
   })
 })

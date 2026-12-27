@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual, zonaActual } from '@/utils/region';
 import { enlaceWhatsApp } from '@/utils/whatsapp';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -17,7 +18,7 @@ const notify = (message, type = 'info') => toastRef.value?.notify(message, type,
 
 /* Misma API pública que usa el horario de la página web */
 const API = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '').replace(/\/api$/i, '');
-const ZONA = 'America/Monterrey';
+const ZONA = zonaActual();
 
 /* ---------- Iconos ---------- */
 const ICON = {
@@ -107,7 +108,7 @@ const enrollIcon = computed(() => ({ activa: ICON.check, pausada: ICON.pause, no
 const fechaCorta = (iso) => {
   if (!iso) return '';
   const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
-  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(currentLang.value === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' });
 };
 const isOpenNow = computed(() => Boolean(currentBranch.value.isOpen));
 const initials = computed(() => (gymData.value.name || 'FF').slice(0, 2).toUpperCase());

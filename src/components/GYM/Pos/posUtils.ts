@@ -1,7 +1,8 @@
+import { monedaActual, regionActual } from '@/utils/region';
 /** Utilidades puras del punto de venta (sin Vue): dinero, plurales, estado de stock, SKU, margen, cambio y ajustes. */
 
 export const dinero = (v: number | string | null | undefined) =>
-  Number(v || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+  Number(v || 0).toLocaleString(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' });
 
 /** "1 venta" / "3 ventas" según el idioma activo. */
 export const plural = (n: number, es: [string, string], en: [string, string], lang: 'es' | 'en' = 'es') => {

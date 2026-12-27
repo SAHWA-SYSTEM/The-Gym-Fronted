@@ -71,7 +71,7 @@
 <div class="total-card" :class="{'total-free':desglose.total<=0}">
 <span class="total-icon">$</span>
 <div class="total-text"><small>{{ tr('totalCharge') }}</small><strong>{{ tr('membershipReactivation') }}</strong></div>
-<div class="total-amount"><b>{{desglose.total>0?moneda(desglose.total):tr('noCharge')}}</b><em v-if="desglose.total>0">MXN</em></div>
+<div class="total-amount"><b>{{desglose.total>0?moneda(desglose.total):tr('noCharge')}}</b><em v-if="desglose.total>0">{{ monedaActual() }}</em></div>
 </div>
 <!-- 03 MÉTODO DE PAGO -->
 <section class="react-card">
@@ -134,6 +134,7 @@
   </Teleport>
 </template>
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { avatarStyle } from '@/utils/avatar';
 import { textoSeguro } from '@/utils/erroresApi';
 import {ref,onMounted,onUnmounted,computed,watch} from 'vue';
@@ -174,7 +175,7 @@ const token=()=>{for(const st of [sessionStorage,localStorage]){for(const k of [
 const request=async(path:string,init:RequestInit={})=>{const t=token();if(!t)throw new Error(tr('loginAgain'));const r=await fetch(`${API}/api/gym/reactivaciones/${props.inscripcionId}${path}`,{...init,headers:{Accept:'application/json',Authorization:`Bearer ${t}`,...(init.body?{'Content-Type':'application/json'}:{}),...(init.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok){const e=d.errors?Object.values(d.errors).flat().join(' '):'';throw new Error(e||d.message||`Error HTTP ${r.status}`);}return d;};
 const cargar=async()=>{loading.value=true;error.value='';cliente.value=null;try{const d=await request(`?sede_id=${props.sedeId}`);cliente.value=d.cliente;}catch(e:any){error.value=e?.message||tr('loadError');}finally{loading.value=false;}};
 const guardar=async()=>{if(guardando.value||!cliente.value)return;saveError.value='';if(desglose.value.total>0&&!metodo.value){saveError.value=tr('selectMethodError');return;}if(metodo.value==='Transferencia'&&!referencia.value){saveError.value=tr('referenceError');return;}guardando.value=true;try{await request('',{method:'POST',body:JSON.stringify({sede_id:props.sedeId,monto:desglose.value.total,metodo_pago:desglose.value.total>0?metodo.value:null,referencia_pago:metodo.value==='Transferencia'?referencia.value:null})});emit('reactivated');}catch(e:any){saveError.value=textoSeguro(e, tr('saveError'));}finally{guardando.value=false;}};
-const moneda=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);const fecha=(v:string|null)=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?`${m[3]}/${m[2]}/${m[1]}`:'—';};onMounted(()=>void cargar());
+const moneda=(n:number)=>new Intl.NumberFormat(regionActual(),{style:'currency',currency:monedaActual(),currencyDisplay:'narrowSymbol'}).format(Number(n)||0);const fecha=(v:string|null)=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?`${m[3]}/${m[2]}/${m[1]}`:'—';};onMounted(()=>void cargar());
 </script>
 <style scoped>
 *{box-sizing:border-box}

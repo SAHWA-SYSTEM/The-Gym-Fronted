@@ -4,6 +4,7 @@
  * Usa medición real de texto (partirSinCorte) y alto dinámico, evitando recortes en móvil o escritorio
  * y eliminando fallos de html2canvas con color-mix()/oklch o imágenes cross-origin.
  */
+import { monedaActual, regionActual } from '@/utils/region';
 import { cargarFuentes, colorDeToken, familia, partir, rectRedondo } from './credencialCanvas';
 import { partirSinCorte } from './reciboCanvas';
 
@@ -78,7 +79,7 @@ const W = 760;
 const M = 42;
 
 const mxn = (v: number | string | null | undefined) =>
-  Number(v || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+  Number(v || 0).toLocaleString(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' });
 
 function paleta() {
   const coral = colorDeToken('--ff-tono-coral', 'rgba(255, 255, 255,1)');
@@ -509,7 +510,7 @@ export async function dibujarGananciasPos(d: DatosGananciasPos): Promise<HTMLCan
   }
 
   y += 10;
-  y = pie(ctx, p, y, `${gym}${suc && suc !== gym ? ` · ${suc}` : ''}`, `Resumen generado el ${new Date().toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}`);
+  y = pie(ctx, p, y, `${gym}${suc && suc !== gym ? ` · ${suc}` : ''}`, `Resumen generado el ${new Date().toLocaleString(regionActual(), { dateStyle: 'medium', timeStyle: 'short' })}`);
   return recortarLienzo(c, y + 26);
 }
 

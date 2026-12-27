@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { textoSeguro } from '@/utils/erroresApi';
 // Perfil del propietario → "Cobro con tarjeta": estado de la cuenta Stripe Connect del gimnasio,
@@ -104,7 +105,7 @@ const desvincular = async () => {
   } catch (e) { error.value = textoSeguro(e); }
   finally { accion.value = ''; }
 };
-const fecha = (iso?: string | null) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(props.lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const fecha = (iso?: string | null) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 </script>
 
 <template>

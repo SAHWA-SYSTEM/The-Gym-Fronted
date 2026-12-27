@@ -142,7 +142,7 @@
                 <span>{{ tx('Cambiar su membresía/tarifa en lo que se conserva (opcional)', 'Change the membership/rate for what remains (optional)') }}</span>
                 <select v-model="delPrecio" :disabled="cargandoTarifasDel">
                   <option :value="null">{{ tx('Conservar tarifa actual', 'Keep current rate') }}</option>
-                  <option v-for="tf in tarifasDel" :key="tf.ID_Precio" :value="tf.ID_Precio">{{ tf.Nombre_Paquete }} · ${{ Number(tf.Precio).toFixed(2) }}{{ tf.Acceso_Multisede ? ' · ' + tx('multi-sede', 'multi-branch') : '' }}</option>
+                  <option v-for="tf in tarifasDel" :key="tf.ID_Precio" :value="tf.ID_Precio">{{ tf.Nombre_Paquete }} · {{ money(Number(tf.Precio)) }}{{ tf.Acceso_Multisede ? ' · ' + tx('multi-sede', 'multi-branch') : '' }}</option>
                 </select>
               </label>
             </div>
@@ -166,6 +166,7 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { avatarStyle } from '@/utils/avatar';
 import { traducir } from '@/i18n/traducir';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -403,7 +404,7 @@ const formatDate = (value: string | null | undefined) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '—';
 };
-const money = (n: number) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Math.max(0, n));
+const money = (n: number) => new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(Math.max(0, n));
 const notifyError = (message: string) => {
   errorCarga.value = message;
   toastRef.value?.notify?.(message, 'error');

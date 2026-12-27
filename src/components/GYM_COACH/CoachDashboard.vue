@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual, zonaActual } from '@/utils/region';
 import { textoSeguro } from '@/utils/erroresApi';
 // Inicio del entrenador. Protagonista: su siguiente clase con el pase de lista a un toque.
 // Debajo: asistencia de la sede con tendencia real (14 días), indicadores, acciones rápidas,
@@ -60,9 +61,9 @@ const datos = ref<Resumen | null>(null)
 const cargando = ref(true)
 const error = ref('')
 const ahora = new Date()
-const hoy = computed(() => mayusInicial(ahora.toLocaleDateString(uiLang.value === 'en' ? 'en-US' : 'es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Monterrey' })))
-const hoyIso = ahora.toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' })
-const horaActual = ahora.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Monterrey' })
+const hoy = computed(() => mayusInicial(ahora.toLocaleDateString(regionActual(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: zonaActual() })))
+const hoyIso = ahora.toLocaleDateString('en-CA', { timeZone: zonaActual() })
+const horaActual = ahora.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zonaActual() })
 const saludo = computed(() => { const h = Number(horaActual.slice(0, 2)); return h < 12 ? tx('Buenos días', 'Good morning') : h < 19 ? tx('Buenas tardes', 'Good afternoon') : tx('Buenas noches', 'Good evening') })
 
 const cargar = async () => {

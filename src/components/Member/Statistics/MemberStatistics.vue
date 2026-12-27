@@ -1,4 +1,5 @@
 <script setup>
+import { regionActual, zonaActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import FfMedidas from '@/components/ui/FfMedidas.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
@@ -96,7 +97,7 @@ const t = computed(() => traducciones[currentLang.value] || traducciones.es);
 const cargando = ref(true);
 const errorApi = ref('');
 const hoyISO = () => {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Monterrey', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zonaActual(), year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 };
@@ -185,7 +186,7 @@ const semana = computed(() => {
 /** Visitas de las últimas ocho semanas (lunes a domingo), con los días reales de asistencia. */
 const visitasSemana = computed(() => {
   const base = new Date(`${hoy.value}T12:00:00Z`), lunes = base.getTime() - ((base.getUTCDay() + 6) % 7) * 86400000;
-  const fmt = (ms) => new Date(ms).toLocaleDateString(txt('es-MX', 'en-US'), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const fmt = (ms) => new Date(ms).toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
   return Array.from({ length: 8 }, (_, i) => {
     const ini = lunes - (7 - i) * 7 * 86400000, a = new Date(ini).toISOString().slice(0, 10), b = new Date(ini + 6 * 86400000).toISOString().slice(0, 10);
     return { etiqueta: i === 7 ? txt('Esta semana', 'This week') : txt(`Semana del ${fmt(ini)}`, `Week of ${fmt(ini)}`), valor: fechasAsistencia.value.filter((f) => f >= a && f <= b).length };
@@ -228,7 +229,7 @@ const user = computed(() => {
 
   const f = (v, s = '') => v === null || v === undefined || v === '' || !Number.isFinite(Number(v))
     ? '—'
-    : `${Number(v).toLocaleString(currentLang.value === 'en' ? 'en-US' : 'es-MX', { maximumFractionDigits: 2 })}${s}`;
+    : `${Number(v).toLocaleString(regionActual(), { maximumFractionDigits: 2 })}${s}`;
 
   return {
     crudo: { peso: Number(pesoActualNum) || null, pesoInicial: Number(pesoInicialNum) || null, estatura: alturaM, grasa: Number(grasaNum) || null, musculo: Number(musculoNum) || null, edad: c.edad ?? null },
@@ -304,7 +305,7 @@ const tituloDiaCalendario = (item) => {
 };
 
 /* ---------- Gráficas ---------- */
-const fechaCorta = (v) => { const d = new Date(`${String(v || '').slice(0, 10)}T12:00:00`); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(txt('es-MX', 'en-US'), { day: 'numeric', month: 'short', year: 'numeric' }); };
+const fechaCorta = (v) => { const d = new Date(`${String(v || '').slice(0, 10)}T12:00:00`); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(regionActual(), { day: 'numeric', month: 'short', year: 'numeric' }); };
 const cambioDe = (serie, u) => { if (serie.length < 2) return ''; const d = Math.round((serie.at(-1).valor - serie[0].valor) * 10) / 10; return d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}${u}` : txt('Sin cambio', 'No change'); };
 const pesoHistorico = computed(() => {
   const base = medidasReales.value?.historial_peso || [];

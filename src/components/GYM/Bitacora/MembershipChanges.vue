@@ -55,7 +55,8 @@
           :class="`is-${r.estado.toLowerCase()}`"
         >
           <header class="mc-card__head">
-            <img :src="r.foto_url || fotoDefault" :alt="r.cliente" class="mc-avatar" />
+            <img v-if="r.foto_url" :src="r.foto_url" :alt="r.cliente" class="mc-avatar" />
+            <span v-else class="mc-avatar" :style="avatarStyle(r.cliente)" aria-hidden="true">{{ iniciales(r.cliente) }}</span>
             <div class="mc-who">
               <strong class="mc-who__name" :title="r.cliente">{{ r.cliente }}</strong>
               <div class="mc-contact">
@@ -200,8 +201,10 @@
 </template>
 
 <script setup lang="ts">
+import { monedaActual, regionActual } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
 import { textoSeguro } from '@/utils/erroresApi';
+import { avatarStyle } from '@/utils/avatar';
 import { getActiveSedeId, getGymToken } from '@/utils/gymSession';
 import AppPagination from '@/components/ui/AppPagination.vue';
 import EstadoVista from '@/components/ui/EstadoVista.vue';
@@ -257,7 +260,7 @@ const cargandoOpciones = ref(false);
 const precioRecuperar = ref<number | null>(null);
 const guardando = ref(false);
 const sedeEvento = ref(0);
-const fotoDefault = new URL('../../../assets/humano.jpg', import.meta.url).href;
+const iniciales = (n: string) => String(n || '').trim().split(/\s+/).slice(0, 2).map((p) => p[0] ?? '').join('').toUpperCase() || '?';
 const API = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
 
 const opcionesEstado = computed(() => [
@@ -301,11 +304,11 @@ const api = async (path: string, init: RequestInit = {}) => {
   return body;
 };
 
-const money = (n: number | string) => new Intl.NumberFormat(lang.value === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' }).format(Number(n) || 0);
+const money = (n: number | string) => new Intl.NumberFormat(regionActual(), { style: 'currency', currency: monedaActual(), currencyDisplay: 'narrowSymbol' }).format(Number(n) || 0);
 const fecha = (v: string | null) => {
   if (!v) return '—';
   const d = new Date(String(v).length <= 10 ? `${v}T12:00:00` : String(v).replace(' ', 'T'));
-  return Number.isNaN(d.getTime()) ? String(v).slice(0, 10) : d.toLocaleDateString(lang.value === 'en' ? 'en-US' : 'es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? String(v).slice(0, 10) : d.toLocaleDateString(regionActual(), { day: '2-digit', month: 'short', year: 'numeric' });
 };
 const etiquetaAlcance = (a: string | null) => ({ una: tx('1 sede', '1 branch'), varias: tx('Varias sedes', 'Several branches'), todas: tx('Todas las sedes', 'All branches') } as Record<string, string>)[a || ''] || a || '—';
 /** Separa el correo en usuario y "@dominio" para que, si no cabe, parta después de la arroba y no a media palabra. */
@@ -453,6 +456,12 @@ onUnmounted(() => {
   min-width: 0;
 }
 .mc-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--ui-title);
+  font-size: 0.8rem;
+  font-weight: 700;
   width: 44px;
   height: 44px;
   border-radius: 50%;

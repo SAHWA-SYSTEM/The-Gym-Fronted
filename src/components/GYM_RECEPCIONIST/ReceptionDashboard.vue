@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIOMETRIA } from '@/config/funciones';
 // Dashboard de Recepción: entradas del día, control de acceso, accesos directos,
 // accesos recientes, membresías por vencer, ubicación y horarios.
 import { computed, onUnmounted, ref } from 'vue';
@@ -110,7 +111,7 @@ onUnmounted(() => { if (copyTimer) window.clearTimeout(copyTimer); });
         <!-- Lo que más se hace en el mostrador: dar acceso. -->
         <section id="tutorial-step-2" class="acceso" :aria-label="t.controlAcceso">
           <DashActionCard large accent :icon="I.qr" :title="t.escanerQr" :text="t.validacionPase" @click="activeModal = 'scanner'" />
-          <DashActionCard large :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
+          <DashActionCard v-if="BIOMETRIA" large :icon="I.face" :title="t.asistenciaFacial" :text="tx('Identifica al socio con la cámara', 'Identify the member with the camera')" @click="activeModal = 'facial'" />
         </section>
 
         <DashQuickGrid id="rec-step-quick" :actions="quickActions" role="group" :aria-label="tx('Acciones rápidas', 'Quick actions')" @run="runQuickAction" />
@@ -175,6 +176,9 @@ onUnmounted(() => { if (copyTimer) window.clearTimeout(copyTimer); });
 
 <style scoped>
 .acceso { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 22px); }
+/* Con un solo acceso ocupa todo el ancho, en una franja. */
+.acceso:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.acceso > :deep(:only-child) { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 116px; }
 .turnos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
 .columna { display: flex; flex-direction: column; gap: clamp(16px, 1.6vw, 22px); min-width: 0; }
 .columna > :first-child { flex: 1; }

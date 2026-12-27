@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usarRegion } from '@/utils/region';
 import { esTelefono } from '@/utils/paises';
 import FondoVivo from '@/landing/components/FondoVivo.vue';
 import { ref } from 'vue'
@@ -15,6 +16,7 @@ interface LoginResponse {
   token: string
   token_type: string
   rol: string
+  gimnasio?: { pais?: string; moneda?: string; zona_horaria?: string } | null
   usuario: {
     id: number
     nombre: string
@@ -180,6 +182,7 @@ const handleSubmit = async () => {
     sessionStorage.setItem('auth_token', result.token)
     sessionStorage.setItem('user_role', role)
     sessionStorage.setItem('gym_account', JSON.stringify(sessionUser))
+    usarRegion(result.gimnasio)
     localStorage.removeItem('user_role')
     sessionSaved = true
 

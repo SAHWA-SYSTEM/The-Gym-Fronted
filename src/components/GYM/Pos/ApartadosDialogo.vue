@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { regionActual } from '@/utils/region';
 /**
  * Apartados de socios pendientes de pago en caja: buscar por código o nombre, ver el detalle y cobrarlo en
  * efectivo (con cambio), tarjeta o transferencia, o cancelarlo con motivo usando FfDialogo + FfField + FfButton.
@@ -127,7 +128,7 @@ const venceTexto = (iso: string) => {
   if (Number.isNaN(horas)) return '';
   if (horas <= 0) return tx('Vence hoy', 'Expires today');
   if (horas < 24) return tx(`Vence en ${horas} h`, `Expires in ${horas} h`);
-  return `${tx('Vence el', 'Expires')} ${new Date(String(iso).replace(' ', 'T')).toLocaleDateString(tx('es-MX', 'en-US'), { weekday: 'short', day: 'numeric', month: 'short' })}`;
+  return `${tx('Vence el', 'Expires')} ${new Date(String(iso).replace(' ', 'T')).toLocaleDateString(regionActual(), { weekday: 'short', day: 'numeric', month: 'short' })}`;
 };
 const urgente = (iso: string) => horasPara(iso) < 6;
 const piezas = (a: Apartado) => a.detalle.reduce((s, d) => s + Number(d.Cantidad), 0);

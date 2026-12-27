@@ -14,6 +14,7 @@ import { useMemberShell } from '@/composables/gym/useMemberShell';
 // @ts-ignore: módulo JS sin tipos
 import { borrarSesionLocalMiembro } from '@/components/Member/memberSesion.js';
 import PushPrompt from '@/pwa/PushPrompt.vue';
+import { AVISOS_PUSH } from '@/config/funciones';
 import { useGymBranch, type GymBranch } from '@/composables/gym/useGymBranch';
 import { useMemberNotifications } from '@/composables/gym/useMemberNotifications';
 import { useGymNotifications, type ShellNotification } from '@/composables/gym/useGymNotifications';
@@ -234,6 +235,6 @@ onUnmounted(() => {
     />
 
     <!-- Web Push: sincroniza el dispositivo al entrar o invita a activar notificaciones -->
-    <PushPrompt v-if="nav.features.push" :scope="nav.pushScope" :coach="Boolean(coach)" />
+    <PushPrompt v-if="AVISOS_PUSH && nav.features.push" :scope="nav.pushScope" :coach="Boolean(coach)" />
   </div>
 </template>

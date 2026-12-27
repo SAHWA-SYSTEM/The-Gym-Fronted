@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { simboloMoneda } from '@/utils/region';
 /**
  * Método de pago y efectivo recibido del punto de venta (venta directa y apartados): tres opciones con ícono y,
  * en efectivo, billetes sugeridos y el cambio a entregar. El padre decide si se puede cobrar.
@@ -41,7 +42,7 @@ const OPCIONES: Array<{ id: MetodoPos; es: string; en: string; d: string }> = [
         v-model="recibido"
         type="number"
         inputmode="decimal"
-        prefix="$"
+        :prefix="simboloMoneda()"
         :label="tx('Efectivo recibido', 'Cash received')"
         :min="0"
         :step="0.5"

@@ -7,9 +7,10 @@
  * "…", la etiqueta toma el ancho real de su texto y las imágenes se dibujan conservando su proporción.
  * La vista previa, la descarga (PNG/JPG) y la impresión usan esta misma imagen.
  *
- * Colores: el acento sale del rol (--ff-rol-*), que a su vez usa los tokens del tema; se convierten a rgba
+ * Colores: blanco y negro, igual que el sitio; los tokens se convierten a rgba
  * porque el canvas no entiende color-mix().
  */
+import { regionActual } from '@/utils/region';
 import QRCode from 'qrcode';
 import { aRgba } from './coloresParaCaptura';
 
@@ -165,13 +166,14 @@ export function dibujarImagen(ctx: CanvasRenderingContext2D, img: HTMLImageEleme
 function vigenciaTexto(d: DatosCredencial, idioma: 'es' | 'en'): string {
   if (!d.vigencia) return d.tipo === 'personal' ? (idioma === 'en' ? 'While active' : 'Mientras esté activo') : '—';
   const f = new Date(`${d.vigencia.slice(0, 10)}T12:00:00`);
-  return Number.isNaN(f.getTime()) ? d.vigencia : f.toLocaleDateString(idioma === 'en' ? 'en-US' : 'es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+  return Number.isNaN(f.getTime()) ? d.vigencia : f.toLocaleDateString(regionActual(), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export async function dibujarCredencial(d: DatosCredencial, opciones: { idioma?: 'es' | 'en'; fondo?: string } = {}): Promise<HTMLCanvasElement> {
   const idioma = opciones.idioma || 'es';
   const rol = ROLES[rolDe(d)];
-  const acento = colorDeToken(rol.token, colorDeToken('--ui-primary'));
+  // Negro sobre blanco para todos los puestos: la etiqueta ya dice cuál es y se imprime bien en cualquier equipo.
+  const acento = 'rgba(12,12,12,1)';
   const sobreAcento = 'rgba(255,255,255,1)';
   const tinta = 'rgba(0,0,0,0.87)';
   const tinta2 = 'rgba(0,0,0,0.56)';
