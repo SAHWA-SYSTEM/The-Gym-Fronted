@@ -331,13 +331,15 @@ export const programarBienvenida = (): void => {
  * Se llama en el primer fotograma del splash/logo. Toma el sonido de la sesión, así que el del panel ya no
  * suena después. Respeta silencio, horario silencioso, movimiento reducido e interruptor.
  */
-export const sonarLogo = (opciones: { reducido?: boolean } = {}): void => {
+/** `cuando`: el logo reserva el sonido desde ya, pero suena al cumplirse (cuando la animación arranca de verdad). */
+export const sonarLogo = (opciones: { reducido?: boolean; cuando?: Promise<unknown> } = {}): void => {
   if (typeof window === 'undefined' || logoTomado) return;
   logoTomado = true; // aunque no deba sonar, el panel tampoco suena: la entrada ya ocurrió con el logo
   if ((yaSonoEnSesion() && !marcadaPorPanel) || !debeSonarBienvenida()) return;
   marcarSonada();
   const notas = (opciones.reducido ?? movimientoReducidoActivo()) ? NOTAS_ENTRADA_REDUCIDA : NOTAS_ENTRADA;
-  sonarConRespaldo(notas, 0);
+  if (opciones.cuando) void opciones.cuando.then(() => sonarConRespaldo(notas, 0));
+  else sonarConRespaldo(notas, 0);
 };
 
 /** Solo para pruebas. */

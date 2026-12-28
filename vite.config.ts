@@ -89,7 +89,8 @@ export default defineConfig(({ mode, command }) => ({
       injectManifest: {
         // Solo el "esqueleto" de la app: JS/CSS/HTML ligeros; los chunks pesados lazy (face-api, Sentry,
         // jsPDF, html2canvas, Leaflet, jsQR) y media se descargan bajo demanda para evitar 6+ MB en 1.ª visita.
-        globPatterns: ['**/*.{js,css,html,woff2}'],
+        // Las fotos del comienzo van en la caché: la app abre igual de rápido con mala señal.
+        globPatterns: ['**/*.{js,css,html,woff2}', 'assets/apertura-*.webp'],
         globIgnores: [
           '**/version.json', 'docs/**', 'data/**', 'videos/**', 'images/**', 'models/**',
           'assets/face-api*', 'assets/esm-*', 'assets/jspdf*', 'assets/html2canvas*', 'assets/leaflet*', 'assets/jsQR*',

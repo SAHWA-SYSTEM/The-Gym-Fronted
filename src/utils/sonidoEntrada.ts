@@ -7,11 +7,11 @@
  * reproduce los graves: solo vibra y ensucia lo demás.
  *
  * Sigue la línea de tiempo de SplashScreen.vue:
- *   0.00 s  la nube y el planeta → aire suave (Re4 + La4)
- *   0.33 s  «Hola»               → La4
- *   0.59 s  «Hello»              → Re5
- *   0.85 s  «Olá»                → Fa#5
- *   1.37 s  aparece SAHWA        → acorde Re5 + Fa#5 + La5, que se apaga antes del fundido (3.75 s)
+ *   0.00 s  la nube blanca       → aire suave (Re4 + La4)
+ *   0.35 s  se abre la 1.ª foto  → La4
+ *   0.85 s  se abre la 2.ª foto  → Re5
+ *   1.35 s  se abre la 3.ª foto  → Fa#5
+ *   1.90 s  aparece SAHWA        → acorde Re5 + Fa#5 + La5, que se apaga antes de abrirse la app (3.75 s)
  */
 
 /** f = Hz, t = inicio (s), d = duración (s), v = volumen relativo, tipo de timbre. */
@@ -20,12 +20,12 @@ export type NotaEntrada = { f: number; t: number; d: number; v: number; timbre: 
 export const NOTAS_ENTRADA: NotaEntrada[] = [
   { f: 293.66, t: 0.0, d: 3.3, v: 0.1, timbre: 'aire' },
   { f: 440.0, t: 0.0, d: 3.3, v: 0.08, timbre: 'aire' },
-  { f: 440.0, t: 0.33, d: 1.6, v: 0.4, timbre: 'campana' },
-  { f: 587.33, t: 0.59, d: 1.6, v: 0.44, timbre: 'campana' },
-  { f: 739.99, t: 0.85, d: 1.7, v: 0.46, timbre: 'campana' },
-  { f: 587.33, t: 1.37, d: 2.1, v: 0.38, timbre: 'campana' },
-  { f: 739.99, t: 1.385, d: 2.1, v: 0.26, timbre: 'campana' },
-  { f: 880.0, t: 1.4, d: 2.1, v: 0.46, timbre: 'campana' },
+  { f: 440.0, t: 0.35, d: 1.6, v: 0.4, timbre: 'campana' },
+  { f: 587.33, t: 0.85, d: 1.6, v: 0.44, timbre: 'campana' },
+  { f: 739.99, t: 1.35, d: 1.7, v: 0.46, timbre: 'campana' },
+  { f: 587.33, t: 1.9, d: 1.55, v: 0.38, timbre: 'campana' },
+  { f: 739.99, t: 1.915, d: 1.53, v: 0.26, timbre: 'campana' },
+  { f: 880.0, t: 1.93, d: 1.5, v: 0.46, timbre: 'campana' },
 ];
 
 /** Movimiento reducido: dos notas breves (el splash dura 0.9 s). */
