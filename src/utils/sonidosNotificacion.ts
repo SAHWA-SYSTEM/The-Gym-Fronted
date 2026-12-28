@@ -12,7 +12,7 @@
 // Los tonos se sintetizan con Web Audio a partir de src/data/tonosNotificacion.json, el mismo
 // archivo con el que scripts/generar-tonos.mjs genera los WAV de los canales de Android.
 import catalogo from '@/data/tonosNotificacion.json';
-import { descargarEntrada, FIN_PANEL_S, type VarianteEntrada } from './sonidoEntrada';
+import { prepararEntrada, FIN_PANEL_S, type VarianteEntrada } from './sonidoEntrada';
 
 export type TipoNotificacion = 'payment' | 'membership' | 'client' | 'schedule' | 'system';
 export type ClavePreferencia = 'payments' | 'memberships' | 'clients' | 'schedule' | 'system';
@@ -248,8 +248,7 @@ const tocarEntrada = async (variante: VarianteEntrada, desde?: number): Promise<
   const c = crearContexto();
   if (!c || c.state !== 'running') return false;
   try {
-    // decodeAudioData se queda con los datos que recibe: se le da una copia.
-    const onda = await c.decodeAudioData((await descargarEntrada(variante)).slice(0));
+    const onda = await prepararEntrada(variante);
     const fuente = c.createBufferSource();
     fuente.buffer = onda;
     const volumen = c.createGain();
@@ -342,8 +341,11 @@ export const sonarLogo = (opciones: { reducido?: boolean; cuando?: Promise<unkno
   if ((yaSonoEnSesion() && !marcadaPorPanel) || !debeSonarBienvenida()) return;
   marcarSonada();
   const variante: VarianteEntrada = (opciones.reducido ?? movimientoReducidoActivo()) ? 'breve' : 'logo';
-  // Se descarga mientras la app termina de cargar, para que suene en el primer cuadro.
-  void descargarEntrada(variante).catch(() => undefined);
+  // Se prepara mientras la app termina de cargar, para que suene en el primer cuadro.
+  void prepararEntrada(variante).catch(() => undefined);
+  // Encender el audio también tarda un momento: se hace desde ya.
+  const c = crearContexto();
+  if (c) void asegurarCorriendo(c);
   if (opciones.cuando) void opciones.cuando.then(() => sonarConRespaldo(variante, 0));
   else sonarConRespaldo(variante, 0);
 };

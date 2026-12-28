@@ -11,15 +11,15 @@ const ARCHIVOS: Record<VarianteEntrada, string> = { logo, panel: logo, breve };
 /** Segundo en que se corta el sonido en el panel (antes del soplo de salida). */
 export const FIN_PANEL_S = 3.7;
 
-const datos = new Map<string, Promise<ArrayBuffer>>();
-/** Descarga el sonido una sola vez; si falla, se vuelve a intentar la próxima. */
-export const descargarEntrada = (variante: VarianteEntrada): Promise<ArrayBuffer> => {
+const datos = new Map<string, Promise<AudioBuffer>>();
+/** Descarga y abre el sonido una sola vez (sin esperar permiso para sonar, así entra en el primer cuadro); si falla, se vuelve a intentar la próxima. */
+export const prepararEntrada = (variante: VarianteEntrada): Promise<AudioBuffer> => {
   const url = ARCHIVOS[variante];
   let d = datos.get(url);
   if (!d) {
-    d = fetch(url).then((r) => {
+    d = fetch(url).then(async (r) => {
       if (!r.ok) throw new Error(`sonido ${r.status}`);
-      return r.arrayBuffer();
+      return new OfflineAudioContext(2, 1, 44100).decodeAudioData(await r.arrayBuffer());
     });
     datos.set(url, d);
     d.catch(() => datos.delete(url));

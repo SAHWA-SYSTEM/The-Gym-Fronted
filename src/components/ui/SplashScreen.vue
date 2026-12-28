@@ -97,8 +97,9 @@ onMounted(() => {
     corre.value = true;
     // La nube ya en su lugar final: el lienzo la mide ahí.
     await nextTick();
-    empezar();
     if (lienzo.value && logo.value) detener = animarNubes(lienzo.value, fotos, logo.value, reducido.value);
+    // El sonido arranca en el mismo cuadro que la animación (preparar el lienzo puede tardar un momento).
+    requestAnimationFrame(() => empezar());
     timer = window.setTimeout(() => {
       detener?.();
       visible.value = false;
@@ -196,6 +197,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Esperando a la app: solo la nube quieta en el centro, igual que en index.html. */
 .espera { background: var(--ld-tinta); }
 .espera .nombre, .espera .frase { visibility: hidden; }
+/* Sin animación mientras espera: así todas empiezan a contar cuando arranca el lienzo, y no antes. */
+.espera .marca, .espera .marca * { animation: none !important; }
 .espera .nube { position: absolute; left: 50%; top: 50%; width: min(26vw, 17vh); height: min(26vw, 17vh); margin: 0; transform: translate(-50%, -50%); animation: none; }
 
 @keyframes sp-cae {
