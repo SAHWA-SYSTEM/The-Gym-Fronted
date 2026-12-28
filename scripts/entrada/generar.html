@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Con `npm run dev`, abrir /scripts/entrada/generar.html en Chrome: descarga los .aac que van en src/assets/sonido. -->
+<meta charset="utf-8">
+<title>Sonido de entrada</title>
+<script type="module">
+import { renderizar } from './musica.ts';
+/** AAC con cabecera ADTS: un archivo que decodeAudioData abre en Chrome, Safari, Firefox y Android. */
+const codificar = async (onda) => {
+  const partes = [];
+  const codificador = new AudioEncoder({
+    output: (trozo) => {
+      const n = trozo.byteLength + 7;
+      const d = new Uint8Array(n);
+      // AAC-LC, 44.1 kHz (índice 4), 2 canales.
+      d.set([0xff, 0xf1, (1 << 6) | (4 << 2), (2 << 6) | (n >> 11), (n >> 3) & 0xff, ((n & 7) << 5) | 0x1f, 0xfc]);
+      trozo.copyTo(d.subarray(7));
+      partes.push(d);
+    },
+    error: (e) => { throw e; },
+  });
+  codificador.configure({ codec: 'mp4a.40.2', sampleRate: 44100, numberOfChannels: 2, bitrate: 128000, aac: { format: 'aac' } });
+  for (let i = 0; i < onda.length; i += 1024) {
+    const n = Math.min(1024, onda.length - i);
+    const data = new Float32Array(n * 2);
+    [0, 1].forEach((c) => data.set(onda.getChannelData(c).subarray(i, i + n), c * n));
+    codificador.encode(new AudioData({ format: 'f32-planar', sampleRate: 44100, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / 44100) * 1e6), data }));
+  }
+  await codificador.flush();
+  return new Blob(partes, { type: 'audio/aac' });
+};
+window.archivos = {};
+for (const pieza of ['logo', 'breve']) {
+  const archivo = await codificar(await renderizar(pieza));
+  window.archivos[pieza] = archivo;
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(archivo), download: `entrada-${pieza}.aac`, textContent: `entrada-${pieza}.aac ` });
+  document.body.append(a);
+  if (!navigator.webdriver) a.click();
+}
+document.title = 'listo';
+</script>

@@ -12,7 +12,7 @@
 // Los tonos se sintetizan con Web Audio a partir de src/data/tonosNotificacion.json, el mismo
 // archivo con el que scripts/generar-tonos.mjs genera los WAV de los canales de Android.
 import catalogo from '@/data/tonosNotificacion.json';
-import { FRECUENCIA_MUESTREO, NOTAS_ENTRADA, NOTAS_ENTRADA_REDUCIDA, renderizarEntrada, type NotaEntrada } from './sonidoEntrada';
+import { descargarEntrada, FIN_PANEL_S, type VarianteEntrada } from './sonidoEntrada';
 
 export type TipoNotificacion = 'payment' | 'membership' | 'client' | 'schedule' | 'system';
 export type ClavePreferencia = 'payments' | 'memberships' | 'clients' | 'schedule' | 'system';
@@ -209,7 +209,7 @@ export const previsualizarTono = (id: string): void => {
 };
 
 /* ---------------- Sonido de bienvenida ---------------- */
-// La melodía y el timbre están en sonidoEntrada.ts; aquí se decide cuándo suena.
+// La música está en sonidoEntrada.ts; aquí se decide cuándo suena.
 
 const CLAVE_BIENVENIDA_ACTIVA = 'ff-sonido-bienvenida';
 const CLAVE_BIENVENIDA_SONADA = 'ff-bienvenida-sonada';
@@ -243,23 +243,27 @@ export const reiniciarBienvenida = (): void => {
   try { sessionStorage.removeItem(CLAVE_BIENVENIDA_SONADA); } catch { /* ignorar */ }
 };
 
-const ondas = new Map<NotaEntrada[], AudioBuffer>();
-const tocarEntrada = (notas: NotaEntrada[]): boolean => {
+/** `desde` (performance.now()): si el audio tardó en estar listo, entra ya avanzado para seguir junto con la imagen. */
+const tocarEntrada = async (variante: VarianteEntrada, desde?: number): Promise<boolean> => {
   const c = crearContexto();
   if (!c || c.state !== 'running') return false;
   try {
-    let onda = ondas.get(notas);
-    if (!onda) {
-      const muestras = renderizarEntrada(notas);
-      onda = c.createBuffer(1, muestras.length, FRECUENCIA_MUESTREO);
-      onda.copyToChannel(muestras, 0);
-      ondas.set(notas, onda);
-    }
+    // decodeAudioData se queda con los datos que recibe: se le da una copia.
+    const onda = await c.decodeAudioData((await descargarEntrada(variante)).slice(0));
     const fuente = c.createBufferSource();
     fuente.buffer = onda;
-    fuente.connect(c.destination);
-    fuente.onended = () => { try { fuente.disconnect(); } catch { /* ya liberado */ } };
-    fuente.start();
+    const volumen = c.createGain();
+    fuente.connect(volumen);
+    volumen.connect(c.destination);
+    fuente.onended = () => { try { fuente.disconnect(); volumen.disconnect(); } catch { /* ya liberado */ } };
+    const tarde = desde === undefined ? 0 : (performance.now() - desde) / 1000;
+    fuente.start(0, tarde > 0.03 && tarde < onda.duration ? tarde : 0);
+    if (variante === 'panel') {
+      const fin = c.currentTime + FIN_PANEL_S;
+      volumen.gain.setValueAtTime(1, fin - 0.4);
+      volumen.gain.linearRampToValueAtTime(0, fin);
+      fuente.stop(fin);
+    }
     return true;
   } catch {
     return false;
@@ -273,23 +277,24 @@ let logoTomado = false;
 let marcadaPorPanel = false;
 
 /**
- * Intenta sonar `notas` tras `retrasoMs`; si el autoplay está bloqueado, suena con el primer toque/tecla del
+ * Intenta sonar la entrada tras `retrasoMs`; si el autoplay está bloqueado, suena con el primer toque/tecla del
  * próximo minuto (si las preferencias lo siguen permitiendo). `vigente` permite cancelar antes de sonar.
  */
-const sonarConRespaldo = (notas: NotaEntrada[], retrasoMs: number, vigente: () => boolean = () => true): void => {
+const sonarConRespaldo = (variante: VarianteEntrada, retrasoMs: number, vigente: () => boolean = () => true): void => {
   bienvenidaPendiente = true;
-  const intentar = async (): Promise<boolean> => {
+  const intentar = async (desde?: number): Promise<boolean> => {
     const c = crearContexto();
     if (!c) return true; // sin Web Audio: no hay nada que esperar
     if (c.state !== 'running') {
       // Sin gesto previo el navegador puede rechazarlo (también cubre 'interrupted' en iOS Safari).
       await asegurarCorriendo(c, 350);
     }
-    return tocarEntrada(notas);
+    return tocarEntrada(desde === undefined && variante === 'logo' ? 'panel' : variante, desde);
   };
   const arrancar = () => {
     if (!vigente()) { bienvenidaPendiente = false; return; }
-    void intentar().then((sono) => {
+    // Con el logo, el sonido sigue a la imagen; con un toque posterior suena completo y sin el soplo de salida.
+    void intentar(variante === 'logo' ? performance.now() : undefined).then((sono) => {
       if (sono) { bienvenidaPendiente = false; return; }
       // Autoplay bloqueado: desbloquea y suena con el primer pointerdown/touchstart/tecla del próximo minuto.
       const limite = Date.now() + ESPERA_GESTO_MS;
@@ -323,8 +328,7 @@ export const programarBienvenida = (): void => {
   if (typeof window === 'undefined' || logoTomado || bienvenidaPendiente || yaSonoEnSesion() || !debeSonarBienvenida()) return;
   marcarSonada();
   marcadaPorPanel = true;
-  const notas = movimientoReducidoActivo() ? NOTAS_ENTRADA_REDUCIDA : NOTAS_ENTRADA;
-  sonarConRespaldo(notas, 450, () => !logoTomado);
+  sonarConRespaldo(movimientoReducidoActivo() ? 'breve' : 'panel', 450, () => !logoTomado);
 };
 
 /**
@@ -337,9 +341,11 @@ export const sonarLogo = (opciones: { reducido?: boolean; cuando?: Promise<unkno
   logoTomado = true; // aunque no deba sonar, el panel tampoco suena: la entrada ya ocurrió con el logo
   if ((yaSonoEnSesion() && !marcadaPorPanel) || !debeSonarBienvenida()) return;
   marcarSonada();
-  const notas = (opciones.reducido ?? movimientoReducidoActivo()) ? NOTAS_ENTRADA_REDUCIDA : NOTAS_ENTRADA;
-  if (opciones.cuando) void opciones.cuando.then(() => sonarConRespaldo(notas, 0));
-  else sonarConRespaldo(notas, 0);
+  const variante: VarianteEntrada = (opciones.reducido ?? movimientoReducidoActivo()) ? 'breve' : 'logo';
+  // Se descarga mientras la app termina de cargar, para que suene en el primer cuadro.
+  void descargarEntrada(variante).catch(() => undefined);
+  if (opciones.cuando) void opciones.cuando.then(() => sonarConRespaldo(variante, 0));
+  else sonarConRespaldo(variante, 0);
 };
 
 /** Solo para pruebas. */
@@ -361,7 +367,7 @@ export const probarSonidoEntrada = async (): Promise<ResultadoPrueba> => {
   const c = crearContexto();
   if (!c) return 'sin-audio';
   await asegurarCorriendo(c, 600);
-  return tocarEntrada(NOTAS_ENTRADA) ? 'sono' : 'bloqueado';
+  return (await tocarEntrada('panel')) ? 'sono' : 'bloqueado';
 };
 
 /** Vista previa desde Preferencias (compatibilidad). */

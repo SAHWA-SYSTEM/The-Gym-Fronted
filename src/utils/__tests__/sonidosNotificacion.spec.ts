@@ -78,37 +78,26 @@ describe('sonido de bienvenida', () => {
     expect(m.bienvenidaActiva()).toBe(true);
   });
 
-  it('termina antes del fundido del splash y no se distorsiona', async () => {
-    const { NOTAS_ENTRADA, PICO_ENTRADA, FRECUENCIA_MUESTREO: sr, renderizarEntrada } = await import('@/utils/sonidoEntrada');
-    const onda = renderizarEntrada(NOTAS_ENTRADA);
-    const fin = onda.length / sr;
-    expect(fin).toBeLessThan(3.8); // el fundido empieza a los 3.75 s
-    expect(fin).toBeGreaterThan(2.5);
-    let pico = 0;
-    let salto = 0;
-    onda.forEach((x, i) => { pico = Math.max(pico, Math.abs(x)); if (i) salto = Math.max(salto, Math.abs(x - onda[i - 1]!)); });
-    expect(pico).toBeCloseTo(PICO_ENTRADA, 3);
-    expect(salto).toBeLessThan(0.2); // sin chasquidos
-    expect(Math.abs(onda[0]!)).toBeLessThan(0.001);
-    expect(Math.abs(onda[onda.length - 1]!)).toBeLessThan(0.001);
-    // Rango que la bocina de un celular sí reproduce, sin agudos metálicos.
-    expect(NOTAS_ENTRADA.every((n) => n.f >= 290 && n.f <= 1000)).toBe(true);
+  it('cada golpe cae con su foto y el acorde final con el nombre', async () => {
+    const { GOLPES } = await import('../../../scripts/entrada/musica');
+    const { NOMBRE_S, VENTANAS_S } = await import('@/components/ui/splashTiempos');
+    expect(GOLPES.map((g) => g.t)).toEqual([...VENTANAS_S, NOMBRE_S]);
+    // Lo que canta va en el rango que la bocina de un celular sí reproduce.
+    expect(GOLPES.every((g) => [...g.acorde, g.canto].every((f) => f >= 290 && f <= 1200))).toBe(true);
   });
 
-  it('ofrece una cadencia breve en movimiento reducido que termina antes del splash reducido', async () => {
-    const { NOTAS_ENTRADA_REDUCIDA } = await import('@/utils/sonidoEntrada');
-    const { DURACION_SPLASH_REDUCIDA_MS } = await import('@/components/ui/splashTiempos');
-    const fin = Math.max(...NOTAS_ENTRADA_REDUCIDA.map((n) => n.t + n.d));
-    expect(fin).toBeLessThan(DURACION_SPLASH_REDUCIDA_MS / 1000);
+  it('termina antes de que se quite el comienzo, también con movimiento reducido', async () => {
+    const { DURACION_S, PICO } = await import('../../../scripts/entrada/musica');
+    const { FIN_PANEL_S } = await import('@/utils/sonidoEntrada');
+    const { DURACION_SPLASH_MS, DURACION_SPLASH_REDUCIDA_MS, SALIDA_S } = await import('@/components/ui/splashTiempos');
+    expect(DURACION_S.logo).toBeLessThan(DURACION_SPLASH_MS / 1000);
+    expect(DURACION_S.breve).toBeLessThan(DURACION_SPLASH_REDUCIDA_MS / 1000);
+    expect(FIN_PANEL_S).toBeLessThan(SALIDA_S - 0.25);
+    expect(PICO).toBeLessThanOrEqual(0.7);
   });
 });
 
 describe('sonido del logo de entrada', () => {
-  it('arranca en el primer cuadro del splash', async () => {
-    const { NOTAS_ENTRADA } = await import('@/utils/sonidoEntrada');
-    expect(Math.min(...NOTAS_ENTRADA.map((n) => n.t))).toBe(0);
-  });
-
   it('la prueba de Preferencias informa si no hay Web Audio', async () => {
     const { probarSonidoEntrada } = await import('@/utils/sonidosNotificacion');
     expect(['sin-audio', 'bloqueado', 'sono']).toContain(await probarSonidoEntrada());
