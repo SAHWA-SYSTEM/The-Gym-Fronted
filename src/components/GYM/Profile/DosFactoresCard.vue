@@ -104,7 +104,7 @@ const desactivar = () => ejecutar(async () => {
 </template>
 
 <style scoped>
-.df { display: grid; gap: 12px; }
+.df { display: grid; align-content: start; gap: 12px; }
 .df__cab h2 { margin: 2px 0 4px; font-size: 1.05rem; }
 .df__cab p, .df__respaldo p { margin: 0; font-size: 0.82rem; color: var(--ff-text-3, currentColor); }
 .df__eyebrow { font-size: 0.7rem; letter-spacing: 0.08em; font-weight: 700; color: var(--color-botones, currentColor); }
@@ -114,13 +114,14 @@ const desactivar = () => ejecutar(async () => {
 .df__form { display: grid; gap: 8px; max-width: 320px; }
 .df__form img { border-radius: 12px; background: #fff; padding: 6px; }
 .df__form input {
-  min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ff-border, currentColor);
+  min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ff-border, currentColor);
   background: transparent; color: inherit; font: inherit;
 }
 .df__form code { word-break: break-all; }
 .df__acciones { display: flex; gap: 8px; }
 .df__btn {
-  justify-self: start; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-botones, currentColor);
+  align-self: start;
+  justify-self: start; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--color-botones, currentColor);
   background: var(--color-botones, transparent); color: var(--ff-on-primary, #fff); font: inherit; font-weight: 650; cursor: pointer;
 }
 .df__btn--sec { background: transparent; color: var(--ff-text, currentColor); border-color: var(--ff-border, currentColor); }

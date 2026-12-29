@@ -7,8 +7,10 @@ import FfDialogo from '@/components/ui/FfDialogo.vue';
 import FfField from '@/components/ui/FfField.vue';
 import FfOpciones from '@/components/ui/FfOpciones.vue';
 import FfSelector from '@/components/ui/FfSelector.vue';
+import AdminIcono, { type NombreIcono } from './AdminIcono.vue';
+import AdminMarca from './AdminMarca.vue';
 import { PLANES } from '@/landing/planes';
-import { esPermanente, fecha, nombreEstado, nombreMetodo, nombrePlan, pedir, pesos, vencimiento, type Ficha, type Gym, type Metodo, type Movimiento, type Pago } from './adminApi';
+import { esPermanente, etiqueta, fecha, nombreEstado, nombreMetodo, nombrePlan, pedir, pesos, queda, recordatorio, tonoEstado, vencimiento, type Ficha, type Gym, type Metodo, type Movimiento, type Pago } from './adminApi';
 import { tx } from '@/composables/useUiLang';
 import { ErrorPeticionApi, nuevaClaveIdempotencia } from '@/utils/apiCliente';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -76,14 +78,16 @@ async function guardar() {
   } finally { f.guardando = false; f.clave = ''; }
 }
 
-/** Recordatorio ya escrito: se abre WhatsApp y quien administra decide si lo manda. */
-const recordatorio = computed(() => {
-  const n = g.value.celular?.replace(/\D/g, '');
-  if (!n || g.value.dias === null || !['Activo', 'Vencido'].includes(g.value.estado)) return '';
-  const cuando = fecha(g.value.vigente_hasta);
-  const t = g.value.dias < 0 ? tx(`Hola, ${g.value.propietario}. La mensualidad de SAHWA de ${g.value.nombre} venció el ${cuando}. ¿Te ayudo a renovarla?`, `Hi, ${g.value.propietario}. The SAHWA monthly fee for ${g.value.nombre} expired on ${cuando}. Can I help you renew it?`)
-    : tx(`Hola, ${g.value.propietario}. La mensualidad de SAHWA de ${g.value.nombre} vence el ${cuando}. ¿Te ayudo a renovarla?`, `Hi, ${g.value.propietario}. The SAHWA monthly fee for ${g.value.nombre} expires on ${cuando}. Can I help you renew it?`);
-  return `https://wa.me/${n}?text=${encodeURIComponent(t)}`;
+/** Lo que se puede hacer con la cuenta según cómo está. */
+const acciones = computed(() => {
+  const e = g.value.estado, l: { modo: Modo; icono: NombreIcono; texto: string; peligro?: boolean }[] = [];
+  if (e !== 'Activo' && e !== 'Vencido') l.push({ modo: 'activar', icono: 'activar', texto: e === 'Eliminado' ? tx('Recuperar', 'Restore') : tx('Activar', 'Activate') });
+  if (e === 'Eliminado') return l;
+  l.push({ modo: 'editar', icono: 'editar', texto: tx('Cambiar plan o fecha', 'Change plan or date') });
+  if (e !== 'Pausado') l.push({ modo: 'pausar', icono: 'pausar', texto: tx('Pausar', 'Pause') });
+  if (e !== 'Suspendido') l.push({ modo: 'bloquear', icono: 'bloquear', texto: tx('Bloquear', 'Block'), peligro: true });
+  l.push({ modo: 'eliminar', icono: 'eliminar', texto: tx('Eliminar', 'Delete'), peligro: true });
+  return l;
 });
 const primerVivo = computed(() => pagos.value.find((p) => !p.anulado)?.id);
 const deQueAQue = (m: Movimiento) => Object.entries(m.cambios).map(([k, [a, b]]) => (k === 'estado' ? `${nombreEstado(a ?? '')} → ${nombreEstado(b ?? '')}` : k === 'plan' ? `${nombrePlan(a ?? '')} → ${nombrePlan(b ?? '')}` : `${tx('Vigencia', 'Valid until')}: ${fecha(a)} → ${fecha(b)}`)).join(' · ');
@@ -131,22 +135,23 @@ const motivoDe = (m: string) => (m === 'Pago registrado' ? tx('Pago registrado',
 
     <EstadoVista v-else-if="fallo" estado="error" :detalle="fallo" @reintentar="cargar" />
     <div v-else class="ag">
-      <section class="ag-cobro">
-        <p><strong>{{ nombreEstado(g.estado) }}</strong><span>{{ vencimiento(g) }}<template v-if="g.vigente_hasta"> · {{ fecha(g.vigente_hasta) }}</template></span></p>
-        <p><strong>{{ nombrePlan(g.plan) }}</strong><span>{{ tx('Sucursales', 'Branches') }}: {{ g.sedes }} · {{ tx('Socios', 'Members') }}: {{ g.socios }}</span></p>
+      <section class="ag-cobro" :style="{ '--tono': `var(--ui-${tonoEstado(g)})` }">
+        <AdminMarca :id="g.id" :nombre="g.nombre" />
+        <div><span class="ag-etq">{{ etiqueta(g) }}</span><strong>{{ vencimiento(g) }}</strong><small v-if="g.vigente_hasta">{{ fecha(g.vigente_hasta) }}</small></div>
+        <span class="ag-barra" aria-hidden="true"><i :style="{ '--v': queda(g) }"></i></span>
+        <dl>
+          <div><dt>{{ tx('Plan', 'Plan') }}</dt><dd>{{ nombrePlan(g.plan) }}</dd></div>
+          <div><dt>{{ tx('Sucursales', 'Branches') }}</dt><dd>{{ g.sedes }}</dd></div>
+          <div><dt>{{ tx('Socios', 'Members') }}</dt><dd>{{ g.socios }}</dd></div>
+          <div><dt>{{ tx('Se registró el', 'Signed up on') }}</dt><dd>{{ fecha(g.creado_en) }}</dd></div>
+          <div><dt>{{ tx('Último movimiento', 'Last activity') }}</dt><dd>{{ g.ultimo_uso ? fecha(g.ultimo_uso) : tx('Todavía no la usa.', 'Not used yet.') }}</dd></div>
+        </dl>
       </section>
       <p v-if="g.motivo && !['Activo', 'Vencido'].includes(g.estado)" class="ag-info">{{ tx('Motivo', 'Reason') }}: {{ g.motivo }}</p>
-      <p class="ag-info">{{ tx('Se registró el', 'Signed up on') }} {{ fecha(g.creado_en) }}. {{ g.ultimo_uso ? `${tx('Último movimiento', 'Last activity')}: ${fecha(g.ultimo_uso)}.` : tx('Todavía no la usa.', 'Not used yet.') }}</p>
 
       <div class="ag-acciones">
-        <FfButton v-if="g.estado !== 'Activo' && g.estado !== 'Vencido'" variante="secundario" @click="ir('activar')">{{ g.estado === 'Eliminado' ? tx('Recuperar', 'Restore') : tx('Activar', 'Activate') }}</FfButton>
-        <template v-if="g.estado !== 'Eliminado'">
-          <a v-if="recordatorio" class="ag-wa" :href="recordatorio" target="_blank" rel="noopener noreferrer">{{ tx('Recordar por WhatsApp', 'Remind on WhatsApp') }}</a>
-          <FfButton variante="secundario" @click="ir('editar')">{{ tx('Cambiar plan o fecha', 'Change plan or date') }}</FfButton>
-          <FfButton v-if="g.estado !== 'Pausado'" variante="secundario" @click="ir('pausar')">{{ tx('Pausar', 'Pause') }}</FfButton>
-          <FfButton v-if="g.estado !== 'Suspendido'" variante="secundario" @click="ir('bloquear')">{{ tx('Bloquear', 'Block') }}</FfButton>
-          <FfButton variante="secundario" @click="ir('eliminar')">{{ tx('Eliminar', 'Delete') }}</FfButton>
-        </template>
+        <a v-if="recordatorio(g)" class="wa" :href="recordatorio(g)" target="_blank" rel="noopener noreferrer"><AdminIcono nombre="whatsapp" />{{ tx('Recordar por WhatsApp', 'Remind on WhatsApp') }}</a>
+        <button v-for="a in acciones" :key="a.modo" type="button" :class="{ peligro: a.peligro }" @click="ir(a.modo)"><AdminIcono :nombre="a.icono" />{{ a.texto }}</button>
       </div>
 
       <section>
@@ -185,20 +190,28 @@ const motivoDe = (m: string) => (m === 'Pago registrado' ? tx('Pago registrado',
 .ag h3 { margin: 0; color: var(--ui-title); font-size: 1.05rem; font-weight: 600; }
 .ag section > h3 { margin-bottom: 8px; }
 .ag-info { margin: 0; color: var(--ui-muted); line-height: 1.45; overflow-wrap: anywhere; }
-.ag-dos, .ag-cobro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px; }
-.ag-cobro { align-items: start; }
-.ag-cobro p { display: grid; gap: 2px; margin: 0; }
-.ag-cobro strong { color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
-.ag-cobro span { color: var(--ui-muted); }
-.ag-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
-.ag-wa { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--ui-radius); background: color-mix(in srgb, var(--ui-success) 16%, transparent); color: var(--ui-title); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
-.ag-wa:hover { background: color-mix(in srgb, var(--ui-success) 26%, transparent); }
-.ag-wa:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.ag-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px; }
+.ag-cobro { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 18px; border-radius: var(--ui-radius); background: linear-gradient(120deg, color-mix(in srgb, var(--tono) 20%, transparent), transparent 70%) var(--ui-surface-2); --lado: 68px; }
+.ag-cobro > div { display: grid; justify-items: start; gap: 2px; }
+.ag-cobro strong { margin-top: 4px; color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 1.6rem; font-weight: 600; line-height: 1.15; }
+.ag-cobro small, .ag-cobro dt { color: var(--ui-muted); font-size: 0.85rem; }
+.ag-etq { padding: 4px 11px; border-radius: 999px; background: color-mix(in srgb, var(--tono) 20%, transparent); color: color-mix(in srgb, var(--tono) 72%, var(--ui-title)); font-size: 0.82rem; font-weight: 600; }
+.ag-barra { grid-column: 1 / -1; height: 7px; overflow: hidden; border-radius: 9px; background: color-mix(in srgb, var(--ui-text) 13%, transparent); }
+.ag-barra i { display: block; height: 100%; border-radius: inherit; background: var(--tono); transform: scaleX(var(--v)); transform-origin: left; }
+.ag-cobro dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px 16px; margin: 0; }
+.ag-cobro dd { margin: 2px 0 0; color: var(--ui-title); font-weight: 600; }
+.ag-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.ag-acciones > * { display: grid; align-content: center; justify-items: center; gap: 8px; min-height: 84px; padding: 12px 8px; border: 0; border-radius: var(--ui-radius); background: color-mix(in srgb, var(--ui-text) 7%, transparent); color: var(--ui-title); font: inherit; font-size: 0.88rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--ui-dur) var(--ui-ease); }
+.ag-acciones > *:hover { background: color-mix(in srgb, var(--ui-text) 14%, transparent); }
+.ag-acciones > *:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ag-acciones .wa { background: color-mix(in srgb, var(--ui-success) 15%, transparent); }
+.ag-acciones .wa:hover { background: color-mix(in srgb, var(--ui-success) 26%, transparent); }
+.ag-acciones .wa svg { color: var(--ui-success); } .ag-acciones .peligro svg { color: var(--ui-danger); }
 .ag-error { margin: 0; color: var(--ui-danger); }
 .ag-lista { display: grid; margin: 0; padding: 0; list-style: none; }
 .ag-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--ui-border); color: var(--ui-text); overflow-wrap: anywhere; }
 .ag-lista small { display: block; color: var(--ui-muted); }
 .ag-lista b { color: var(--ui-title); }
 .ag-lista .anulado b { text-decoration: line-through; }
-@media (max-width: 600px) { .ag-dos, .ag-cobro { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .ag-dos { grid-template-columns: minmax(0, 1fr); } .ag-acciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ag-acciones > :last-child:nth-child(odd) { grid-column: 1 / -1; } .ag-cobro { padding: 16px 14px; } .ag-cobro dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

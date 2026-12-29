@@ -27,7 +27,7 @@ async function salir() {
     <header class="adm-cab">
       <img src="@/assets/logo-sahwa.svg" alt="" /><b>SAHWA</b>
       <span>{{ tx('Administración', 'Administration') }}</span>
-      <div><LangSwitch compact /><FfButton variante="secundario" tamano="sm" :cargando="saliendo" @click="salir">{{ tx('Salir', 'Sign out') }}</FfButton></div>
+      <div><LangSwitch compact /><FfButton variante="secundario" class="adm-salir" tamano="sm" :cargando="saliendo" @click="salir">{{ tx('Salir', 'Sign out') }}</FfButton></div>
     </header>
     <main class="db-main"><RouterView /></main>
   </div>
@@ -35,11 +35,11 @@ async function salir() {
 
 <style scoped>
 .adm { min-height: 100dvh; background: var(--ui-bg); }
-.adm-cab { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px clamp(12px, 2.5vw, 32px); border-bottom: 1px solid var(--db-line); background: var(--ui-bg); }
+.adm-cab { position: sticky; top: 0; z-index: var(--ff-z-sticky); display: flex; align-items: center; gap: 14px; padding: calc(10px + env(safe-area-inset-top)) max(clamp(12px, 2.5vw, 32px), env(safe-area-inset-right)) 10px max(clamp(12px, 2.5vw, 32px), env(safe-area-inset-left)); border-bottom: 1px solid var(--db-line); background: var(--ui-bg); }
 .adm-cab img { height: 30px; width: auto; }
 .adm-cab b { margin-left: -6px; color: var(--db-title); font-family: var(--ff-font-heading); font-size: 1.35rem; font-weight: 600; letter-spacing: 0.02em; }
 .adm-cab span { color: var(--db-muted); font-size: 0.95rem; }
 .adm-cab div { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-@media (max-width: 480px) { .adm-cab b { margin-left: -6px; color: var(--db-title); font-family: var(--ff-font-heading); font-size: 1.35rem; font-weight: 600; letter-spacing: 0.02em; }
-.adm-cab span { display: none; } }
+.adm-salir { min-height: 40px; padding-inline: 16px; }
+@media (max-width: 480px) { .adm-cab { gap: 10px; } .adm-cab img { height: 26px; } .adm-cab span { display: none; } }
 </style>
