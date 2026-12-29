@@ -17,7 +17,7 @@ const THEME_COLOR = '#080808'
 // VITE_API_URL queda para `npm run dev` y para el permiso de conexión de _headers.
 
 /**
- * Escribe en dist/_headers la dirección del servidor (y Stripe o Sentry solo si se usan): la página no puede
+ * Escribe en dist/_headers la dirección del servidor (y Sentry solo si se usa): la página no puede
  * hablar con ningún otro sitio. Así no hay que editar el archivo a mano al publicar.
  */
 function permisosDeRed(env: Record<string, string>): Plugin {
@@ -30,12 +30,9 @@ function permisosDeRed(env: Record<string, string>): Plugin {
       const ruta = join(salida, '_headers')
       if (!existsSync(ruta)) return
       const api = env.VITE_API_URL ? new URL(env.VITE_API_URL).origin : ''
-      const stripe = env.VITE_PAGO_EN_LINEA === '1'
       const poner = (t: string, marca: string, v: string) => t.replaceAll(` ${marca}`, v && ` ${v}`)
       let t = readFileSync(ruta, 'utf8')
       t = poner(t, '{servidor}', api)
-      t = poner(t, '{stripe}', stripe ? 'https://js.stripe.com' : '')
-      t = poner(t, '{stripe-marco}', stripe ? 'https://checkout.stripe.com https://js.stripe.com' : '')
       t = poner(t, '{sentry}', env.VITE_SENTRY_DSN ? new URL(env.VITE_SENTRY_DSN).origin : '')
       writeFileSync(ruta, t)
     },

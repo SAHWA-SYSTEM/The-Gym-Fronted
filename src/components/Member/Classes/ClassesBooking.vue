@@ -258,6 +258,8 @@ async function cargarClases(silent = false) {
       myBooking: Boolean(c.myBooking),
       bookingQr: c.bookingQr || null,
       bookingPaid: Boolean(c.bookingPaid),
+      // La pagó aparte: su pase dice «Pagada», no «Incluida en tu plan».
+      bookingCharged: Boolean(c.bookingCharged),
       bookingAttended: Boolean(c.bookingAttended),
       started: Boolean(c.started),
       canFix: Boolean(c.canFix),

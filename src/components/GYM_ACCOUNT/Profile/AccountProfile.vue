@@ -23,6 +23,7 @@ import MiCredencialCard from '@/components/credenciales/MiCredencialCard.vue';
 import { ALL_DAYS, shiftError, type Dia, type Turno } from '@/composables/gym/profile/weeklyShifts';
 // --- MAPA REAQL (Leaflet + OpenStreetMap) ---
 import { useAccountProfileTexto } from '@/composables/gym/profile/useAccountProfileTexto';
+import { apiFetch } from '@/utils/apiCliente';
 import { useSeccionesPerfil } from '@/composables/gym/profile/useSeccionesPerfil';
 import { nombreTitulo } from '@/composables/gym/profile/celularPropietario';
 import { escribirTelefono, esCodigoPostal } from '@/utils/paises';
@@ -101,11 +102,20 @@ const handleLangChange = (e: Event) => {
   }
 };
 // Menú de secciones (useSeccionesPerfil).
-const { sections, activeSection, scrollToSection } = useSeccionesPerfil();
+const cobraEnLinea = ref(false);
+const { sections, activeSection, scrollToSection } = useSeccionesPerfil(cobraEnLinea);
+const irAlAncla = () => { if (route.hash && sections.value.some((x) => `#${x.id}` === route.hash)) nextTick(() => setTimeout(() => scrollToSection(route.hash.slice(1)), 350)); };
+// Mientras SAHWA no tenga activado Stripe, la sección no existe para nadie.
+const revisarCobro = async () => {
+  if (!PAGO_EN_LINEA) return;
+  try { cobraEnLinea.value = (await apiFetch<{ configurado?: boolean }>('/api/gym/stripe/cuenta', { token: tokenFromStorage() })).configurado === true; } catch { return; }
+  if (cobraEnLinea.value && route.hash === '#gym-payments') irAlAncla();
+};
 onMounted(() => {
   window.addEventListener('idioma-changed', handleLangChange as EventListener);
   // Acceso directo desde "Configuración rápida": /GYM_ACCOUNT/profile#gym-payments
-  if (route.hash && sections.some((x) => `#${x.id}` === route.hash)) nextTick(() => setTimeout(() => scrollToSection(route.hash.slice(1)), 350));
+  irAlAncla();
+  void revisarCobro();
   window.addEventListener('sahwa:branch-changed', onBranchChanged);
   void loadProfile();
 });
@@ -559,7 +569,7 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
             </div>
 
             <!-- COBRO CON TARJETA (Stripe Connect) -->
-            <div v-if="PAGO_EN_LINEA" data-seccion="gym-payments" class="perfil-grupo">
+            <div v-if="cobraEnLinea" data-seccion="gym-payments" class="perfil-grupo">
             <StripeCuentaCard :lang="currentLang" :get-token="tokenFromStorage" />
             </div>
 

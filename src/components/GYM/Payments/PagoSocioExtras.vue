@@ -1,5 +1,5 @@
 <script setup>
-import { PAGO_EN_LINEA } from '@/config/funciones';
+import { COBRO_AUTOMATICO } from '@/config/funciones';
 /** Debajo del cobro: últimos pagos del socio y opciones de su membresía (congelar, cobro automático). */
 import { computed } from 'vue';
 import CongelarMembresia from './CongelarMembresia.vue';
@@ -32,7 +32,7 @@ const metodo = m => ({
     </div>
     <div class="px__opciones">
       <h2>{{ txt('Membresía', 'Membership') }}</h2>
-      <CobroAutomaticoCliente v-if="PAGO_EN_LINEA" :inscripcion-id="Number(inscripcion.ID_Inscripto)" @cambio="m => emit('cambio', m)" @error="m => emit('error', m)" />
+      <CobroAutomaticoCliente v-if="COBRO_AUTOMATICO" :inscripcion-id="Number(inscripcion.ID_Inscripto)" @cambio="m => emit('cambio', m)" @error="m => emit('error', m)" />
       <CongelarMembresia :inscripcion-id="Number(inscripcion.ID_Inscripto)" :estado="estado" @cambio="m => emit('cambio', m)" @error="m => emit('error', m)" />
       <p class="px__nada">{{ txt('Sin opciones disponibles para este socio.', 'No options available for this member.') }}</p>
     </div>

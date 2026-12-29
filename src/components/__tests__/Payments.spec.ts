@@ -35,7 +35,7 @@ vi.mock('@/components/GYM_ACCOUNT/HeadingGYM_ACCOUNT.vue', async () => {
   return { __esModule: true, default: { setup: (_: unknown, { slots }: { slots: { default?: () => unknown } }) => () => h('div', slots.default?.() as never) } };
 });
 
-const funciones = vi.hoisted(() => ({ BIOMETRIA: false, PAGO_EN_LINEA: true }));
+const funciones = vi.hoisted(() => ({ BIOMETRIA: false, COBRO_AUTOMATICO: false, PAGO_EN_LINEA: true }));
 vi.mock('@/config/funciones', () => funciones);
 
 import Payments from '@/components/GYM/Payments/Payments.vue';
@@ -101,6 +101,14 @@ describe('Payments con piezas separadas', () => {
     funciones.PAGO_EN_LINEA = false;
     const w = await montar();
     expect(w.findAll('.method-tile')).toHaveLength(3);
+  });
+
+  it('el cobro en línea lo decide el servidor: apagado en SAHWA no aparece', async () => {
+    const antes = respuestas['/api/gym/stripe/cuenta'];
+    respuestas['/api/gym/stripe/cuenta'] = { configurado: false, conectada: false, charges_enabled: false };
+    const w = await montar();
+    expect(w.findAll('.method-tile')).toHaveLength(3);
+    respuestas['/api/gym/stripe/cuenta'] = antes;
   });
 
   it('tarjeta: muestra la caja de Stripe y su cuenta no habilitada', async () => {

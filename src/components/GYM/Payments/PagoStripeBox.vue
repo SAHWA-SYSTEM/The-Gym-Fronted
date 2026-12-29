@@ -52,7 +52,7 @@ const { txt, formatoMoneda } = usePagoTexto(() => props.lang);
     </div>
     <div class="qr-info">
       <span class="qr-state" :class="{ paid: String(estado).startsWith('Pagado') }">
-        <i></i>{{ txt('Estado del pago:', 'Payment status:') }} {{ estado }}
+        <i></i>{{ txt('Estado del pago:', 'Payment status:') }} {{ { Pendiente: txt('Pendiente', 'Pending'), Pagado: txt('Pagado', 'Paid'), Expirado: txt('Vencido', 'Expired'), Fallido: txt('Rechazado', 'Declined') }[estado] || estado }}
       </span>
       <div class="qr-amount-block">
         <span class="qr-amount-label">{{ txt('MONTO A COBRAR', 'AMOUNT DUE') }}</span>

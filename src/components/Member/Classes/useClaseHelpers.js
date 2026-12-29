@@ -18,7 +18,6 @@ export function useClaseHelpers(pagoEnLinea = ref(false)) {
     pilates: '#14b8a6', zumba: '#ec4899'
   };
   const catColor = cat => categoryColors[cat] || 'var(--color-highlight, #d4d4d4)';
-  const MINIMO_EN_LINEA = 10; // MXN; el backend valida lo mismo
   const locale = computed(() => regionActual());
   const shortDate = iso => parseIso(iso).toLocaleDateString(locale.value, { weekday: 'short', day: 'numeric', month: 'short' });
   const translateLevel = level => ({ Principiante: t.value.levelBeginner, Intermedio: t.value.levelIntermediate, Avanzado: t.value.levelAdvanced }[level] || level);
@@ -43,10 +42,10 @@ export function useClaseHelpers(pagoEnLinea = ref(false)) {
   };
   const accessTone = cls => (cls.included ? 'ok' : 'warn');
   const accessHint = cls => (cls.included ? t.value.accessIncluded : (canPayOnline(cls) ? t.value.accessPaid : t.value.accessDesk));
-  const canPayOnline = cls => pagoEnLinea.value && !cls.included && payFee(cls) >= MINIMO_EN_LINEA;
+  const canPayOnline = cls => pagoEnLinea.value && !cls.included && payFee(cls) > 0;
   // Estado del boleto: incluida, pagada o pendiente de pago en recepción.
   const ticketTone = cls => (cls.included || cls.bookingPaid || payFee(cls) <= 0 ? 'ok' : 'warn');
-  const ticketStatus = cls => (cls.bookingPaid && !cls.included ? t.value.paidTicket : cls.included ? t.value.included : payFee(cls) > 0 ? `${t.value.payAtDesk} · ${money(payFee(cls))}` : t.value.freeTicket);
+  const ticketStatus = cls => (cls.bookingCharged || (cls.bookingPaid && !cls.included) ? t.value.paidTicket : cls.included ? t.value.included : payFee(cls) > 0 ? `${t.value.payAtDesk} · ${money(payFee(cls))}` : t.value.freeTicket);
   const occupiedCount = cls => Number(cls.booked || 0);
   const spotsLeft = cls => Math.max(0, Number(cls.capacity || 0) - occupiedCount(cls));
   const occupancyPct = cls => (cls.capacity ? Math.min(100, Math.round(occupiedCount(cls) / cls.capacity * 100)) : 0);
@@ -89,7 +88,7 @@ export function useClaseHelpers(pagoEnLinea = ref(false)) {
 
   return {
     lang, t,
-    catColor, MINIMO_EN_LINEA, locale, shortDate, translateLevel, money,
+    catColor, locale, shortDate, translateLevel, money,
     passesText, payFee, priceLabel, accessTone, accessHint, canPayOnline,
     ticketTone, ticketStatus, occupiedCount, spotsLeft, occupancyPct, occLevel,
     bookLabel, terminada, canBook, canCancel, endTime, kindLabel, emptyImage,

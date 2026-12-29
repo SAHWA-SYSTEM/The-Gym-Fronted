@@ -303,11 +303,13 @@ const folioResumen = computed(() => {
   if (folioAutomatico.value) return txt('Al confirmar', 'On confirmation');
   return '—';
 });
+// Solo si SAHWA ya cobra en línea; al personal, solo si además el gimnasio conectó su cuenta.
+const cobraEnLinea = computed(() => PAGO_EN_LINEA && Boolean(stripeCuenta.value) && stripeCuenta.value.configurado !== false && (stripeCuenta.value.conectada !== false || esPropietario.value));
 const metodosPago = computed(() => [
   { value: 'Efectivo', label: t('cashOption'), hint: txt('Calcula el cambio', 'Calculates change'), icon: 'cash' },
   { value: 'Tarjeta terminal', label: txt('Tarjeta / Terminal', 'Card / Terminal'), hint: txt('No. de autorización', 'Authorization no.'), icon: 'card' },
   { value: 'Transferencia', label: t('transferOption'), hint: txt('Requiere folio', 'Reference required'), icon: 'transfer' },
-  ...(PAGO_EN_LINEA ? [{ value: 'Tarjeta', label: txt('Cobro en línea', 'Online payment'), hint: txt('QR / enlace de Stripe', 'Stripe QR / link'), icon: 'online' }] : [])
+  ...(cobraEnLinea.value ? [{ value: 'Tarjeta', label: txt('Cobro en línea', 'Online payment'), hint: txt('QR / enlace de Stripe', 'Stripe QR / link'), icon: 'online' }] : [])
 ]);
 
 /* =========================================================
@@ -824,7 +826,7 @@ const consultarEstadoStripe = async (silent = false) => {
       acompanantes.value = [];
       ofertaSeleccionada.value = null;
       operacionId.value = nuevaOperacionId();
-      toastRef.value?.notify(txt('Pago confirmado. Folio y recibo disponibles.', 'Payment confirmed. Receipt ready.'), 'success');
+      toastRef.value?.notify(data.por_revisar ? txt('El pago entró, pero no se pudo aplicar solo. Quedó como saldo a favor: revísalo.', 'The payment went through but could not be applied. It was kept as credit: please review it.') : txt('Pago confirmado. Folio y recibo disponibles.', 'Payment confirmed. Receipt ready.'), data.por_revisar ? 'warning' : 'success');
     } else if (['Fallido', 'Cancelado', 'Expirado'].includes(data.estado)) {
       detenerStripe();
       toastRef.value?.notify(txt('El pago no se completó.', 'Payment was not completed.'), 'error');

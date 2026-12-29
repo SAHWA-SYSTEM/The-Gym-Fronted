@@ -32,5 +32,6 @@ const { t, shortDate, endTime, money, payFee, canPayOnline } = useClaseHelpers(t
 .cp { display: grid; gap: 16px; }
 .cp p { margin: 0; line-height: 1.55; }
 .cp-monto { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.cp-monto span::first-letter { text-transform: uppercase; }
 .cp-monto strong { color: var(--ui-title); font-family: var(--ff-font-heading); font-size: 1.8rem; font-weight: 600; }
 </style>

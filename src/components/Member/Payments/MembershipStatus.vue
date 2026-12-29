@@ -1,5 +1,5 @@
 <script setup>
-import { PAGO_EN_LINEA } from '@/config/funciones';
+import { COBRO_AUTOMATICO, PAGO_EN_LINEA } from '@/config/funciones';
 import { monedaActual, regionActual } from '@/utils/region';
 // Membresía y pagos del socio: estado, desglose del plan, adeudo, pago en línea (Stripe Checkout sobre la cuenta
 // del gimnasio) y la alternativa de pagar en recepción. Los montos siempre los calcula el backend.
@@ -100,7 +100,7 @@ async function verificarPago(session, intento = 0) {
   try {
     const r = await solicitudMiembro(`/api/member/pagos/checkout/${encodeURIComponent(session)}/estado`);
     if (r.estado === 'pagado') {
-      resultado.value = { tipo: 'pagado', monto: r.monto, folio: r.folio, vence: r.membresia?.fecha_vencimiento };
+      resultado.value = { tipo: 'pagado', monto: r.monto, folio: r.folio, vence: r.por_revisar ? null : r.membresia?.fecha_vencimiento, porRevisar: Boolean(r.por_revisar) };
       sessionStorage.removeItem('member_checkout_session');
       await cargar(true);
       return;
@@ -157,7 +157,7 @@ const metodoTexto = (mt) => ({ Stripe: tx('Tarjeta en línea', 'Online card'), E
       <div>
         <strong v-if="resultado.tipo === 'pagado'">{{ tx('Pago recibido', 'Payment received') }}: {{ dinero(resultado.monto) }}</strong>
         <strong v-else>{{ { verificando: tx('Confirmando tu pago…', 'Confirming your payment…'), cancelado: tx('Pago cancelado', 'Payment cancelled'), expirado: tx('La sesión de pago expiró', 'The payment session expired') }[resultado.tipo] || tx('Tu pago está en proceso', 'Your payment is processing') }}</strong>
-        <p v-if="resultado.tipo === 'pagado'">{{ tx('Folio', 'Reference') }} {{ resultado.folio || '—' }}<template v-if="resultado.vence">. {{ tx('Nuevo corte', 'New cut-off') }}: {{ fecha(resultado.vence) }}</template></p>
+        <p v-if="resultado.tipo === 'pagado'">{{ tx('Folio', 'Reference') }} {{ resultado.folio || '—' }}<template v-if="resultado.vence">. {{ tx('Nuevo corte', 'New cut-off') }}: {{ fecha(resultado.vence) }}</template><template v-if="resultado.porRevisar">. {{ tx('Tu gimnasio lo revisará para aplicarlo a tu membresía.', 'Your gym will review it and apply it to your membership.') }}</template></p>
         <p v-else-if="resultado.tipo === 'cancelado'">{{ tx('No se hizo ningún cargo. Puedes intentarlo de nuevo cuando quieras.', 'No charge was made. You can try again anytime.') }}</p>
         <p v-else-if="resultado.tipo === 'expirado'">{{ tx('No se hizo ningún cargo. Inicia el pago otra vez.', 'No charge was made. Start the payment again.') }}</p>
         <p v-else-if="resultado.tipo === 'pendiente'">{{ tx('Stripe aún no confirma el cobro. Se verá aquí en unos minutos.', 'Stripe has not confirmed yet. It will show up here in a few minutes.') }}</p>
@@ -185,7 +185,7 @@ const metodoTexto = (mt) => ({ Stripe: tx('Tarjeta en línea', 'Online card'), E
 
       <div class="mp-fila">
         <div class="mp-7 me-col">
-          <section v-if="PAGO_EN_LINEA" id="tutorial-payment-plans" class="mp-panel">
+          <section v-if="PAGO_EN_LINEA && (pagoLinea.disponible || pagoLinea.motivo)" id="tutorial-payment-plans" class="mp-panel">
             <header class="mp-cab"><div><h2>{{ tx('Pagar en línea', 'Pay online') }}</h2><p>{{ tx('Con tarjeta de crédito o débito', 'With a credit or debit card') }}</p></div></header>
             <article v-for="o in pagoLinea.opciones || []" :key="o.concepto" class="me-opcion">
               <div><strong>{{ o.concepto === 'pendiente' ? tx('Saldo pendiente', 'Balance due') : tx('Siguiente periodo por adelantado', 'Next period in advance') }}</strong><small>{{ o.concepto === 'pendiente' ? tx('Cubre membresía y recargos actuales.', 'Covers current membership and late fees.') : tx('Tu fecha de corte se recorre un periodo.', 'Your cut-off moves one period ahead.') }}</small></div>
@@ -226,7 +226,7 @@ const metodoTexto = (mt) => ({ Stripe: tx('Tarjeta en línea', 'Online card'), E
               <li class="me-par"><span>{{ tx('Socio desde', 'Member since') }}</span><b>{{ fecha(m.fecha_inscripcion) }}</b></li>
             </ul>
           </section>
-          <CobroAutomaticoCard v-if="PAGO_EN_LINEA" :lang="lang" @notify="notify" @changed="cargar(true)" />
+          <CobroAutomaticoCard v-if="COBRO_AUTOMATICO" :lang="lang" @notify="notify" @changed="cargar(true)" />
           <section class="mp-panel">
             <header class="mp-cab"><h2>{{ tx('Pagar en recepción', 'Pay at the front desk') }}</h2></header>
             <p class="mp-sub">{{ tx('Di tu nombre en recepción y tu membresía se actualiza al momento.', 'Give your name at the front desk and your membership updates right away.') }}</p>

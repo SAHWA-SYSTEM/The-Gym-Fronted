@@ -51,7 +51,7 @@
           <strong>{{ formatoMoneda(stripeQR.monto) }} <small>{{ monedaActual() }}</small></strong>
         </div>
         <span class="state-pill" :class="{ paid: String(stripeEstado).startsWith('Pagado') }">
-          <i></i>{{ txt('Estado del pago:', 'Payment status:') }} {{ stripeEstado }}
+          <i></i>{{ txt('Estado del pago:', 'Payment status:') }} {{ { Pendiente: txt('Pendiente', 'Pending'), Pagado: txt('Pagado', 'Paid'), Expirado: txt('Vencido', 'Expired'), Fallido: txt('Rechazado', 'Declined') }[stripeEstado] || stripeEstado }}
         </span>
         <div class="dialog-actions">
           <button type="button" class="btn btn-primary" @click="consultarEstadoStripe(false)">
@@ -630,11 +630,12 @@ const periodos = computed(() => [
 ]);
 const periodoIndex = computed(() => Math.max(0, periodos.value.findIndex((p) => p.key === form.tipoMembresia)));
 const periodoLabel = computed(() => periodos.value[periodoIndex.value]?.label || '');
+const cobraEnLinea = computed(() => PAGO_EN_LINEA && Boolean(stripeCuenta.value) && stripeCuenta.value.configurado !== false && (stripeCuenta.value.conectada !== false || esPropietario.value));
 const metodos = computed(() => [
   { value: 'Efectivo', label: txt('Efectivo', 'Cash'), hint: txt('Folio automático', 'Automatic reference'), icon: 'bi-cash-coin' },
   { value: 'Transferencia', label: txt('Transferencia', 'Bank transfer'), hint: txt('Requiere folio', 'Reference required'), icon: 'bi-bank' },
   { value: 'Tarjeta terminal', label: txt('Tarjeta / Terminal', 'Card / Terminal'), hint: txt('No. de autorización', 'Authorization no.'), icon: 'bi-credit-card' },
-  ...(PAGO_EN_LINEA ? [{ value: 'Tarjeta', label: txt('Tarjeta', 'Card'), hint: txt('QR de Stripe', 'Stripe QR'), icon: 'bi-credit-card-2-front' }] : [])
+  ...(cobraEnLinea.value ? [{ value: 'Tarjeta', label: txt('Tarjeta', 'Card'), hint: txt('QR de Stripe', 'Stripe QR'), icon: 'bi-credit-card-2-front' }] : [])
 ]);
 const folioAutomatico = computed(() => metodoPagoRegistro.value === 'Efectivo' || metodoPagoRegistro.value === 'Tarjeta');
 const usaStripe = computed(() => metodoPagoRegistro.value === 'Tarjeta');
@@ -1146,6 +1147,7 @@ onMounted(() => {
   window.addEventListener('sahwa:branch-changed', cargarTarifas);
   document.addEventListener('click', cerrarSelectsAlClickFuera);
   void cargarTarifas();
+  if (PAGO_EN_LINEA) void consultarStripeCuenta();
 });
 onUnmounted(() => {
   window.removeEventListener('idioma-changed', handleLangChange);
