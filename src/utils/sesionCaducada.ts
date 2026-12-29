@@ -25,6 +25,9 @@ const CLAVES_SESION = [
 /** Marca que lee Login.vue para avisar por qué se volvió al login. */
 export const CLAVE_AVISO_SESION_EXPIRADA = 'ff_sesion_expirada'
 
+/** El gimnasio está vencido, en pausa o bloqueado (423): lo atiende components/CuentaInactiva.vue. */
+export const EVENTO_CUENTA_INACTIVA = 'sahwa:cuenta-inactiva'
+
 let instalado = false
 let redirigiendo = false
 let redirigir: (destino: string) => void = (destino) => window.location.assign(destino)
@@ -91,6 +94,7 @@ export function instalarManejoSesionCaducada(opciones: { redirigir?: (destino: s
       const vigente = sinBearer(sessionStorage.getItem('auth_token'))
       if (enviado && vigente && enviado === vigente && esApiProtegida(urlDe(input))) cerrarSesionLocal()
     }
+    if (respuesta.status === 423 && esApiProtegida(urlDe(input))) window.dispatchEvent(new Event(EVENTO_CUENTA_INACTIVA))
     return respuesta
   }
 }

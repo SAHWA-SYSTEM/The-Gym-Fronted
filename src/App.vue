@@ -9,6 +9,7 @@
   <HelpButtonMember v-if="helpArea === 'member'" />
   <AsistenteFlotante v-if="helpArea" />
   <OnboardingTour v-if="helpArea" />
+  <CuentaInactiva />
   <Teleport to="body"><transition name="fade">
     <div v-if="mostrarAvisoInactividad" class="inactivity-overlay ff-lock">
       <div class="ambient ambient-a"></div>
@@ -98,6 +99,7 @@ import SplashScreen from '@/components/ui/SplashScreen.vue';
 import InstallGuideModal from '@/pwa/InstallGuideModal.vue';
 import NuevaVersionAviso from '@/pwa/NuevaVersionAviso.vue';
 import ActualizarAppAviso from '@/native/ActualizarAppAviso.vue';
+import CuentaInactiva from '@/components/CuentaInactiva.vue';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
 import { VERSION_KEY, versionPendiente, marcarVersionPendiente, aplicarNuevaVersion } from '@/pwa/nuevaVersion';
 import { cerrarSesionEnServidor } from '@/composables/useWebPush';

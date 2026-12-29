@@ -64,6 +64,18 @@ describe('sesionCaducada', () => {
     expect(redirigir).not.toHaveBeenCalled();
   });
 
+  it('avisa cuando el gimnasio está vencido, en pausa o bloqueado (423) sin cerrar la sesión', async () => {
+    const { redirigir, modulo } = await preparar(423), aviso = vi.fn();
+    window.addEventListener(modulo.EVENTO_CUENTA_INACTIVA, aviso);
+    await window.fetch(`${API}/api/gym/clientes`, conToken('vigente'));
+    await window.fetch(`${API}/api/auth/login`, { method: 'POST' });
+    window.removeEventListener(modulo.EVENTO_CUENTA_INACTIVA, aviso);
+
+    expect(aviso).toHaveBeenCalledTimes(1);
+    expect(redirigir).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('auth_token')).toBe('vigente');
+  });
+
   it('no hace nada con respuestas que no son 401', async () => {
     const { redirigir } = await preparar(403);
     await window.fetch(`${API}/api/gym/precios`, conToken('vigente'));

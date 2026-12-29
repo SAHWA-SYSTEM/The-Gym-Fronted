@@ -154,6 +154,7 @@
   --ff-z-panel: 2800;
   --ff-z-dialog: 4000;
   --ff-z-toast: 6000;
+  --ff-z-bloqueo: 10500; /* cuenta del gimnasio sin acceso: tapa el panel */
   --ff-z-guia: 11000; /* Fito mientras ayuda a llenar una ventana: encima de cualquier modal */
 
   /* Espacio libre que un elemento fijo debe dejar abajo en móvil.
