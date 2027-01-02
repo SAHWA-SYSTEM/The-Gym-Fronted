@@ -115,10 +115,10 @@ async function guardar() {
 
       <div class="alta__grupo">
         <span class="alta__etq">{{ tx('Categoría', 'Category') }}</span>
-        <div class="alta__cats">
+        <div class="alta__cats" data-fito="opciones" :data-etiqueta="tx('Categoría', 'Category')">
           <button v-for="c in CATEGORIAS_RAPIDAS" :key="c.prefijo" type="button" :class="{ on: form.Categoria === tx(c.es, c.en) }" @click="form.Categoria = tx(c.es, c.en)">{{ tx(c.es, c.en) }}</button>
         </div>
-        <FfField v-model="form.Categoria" :maxlength="60" :placeholder="tx('U otra categoría…', 'Or another category…')" />
+        <FfField v-model="form.Categoria" :maxlength="60" :aria-label="tx('Otra categoría', 'Other category')" :placeholder="tx('U otra categoría…', 'Or another category…')" />
       </div>
 
       <div class="alta__sku">

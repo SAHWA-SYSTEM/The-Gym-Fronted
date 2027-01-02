@@ -3,7 +3,7 @@ import { textoSeguro } from '@/utils/erroresApi';
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { tx } from '@/composables/useUiLang';
-import { BIOMETRIA } from '@/config/funciones';
+import { PASSKEYS } from '@/config/funciones';
 import { esTelefono } from '@/utils/paises';
 import { firmarConPasskey, mensajeErrorPasskey, passkeysSoportadas } from '@/utils/passkeys';
 
@@ -144,7 +144,7 @@ const mostrarResultado = async (res: Response, data: any) => {
 /** Si el socio tiene passkeys y el navegador las admite, le ofrece confirmar con su huella; si no, registra directo. */
 const elegirMetodo = async (token: string) => {
   tokenSesion.value = token;
-  if (BIOMETRIA && passkeysSoportadas()) {
+  if (PASSKEYS && passkeysSoportadas()) {
     try {
       const res = await fetch(`${API}/api/passkeys`, { headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
       const data = await res.json().catch(() => ({}));

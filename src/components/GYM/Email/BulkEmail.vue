@@ -50,7 +50,7 @@
               <span v-if="recipientCount > 0" class="section-count">{{ recipientCount }}</span>
             </div>
 
-            <div v-if="groupsLoading || recipientGroups.length" class="rcpt-groups">
+            <div v-if="groupsLoading || recipientGroups.length" class="rcpt-groups" data-fito="opciones" :data-etiqueta="t('recipients')">
               <span class="templates-label">{{ t('quickSelect') }}</span>
               <span v-if="groupsLoading" class="rcpt-groups-loading">{{ t('loadingClients') }}</span>
               <button
@@ -62,7 +62,7 @@
                 :title="t('addGroup')"
                 @click="addGroup(g)"
               >
-                <span>{{ g.label }}</span>
+                <span class="opt-name">{{ g.label }}</span>
                 <b>{{ g.emails.length }}</b>
               </button>
             </div>
@@ -79,6 +79,7 @@
 
               <input
                 id="mc-recipient-input"
+                :data-valor="recipientCount || undefined"
                 ref="draftInput"
                 v-model="recipientDraft"
                 class="rcpt-input"
@@ -176,6 +177,7 @@
                 contenteditable="true"
                 role="textbox"
                 aria-multiline="true"
+                :aria-label="t('message')"
                 :data-placeholder="t('editorPlaceholder')"
                 @input="syncMessage"
                 @paste="handlePaste"

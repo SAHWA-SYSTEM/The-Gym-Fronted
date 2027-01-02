@@ -338,10 +338,8 @@
 <script setup>
 import { dinero, regionActual, zonaActual, ahoraLocal } from '@/utils/region';
 import { traducir } from '@/i18n/traducir';
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, defineAsyncComponent, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import MascotaViva from '@/components/mascota/MascotaViva.vue';
-import RankingMascotas from '@/components/mascota/RankingMascotas.vue';
 import MiOpinion from './MiOpinion.vue';
 import { generoDe } from '@/components/mascota/catalogo';
 import { useGuardarApariencia } from '@/components/mascota/guardarApariencia';
@@ -350,7 +348,10 @@ import FfSelector from '@/components/ui/FfSelector.vue';
 import FfAlert from '@/components/ui/FfAlert.vue';
 import FfButton from '@/components/ui/FfButton.vue';
 import { construirCalendarioMes } from '@/utils/calendarioAsistencia';
-import { solicitudMiembro } from './memberSesion.js';
+import { dashboardMiembro, solicitudMiembro } from './memberSesion.js';
+
+const MascotaViva = defineAsyncComponent(() => import('@/components/mascota/MascotaViva.vue'));
+const RankingMascotas = defineAsyncComponent(() => import('@/components/mascota/RankingMascotas.vue'));
 
 const router = useRouter();
 const go = (path) => router.push(path);
@@ -483,7 +484,8 @@ const cargarDashboardMiembro = async (id = null) => {
   try {
     const query = id ? `?inscripcion_id=${encodeURIComponent(id)}` : '';
     // solicitudMiembro agrega token y X-Sede-Id, y si el token caducó (401) regresa al login.
-    const data = await solicitudMiembro(`/api/member/dashboard${query}`);
+    // Sin inscripción elegida es la misma consulta que hace la cabecera: se comparte.
+    const data = await (id ? solicitudMiembro(`/api/member/dashboard${query}`) : dashboardMiembro());
 
     const c = data.cliente || {}, g = data.gimnasio || {}, m = data.membresia || {}, a = data.asistencia || {};
     if (c.id || c.ID_Cliente) clienteId.value = String(c.id || c.ID_Cliente);
@@ -1120,7 +1122,7 @@ button.link-btn:not(#ff) {
 .streak-dot { width: 9px; height: 9px; flex: none; color: var(--amber); background: currentColor; border-radius: 50%; animation: pulse-dot 2s ease-out infinite; }
 .streak-dot.active { color: var(--m-green); }
 .streak-dot.rest { color: color-mix(in srgb, var(--m-neutral) 65%, #fff); animation: none; }
-.pet { flex: 1; min-height: 0; padding: 8px 0; display: flex; flex-direction: column; justify-content: center; }
+.pet { flex: 1; min-height: clamp(300px, 46vh, 400px); padding: 8px 0; display: flex; flex-direction: column; justify-content: center; }
 
 .account-body { margin-bottom: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 26px; }
 

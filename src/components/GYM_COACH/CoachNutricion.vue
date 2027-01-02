@@ -56,7 +56,7 @@ const guardar = async () => {
     <form id="nt-form" class="coach nt" @submit.prevent="guardar">
       <div class="nt-col">
         <fieldset><legend>{{ tr('Objetivo') }}</legend>
-          <div class="c-chips"><button v-for="(l, k) in OBJETIVOS" :key="k" type="button" class="c-chip" :class="{ on: f.objetivo === k }" :aria-pressed="f.objetivo === k" @click="f.objetivo = k">{{ l }}</button></div>
+          <div class="c-chips" role="group" :aria-label="tr('Objetivo')"><button v-for="(l, k) in OBJETIVOS" :key="k" type="button" class="c-chip" :class="{ on: f.objetivo === k }" :aria-pressed="f.objetivo === k" @click="f.objetivo = k">{{ l }}</button></div>
         </fieldset>
         <div class="c-label">{{ tr('Tipo de alimentación') }}
           <FfSelector v-model="f.estilo" :opciones="opcionesDe(ESTILOS)" :etiqueta="tr('Tipo de alimentación')" />

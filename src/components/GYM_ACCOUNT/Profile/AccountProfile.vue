@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ejemploTelefono } from '@/utils/region';
-import { BIOMETRIA, PAGO_EN_LINEA } from '@/config/funciones';
+import { PASSKEYS, PAGO_EN_LINEA } from '@/config/funciones';
 import { tx } from '@/composables/useUiLang';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
 import { textoSeguro } from '@/utils/erroresApi';
@@ -582,7 +582,7 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
             <div data-seccion="gym-security" class="perfil-grupo">
             <PerfilSeguridadSection :form="form" :lang="currentLang" :v="v" :correo-cambia="form.email.trim().toLowerCase() !== originalEmail.trim().toLowerCase()" />
             <DosFactoresCard />
-            <PasskeysPanel v-if="BIOMETRIA" />
+            <PasskeysPanel v-if="PASSKEYS" />
             <MiCredencialCard endpoint="/api/gym/mi-credencial" />
             </div>
 

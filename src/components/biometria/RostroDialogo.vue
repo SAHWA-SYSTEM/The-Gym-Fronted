@@ -12,11 +12,13 @@ import FfDialogo from '@/components/ui/FfDialogo.vue';
 import FfButton from '@/components/ui/FfButton.vue';
 import FfAlert from '@/components/ui/FfAlert.vue';
 import EstadoVista from '@/components/ui/EstadoVista.vue';
+import BotonCamara from '@/components/ui/BotonCamara.vue';
+import { useCamara } from '@/composables/useCamara';
 import { apiFetch } from '@/utils/apiCliente';
 import { invalidarCompartido, obtenerCompartido } from '@/utils/peticionCompartida';
 import { getGymToken } from '@/utils/gymSession';
 import { textoSeguro } from '@/utils/erroresApi';
-import { camaraDisponible, cargarMotorRostro, distancia, leerRostro, miniatura, promediarDescriptores, TEXTO_MOTIVO } from '@/utils/rostro';
+import { brilloVideo, camaraDisponible, cargarMotorRostro, distancia, leerRostro, miniatura, promediarDescriptores, textoMotivo } from '@/utils/rostro';
 import { tx } from '@/composables/useUiLang';
 
 const props = withDefaults(defineProps<{
@@ -34,6 +36,8 @@ const emit = defineEmits<{ cerrar: []; cambio: [registrado: boolean] }>();
 
 type Estado = { disponible: boolean; registrado: boolean; consentimiento_en: string | null; modelo_vigente?: boolean | null };
 const TOMAS = 3;
+/** Lecturas seguidas sin rostro tras las que se revisa si la imagen llega negra. */
+const SIN_ROSTRO = 4;
 
 const estado = ref<Estado | null>(null);
 const cargando = ref(true);
@@ -49,8 +53,10 @@ const progreso = ref(0);
 const ocupado = ref(false);
 const confirmarBorrado = ref(false);
 const video = ref<HTMLVideoElement | null>(null);
-let stream: MediaStream | null = null;
-let vivo = true;
+const { espejo, hayOtra, cambiando, abrir, cambiar, cerrar: detenerCamara } = useCamara(video);
+const preparando = ref(false);
+/* Cada captura lleva su turno: cancelar, cerrar o repetir invalida la anterior aunque siga leyendo un cuadro. */
+let turno = 0;
 
 const hayCamara = camaraDisponible();
 const fechaConsentimiento = computed(() => {
@@ -70,39 +76,44 @@ const cargar = async () => {
   }
 };
 
-const detenerCamara = () => {
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = null;
-};
-
 const esperar = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
+const cancelarCaptura = () => {
+  turno++;
+  detenerCamara();
+  fase.value = 'resumen';
+};
+
 const iniciarCaptura = async () => {
+  const mio = ++turno;
+  const sigue = () => mio === turno;
   error.value = '';
   exito.value = '';
   fase.value = 'captura';
   progreso.value = 0;
-  ocupado.value = true;
+  preparando.value = true;
   guia.value = tx('Preparando cámara y modelo…', 'Getting camera and model ready…');
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false });
-    if (!vivo) return detenerCamara();
-    if (video.value) {
-      video.value.srcObject = stream;
-      await video.value.play().catch(() => {});
-    }
+    if (!(await abrir('user', 'rostro')) && !sigue()) return;
     await cargarMotorRostro();
+    if (!sigue()) return;
+    preparando.value = false;
+    let sinRostro = 0;
     const tomas: number[][] = [];
     const calidades: number[] = [];
     let intentos = 0;
     guia.value = tx('Centra el rostro en el óvalo, con luz de frente.', 'Center your face in the oval, with light in front.');
-    while (vivo && tomas.length < TOMAS && intentos < 90) {
+    while (sigue() && tomas.length < TOMAS && intentos < 90) {
       intentos++;
       const v = video.value;
-      if (!v || v.readyState < 2) { await esperar(250); continue; }
+      if (!v || v.readyState < 2 || cambiando.value) { await esperar(250); continue; }
       const lectura = await leerRostro(v, { estricto: true });
+      if (!sigue()) return;
       if (!lectura.ok) {
-        guia.value = TEXTO_MOTIVO[lectura.motivo] || '';
+        sinRostro = lectura.motivo === 'sin-rostro' ? sinRostro + 1 : 0;
+        guia.value = sinRostro >= SIN_ROSTRO && brilloVideo(v) < 12
+          ? tx('La cámara se ve negra. Destápala, cierra otros programas que la usen o cambia de cámara.', 'The camera looks black. Uncover it, close other apps using it or switch cameras.')
+          : textoMotivo(lectura.motivo);
         await esperar(350);
         continue;
       }
@@ -115,29 +126,30 @@ const iniciarCaptura = async () => {
         await esperar(600);
         continue;
       }
+      sinRostro = 0;
       tomas.push(lectura.descriptor);
       calidades.push(lectura.calidad ? (Math.min(1, lectura.calidad.nitidez / 60) + lectura.calidad.centrado + lectura.confianza) / 3 : lectura.confianza);
       progreso.value = tomas.length;
       guia.value = tomas.length < TOMAS ? tx('Bien. Gira ligeramente la cabeza…', 'Good. Turn your head slightly…') : tx('Listo. Revisa la toma antes de guardar.', 'Done. Review the capture before saving.');
       await esperar(700);
     }
-    if (!vivo) return;
+    if (!sigue()) return;
     if (tomas.length < TOMAS) throw new Error(tx('No se logró una lectura clara. Revisa la luz y vuelve a intentarlo.', 'Could not get a clear reading. Check the lighting and try again.'));
     // Paso de confirmación: nada se guarda hasta que la persona revise la toma.
     capturado.value = {
       descriptor: promediarDescriptores(tomas),
-      foto: video.value ? miniatura(video.value) : '',
+      foto: video.value ? miniatura(video.value, espejo.value) : '',
       calidad: Math.round((calidades.reduce((a, b) => a + b, 0) / Math.max(1, calidades.length)) * 100),
     };
     fase.value = 'confirmar';
   } catch (e) {
+    if (!sigue()) return;
     error.value = (e as { name?: string })?.name === 'NotAllowedError'
       ? tx('Se negó el permiso de cámara. Actívalo en el navegador para registrar el rostro.', 'Camera permission was denied. Enable it in the browser to save the face.')
       : textoSeguro(e, tx('No se pudo registrar el rostro.', 'Could not save the face.'));
     fase.value = 'resumen';
   } finally {
-    detenerCamara();
-    ocupado.value = false;
+    if (sigue()) { detenerCamara(); preparando.value = false; }
   }
 };
 
@@ -191,7 +203,7 @@ const eliminar = async () => {
 
 onMounted(cargar);
 onUnmounted(() => {
-  vivo = false;
+  turno++;
   detenerCamara();
 });
 </script>
@@ -211,12 +223,13 @@ onUnmounted(() => {
       <!-- Resumen -->
       <template v-if="fase === 'resumen'">
         <div class="rostro__estado" :class="{ 'rostro__estado--activo': estado.registrado }">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="10" r="3" /><path d="M7.5 17a5 5 0 0 1 9 0" /></svg>
-          <div>
-            <strong>{{ estado.registrado ? tx('Rostro registrado', 'Face saved') : tx('Sin rostro registrado', 'No face saved') }}</strong>
-            <span v-if="estado.registrado && fechaConsentimiento">{{ tx('Consentimiento del', 'Consent given on') }} {{ fechaConsentimiento }}</span>
-            <span v-else-if="!estado.registrado">{{ tx('Mientras tanto se usa el QR o el registro manual.', 'Meanwhile, use the QR or manual check-in.') }}</span>
-          </div>
+          <span class="rostro__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1M15 10v1M9.5 15a3.5 3.5 0 0 0 5 0" /></svg>
+            <i v-if="estado.registrado"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg></i>
+          </span>
+          <strong>{{ estado.registrado ? tx('Rostro registrado', 'Face saved') : tx('Entrar solo con mirar la cámara', 'Check in by looking at the camera') }}</strong>
+          <p v-if="estado.registrado">{{ tx('Ya puede entrar con el escáner facial.', 'Face check-in is enabled.') }}<template v-if="fechaConsentimiento"> {{ tx('Aceptó el', 'Consent given on') }} {{ fechaConsentimiento }}.</template></p>
+          <p v-else>{{ tx('El registro tarda unos segundos. Mientras tanto se usa el QR o el registro manual.', 'It takes a few seconds. Meanwhile, use the QR or manual check-in.') }}</p>
         </div>
         <FfAlert v-if="estado.registrado && estado.modelo_vigente === false" tono="advertencia" compacto>
           {{ tx('Se actualizó el modelo de reconocimiento: vuelve a registrar el rostro.', 'The recognition model changed: save the face again.') }}
@@ -225,23 +238,18 @@ onUnmounted(() => {
         <div v-if="confirmarBorrado" class="rostro__confirmar">
           <p>{{ tx('Se borrará la plantilla facial. Podrá seguir entrando con QR. ¿Continuar?', 'The face template will be deleted. QR check-in still works. Continue?') }}</p>
           <div class="rostro__acciones">
-            <FfButton variante="secundario" tamano="sm" :disabled="ocupado" @click="confirmarBorrado = false">{{ tx('Cancelar', 'Cancel') }}</FfButton>
-            <FfButton variante="peligro" tamano="sm" :cargando="ocupado" @click="eliminar">{{ tx('Eliminar datos', 'Delete data') }}</FfButton>
+            <FfButton variante="secundario" :disabled="ocupado" @click="confirmarBorrado = false">{{ tx('Cancelar', 'Cancel') }}</FfButton>
+            <FfButton variante="peligro" :cargando="ocupado" @click="eliminar">{{ tx('Eliminar datos', 'Delete data') }}</FfButton>
           </div>
         </div>
         <div v-else class="rostro__acciones">
-          <FfButton v-if="estado.registrado && permitirEliminar" variante="fantasma" tamano="sm" @click="confirmarBorrado = true">
-            {{ tx('Eliminar datos biométricos', 'Delete biometric data') }}
+          <FfButton v-if="estado.registrado && permitirEliminar" variante="fantasma" @click="confirmarBorrado = true">
+            {{ tx('Eliminar rostro', 'Delete face') }}
           </FfButton>
-          <FfButton v-if="estado.disponible && hayCamara" tamano="sm" @click="fase = 'consentimiento'; consiento = false">
+          <FfButton v-if="estado.disponible && hayCamara" @click="fase = 'consentimiento'; consiento = false; exito = ''">
             {{ estado.registrado ? tx('Volver a registrar', 'Save again') : tx('Registrar rostro', 'Save face') }}
           </FfButton>
         </div>
-        <details class="rostro__diferencia">
-          <summary>{{ tx('¿Rostro en cámara o huella/Face ID del teléfono?', 'Camera face or phone fingerprint/Face ID?') }}</summary>
-          <p><strong>{{ tx('Rostro en cámara:', 'Camera face:') }}</strong> {{ tx('se registra aquí y lo reconoce el escáner del gimnasio para la asistencia. Sirve en cualquier cámara de la sucursal.', 'saved here and recognized by the gym scanner for check-in. Works on any branch camera.') }}</p>
-          <p><strong>{{ tx('Huella / Face ID del dispositivo (passkey):', 'Device fingerprint / Face ID (passkey):') }}</strong> {{ tx('la verifica el propio teléfono, como en la banca móvil, para iniciar sesión o confirmar acciones de su cuenta. La biometría nunca sale del dispositivo y se activa en Perfil › Huella y passkeys.', 'verified by the phone itself, like mobile banking, to sign in or confirm account actions. Biometrics never leave the device; enable it in Profile › Fingerprint & passkeys.') }}</p>
-        </details>
         <p v-if="!hayCamara" class="rostro__nota">
           {{ tx('Este dispositivo o navegador no da acceso a la cámara (se necesita HTTPS y permiso). Usa otro equipo o el QR.', 'This device or browser has no camera access (HTTPS and permission required). Use another device or the QR.') }}
         </p>
@@ -249,14 +257,20 @@ onUnmounted(() => {
 
       <!-- Consentimiento -->
       <template v-else-if="fase === 'consentimiento'">
-        <div class="rostro__aviso">
-          <strong>{{ tx('Aviso de datos biométricos', 'Biometric data notice') }}</strong>
-          <ul>
-            <li>{{ tx('Se calcula una plantilla numérica del rostro en este dispositivo; no se guarda ninguna foto.', 'A numeric face template is computed on this device; no photo is stored.') }}</li>
-            <li>{{ tx('La plantilla se guarda cifrada y solo sirve para registrar asistencia en las sucursales de la membresía.', 'The template is stored encrypted and is only used for check-in at the membership’s branches.') }}</li>
-            <li>{{ tx('Es voluntario: el QR y el registro manual siguen funcionando. Se puede eliminar en cualquier momento.', 'It is optional: QR and manual check-in keep working. It can be deleted at any time.') }}</li>
-          </ul>
-        </div>
+        <ul class="rostro__aviso">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.5 5H15l2 3h2a2 2 0 0 1 2 2v7M19 19H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h1.5M9.5 11a3.5 3.5 0 0 0 4.6 5" /></svg>
+            <span>{{ tx('No se guarda ninguna foto, solo una plantilla numérica cifrada.', 'No photo is stored, only an encrypted numeric template.') }}</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4" /></svg>
+            <span>{{ tx('Solo sirve para registrar la asistencia en las sucursales de su membresía.', 'It is only used for check-in at the membership’s branches.') }}</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+            <span>{{ tx('Es voluntario y se puede borrar cuando quiera. El QR sigue funcionando.', 'It is optional and can be deleted anytime. The QR keeps working.') }}</span>
+          </li>
+        </ul>
         <label class="rostro__check">
           <input v-model="consiento" type="checkbox" />
           <span>{{ quien === 'socio'
@@ -264,73 +278,89 @@ onUnmounted(() => {
             : tx('El socio está presente y acepta el registro de su rostro.', 'The member is present and consents to saving their face.') }}</span>
         </label>
         <div class="rostro__acciones">
-          <FfButton variante="secundario" tamano="sm" @click="fase = 'resumen'">{{ tx('Cancelar', 'Cancel') }}</FfButton>
-          <FfButton tamano="sm" :disabled="!consiento" motivo="Marca la casilla de consentimiento" @click="iniciarCaptura">{{ tx('Abrir cámara', 'Open camera') }}</FfButton>
+          <FfButton variante="secundario" @click="fase = 'resumen'">{{ tx('Cancelar', 'Cancel') }}</FfButton>
+          <FfButton :disabled="!consiento" motivo="Marca la casilla de consentimiento" @click="iniciarCaptura">{{ tx('Abrir cámara', 'Open camera') }}</FfButton>
         </div>
       </template>
 
       <!-- Confirmación: revisar la toma antes de guardar -->
       <template v-else-if="fase === 'confirmar' && capturado">
         <div class="rostro__revision">
-          <img v-if="capturado.foto" :src="capturado.foto" :alt="tx('Toma capturada', 'Captured image')" />
-          <div>
-            <strong>{{ tx('¿Se ve bien la toma?', 'Does the capture look right?') }}</strong>
-            <span>{{ tx('Calidad', 'Quality') }} {{ capturado.calidad }}% · {{ tx('3 tomas de la misma persona', '3 captures of the same person') }}</span>
-            <small>{{ tx('La imagen solo se muestra aquí; al servidor viaja una plantilla numérica cifrada.', 'The image is only shown here; only an encrypted numeric template is sent.') }}</small>
-          </div>
+          <span class="rostro__foto"><img v-if="capturado.foto" :src="capturado.foto" :alt="tx('Toma capturada', 'Captured image')" /></span>
+          <strong>{{ tx('¿Se ve bien la toma?', 'Does the capture look right?') }}</strong>
+          <span class="rostro__calidad">{{ tx('Calidad', 'Quality') }} {{ capturado.calidad }}%</span>
+          <small>{{ tx('La imagen solo se muestra aquí; no se guarda.', 'The image is only shown here; it is not stored.') }}</small>
         </div>
         <div class="rostro__acciones">
-          <FfButton variante="secundario" tamano="sm" :disabled="guardando" @click="repetir">{{ tx('Repetir', 'Retake') }}</FfButton>
-          <FfButton tamano="sm" :cargando="guardando" :texto-cargando="tx('Guardando…', 'Saving…')" @click="guardar">{{ tx('Confirmar y guardar', 'Confirm and save') }}</FfButton>
+          <FfButton variante="secundario" :disabled="guardando" @click="repetir">{{ tx('Repetir', 'Retake') }}</FfButton>
+          <FfButton :cargando="guardando" :texto-cargando="tx('Guardando…', 'Saving…')" @click="guardar">{{ tx('Confirmar y guardar', 'Confirm and save') }}</FfButton>
         </div>
       </template>
 
       <!-- Captura -->
       <template v-else>
-        <div class="rostro__camara">
+        <div class="rostro__camara" :class="{ espejo }">
           <video ref="video" autoplay playsinline muted></video>
-          <span class="rostro__ovalo" aria-hidden="true"></span>
+          <!-- Fuera del óvalo se oscurece; el aro se llena con cada toma buena. -->
+          <svg class="rostro__guia-ovalo" viewBox="0 0 300 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="velo" fill-rule="evenodd" d="M-300-300H600V640H-300zM150 40c-58 0-98 48-98 122s42 138 98 138 98-64 98-138S208 40 150 40z" />
+            <path class="aro" pathLength="100" d="M150 40c58 0 98 48 98 122s-42 138-98 138-98-64-98-138S92 40 150 40z" />
+            <path class="aro aro--lleno" pathLength="100" :style="{ strokeDashoffset: 100 - (progreso / TOMAS) * 100 }" d="M150 40c58 0 98 48 98 122s-42 138-98 138-98-64-98-138S92 40 150 40z" />
+          </svg>
+          <BotonCamara v-if="hayOtra" :cambiando="cambiando" @cambiar="cambiar" />
+          <span v-if="preparando" class="rostro__cargando" aria-hidden="true"></span>
         </div>
-        <div class="rostro__progreso" role="progressbar" :aria-valuenow="progreso" aria-valuemin="0" :aria-valuemax="TOMAS">
-          <i v-for="n in TOMAS" :key="n" :class="{ hecho: n <= progreso }"></i>
+        <div class="rostro__mensaje">
+          <p aria-live="polite">{{ guia }}</p>
+          <span v-if="!preparando" role="progressbar" :aria-valuenow="progreso" aria-valuemin="0" :aria-valuemax="TOMAS" :aria-label="tx('Tomas', 'Captures')">{{ tx(`Toma ${Math.min(progreso + 1, TOMAS)} de ${TOMAS}`, `Capture ${Math.min(progreso + 1, TOMAS)} of ${TOMAS}`) }}</span>
         </div>
-        <p class="rostro__guia" aria-live="polite">{{ guia }}</p>
+        <FfButton variante="secundario" @click="cancelarCaptura">{{ tx('Cancelar', 'Cancel') }}</FfButton>
       </template>
     </div>
   </FfDialogo>
 </template>
 
 <style scoped>
-.rostro { display: flex; flex-direction: column; gap: 14px; }
-.rostro__estado { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-surface-2); }
-.rostro__estado svg { width: 34px; height: 34px; flex: none; fill: none; stroke: var(--ui-muted); stroke-width: 1.7; stroke-linecap: round; }
-.rostro__estado--activo svg { stroke: var(--ui-success); }
-.rostro__estado strong { display: block; color: var(--ui-title); font-size: var(--ui-fs-body); }
-.rostro__estado span { color: var(--ui-muted); font-size: var(--ui-fs-small); }
-.rostro__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.rostro__confirmar { padding: 12px; border: 1px solid color-mix(in srgb, var(--ui-danger) 40%, transparent); border-radius: var(--ui-radius); background: color-mix(in srgb, var(--ui-danger) 8%, transparent); }
-.rostro__confirmar p { margin: 0 0 10px; font-size: var(--ui-fs-small); }
-.rostro__nota { margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-small); line-height: 1.5; }
-.rostro__aviso { padding: 14px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-surface-2); }
-.rostro__aviso strong { color: var(--ui-title); font-size: var(--ui-fs-body); }
-.rostro__aviso ul { margin: 8px 0 0; padding-left: 18px; color: var(--ui-text); font-size: var(--ui-fs-small); line-height: 1.55; }
-.rostro__check { display: flex; align-items: flex-start; gap: 10px; font-size: var(--ui-fs-body); cursor: pointer; }
-.rostro__check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ui-primary); }
-.rostro__camara { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--ui-radius-lg); background: #000; }
-.rostro__camara video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-.rostro__ovalo { position: absolute; inset: 12% 27%; border: 3px dashed rgba(255, 255, 255, 0.75); border-radius: 50%; }
-.rostro__progreso { display: flex; justify-content: center; gap: 8px; }
-.rostro__progreso i { width: 34px; height: 6px; border-radius: 99px; background: var(--ui-border-strong); transition: background var(--ff-dur-base, 220ms); }
-.rostro__progreso i.hecho { background: var(--ui-success); }
-.rostro__revision { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-surface-2); }
-.rostro__revision img { width: 120px; aspect-ratio: 4 / 3; flex: none; border-radius: 10px; object-fit: cover; }
-.rostro__revision div { display: grid; gap: 4px; min-width: 0; }
-.rostro__revision strong { color: var(--ui-title); font-size: var(--ui-fs-body); }
-.rostro__revision span { color: var(--ui-success); font-size: var(--ui-fs-small); font-weight: 600; }
-.rostro__revision small { color: var(--ui-muted); font-size: var(--ui-fs-small); line-height: 1.4; }
-.rostro__diferencia { padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); font-size: var(--ui-fs-small); }
-.rostro__diferencia summary { color: var(--ui-title); font-weight: 600; cursor: pointer; }
-.rostro__diferencia p { margin: 8px 0 0; color: var(--ui-text); line-height: 1.5; }
-@media (max-width: 420px) { .rostro__revision { flex-direction: column; align-items: stretch; } .rostro__revision img { width: 100%; } }
-.rostro__guia { min-height: 1.4em; margin: 0; color: var(--ui-text); font-size: var(--ui-fs-body); text-align: center; }
+.rostro { display: flex; flex-direction: column; gap: 18px; }
+.rostro svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rostro__estado { display: grid; justify-items: center; gap: 6px; padding: 10px 8px 2px; text-align: center; }
+.rostro__icono { position: relative; display: grid; place-items: center; width: 92px; height: 92px; margin-bottom: 10px; border-radius: 50%; background: color-mix(in srgb, var(--ui-accent) 14%, transparent); color: var(--ui-accent); }
+.rostro__icono > svg { width: 46px; height: 46px; }
+.rostro__icono i { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 3px solid var(--ui-surface); border-radius: 50%; background: var(--ui-success); color: var(--ui-surface); }
+.rostro__icono i svg { width: 16px; height: 16px; stroke-width: 3; }
+.rostro__estado--activo .rostro__icono { background: color-mix(in srgb, var(--ui-success) 14%, transparent); color: var(--ui-success); }
+.rostro__estado strong { color: var(--ui-title); font-size: 1.1rem; line-height: 1.3; }
+.rostro__estado p { max-width: 34ch; margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-body); line-height: 1.5; }
+.rostro__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.rostro__acciones > * { flex: 1 1 140px; }
+.rostro__confirmar p { margin: 0 0 12px; color: var(--ui-text); font-size: var(--ui-fs-body); line-height: 1.5; text-align: center; }
+.rostro__nota { margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-small); line-height: 1.5; text-align: center; }
+
+.rostro__aviso { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.rostro__aviso li { display: flex; align-items: flex-start; gap: 12px; color: var(--ui-text); font-size: var(--ui-fs-body); line-height: 1.45; }
+.rostro__aviso svg { width: 24px; height: 24px; flex: none; color: var(--ui-accent); }
+.rostro__check { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: var(--ui-radius); background: var(--ui-surface-2); color: var(--ui-title); font-size: var(--ui-fs-body); line-height: 1.45; cursor: pointer; }
+.rostro__check input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--ui-primary); }
+
+/* Sobre la imagen de la cámara los trazos van claros con fondo oscuro, sin importar el tema. */
+.rostro__camara { position: relative; overflow: hidden; height: clamp(260px, calc(92dvh - 330px), 420px); border-radius: var(--ui-radius-lg); background: #000; }
+.rostro__camara video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rostro__camara.espejo video { transform: scaleX(-1); }
+.rostro__guia-ovalo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rostro__guia-ovalo .velo { fill: rgba(0, 0, 0, 0.58); stroke: none; }
+.rostro__guia-ovalo .aro { stroke: rgba(255, 255, 255, 0.45); stroke-width: 5; }
+.rostro__guia-ovalo .aro--lleno { stroke: var(--ui-success); stroke-width: 7; stroke-dasharray: 100; transition: stroke-dashoffset 0.45s ease; }
+.rostro__cargando { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border: 4px solid rgba(255, 255, 255, 0.25); border-top-color: #fff; border-radius: 50%; animation: rostro-gira 0.9s linear infinite; }
+@keyframes rostro-gira { to { transform: rotate(360deg); } }
+.rostro__mensaje { display: grid; gap: 4px; min-height: 4.4em; align-content: center; text-align: center; }
+.rostro__mensaje p { margin: 0; color: var(--ui-title); font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+.rostro__mensaje span { color: var(--ui-muted); font-size: var(--ui-fs-small); }
+
+.rostro__revision { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.rostro__foto { width: 168px; aspect-ratio: 1; margin-bottom: 8px; overflow: hidden; border: 5px solid var(--ui-success); border-radius: 50%; background: #000; }
+.rostro__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rostro__revision strong { color: var(--ui-title); font-size: 1.1rem; }
+.rostro__calidad { color: var(--ui-success); font-weight: 700; }
+.rostro__revision small { color: var(--ui-muted); font-size: var(--ui-fs-small); }
+@media (prefers-reduced-motion: reduce) { .rostro__cargando { animation-duration: 3s; } .rostro__guia-ovalo .aro--lleno { transition: none; } }
 </style>

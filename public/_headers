@@ -4,7 +4,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), geolocation=(self), microphone=(self), publickey-credentials-get=(self), publickey-credentials-create=(self)
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' {servidor} {sentry} https://nominatim.openstreetmap.org https://accounts.google.com; worker-src 'self' blob:; frame-src 'self' https://www.google.com https://maps.google.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' http://localhost:5892 {servidor} {sentry} https://nominatim.openstreetmap.org https://accounts.google.com; worker-src 'self' blob:; frame-src 'self' https://www.google.com https://maps.google.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;
 
 # GIFs y miniaturas del catálogo de ejercicios: nombres con hash, nunca cambian. La app nativa los pide aquí
 # (src/utils/medios.ts).
@@ -17,6 +17,11 @@
 # Modelos de reconocimiento facial (src/utils/rostro.ts): se descargan solo al abrir la cámara facial.
 /models/*
   Cache-Control: public, max-age=604800
+
+# JS, CSS, fuentes e imágenes de la app: su nombre cambia con el contenido, así que el navegador los guarda y no vuelve a
+# preguntar. Un nombre que ya no existe responde 404 sin guardarse (worker/index.js), nunca la página.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # Metadatos y entrada SPA sin caché persistente para recibir actualizaciones al instante.
 /

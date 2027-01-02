@@ -79,7 +79,7 @@ const statusText = computed(() => (props.isOpen === null ? props.unknownLabel : 
           </template>
         </h1>
         <p class="hero-sub">{{ subtitle }}</p>
-        <span v-if="branch" class="hero-branch">
+        <span class="hero-branch" :class="{ 'es-espera': !branch }">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6" /></svg>
           {{ branch }}
         </span>
@@ -119,6 +119,7 @@ const statusText = computed(() => (props.isOpen === null ? props.unknownLabel : 
 .hero-copy h1 .hl { color: var(--db-accent); }
 .hero-sub { max-width: 60ch; margin: 8px 0 0; color: var(--db-text); font-size: 0.92rem; line-height: 1.5; }
 .hero-branch { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--db-title); font-size: 0.88rem; font-weight: 600; }
+.hero-branch.es-espera { visibility: hidden; } /* conserva su renglón: al llegar la sucursal nada brinca */
 .hero-branch svg { width: 17px; height: 17px; fill: none; stroke: var(--db-accent); stroke-width: 2; }
 
 .hero-status { display: grid; gap: 8px; min-width: 232px; }

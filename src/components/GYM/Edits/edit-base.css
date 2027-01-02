@@ -101,7 +101,7 @@
 .main-content .profile-meta dd { font-size: 0.85rem; }
 .main-content .status-badge { --tono: var(--ui-success); border: 0; background: color-mix(in srgb, var(--tono) 15%, transparent); color: var(--ui-title); font-size: 0.76rem; }
 .main-content .status-badge i { background: var(--tono); }
-.btn-progreso { width: 100%; margin: 0 0 14px; }
+.main-content .btn-progreso { width: 100%; margin: 20px 0 0; }
 @media (max-width: 900px) {
   .main-content .profile-section { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 4px 16px; padding: 16px; }
   .main-content .profile-section::before { display: none; }
@@ -112,7 +112,7 @@
   .main-content .main-title span { display: inline; }
   .main-content .status-badge { align-self: start; }
   .main-content .photo-hint, .main-content .profile-status-info { display: none; }
-  .btn-progreso { grid-column: 1 / -1; margin: 10px 0 0; }
+  .main-content .btn-progreso { grid-column: 1 / -1; margin: 14px 0 0; }
   .main-content .profile-meta { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; margin-top: 10px; padding-top: 12px; }
   .main-content .profile-meta > div { display: grid; justify-content: start; gap: 2px; padding: 0; border: 0; }
   .main-content .profile-meta dd { white-space: normal; }

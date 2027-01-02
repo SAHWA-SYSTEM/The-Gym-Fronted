@@ -3,12 +3,17 @@
  *
  * Con la página en workers.dev y el servidor en railway.app, los iPhone (y otros navegadores) tiran la cookie de
  * la sesión: la persona entraba y volvía a la pantalla de inicio. Así el navegador ve un solo sitio.
- * Todo lo que no es /api son archivos y Cloudflare los entrega sin pasar por aquí (wrangler.jsonc).
+ * Lo demás son archivos y Cloudflare los entrega sin pasar por aquí, menos /assets (wrangler.jsonc).
  */
 export default {
   async fetch(req, env) {
     const url = new URL(req.url)
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req)
+    if (!url.pathname.startsWith('/api/')) {
+      const r = await env.ASSETS.fetch(req)
+      // Un archivo de una versión anterior caería en la página con la caché de un año de public/_headers: 404 sin guardar.
+      const falta = url.pathname.startsWith('/assets/') && (r.headers.get('content-type') || '').includes('text/html')
+      return falta ? new Response('', { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } }) : r
+    }
 
     const headers = new Headers(req.headers)
     // Lo que mande el navegador aquí no cuenta: solo Cloudflare sabe la IP real.

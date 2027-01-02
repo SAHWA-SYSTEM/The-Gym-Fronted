@@ -270,7 +270,7 @@
           </header>
 
           <div class="dialog-body">
-            <div v-if="!form.cliente_id" class="field">
+            <div class="field" data-fito="persona" :data-etiqueta="tx('Persona', 'Person')" v-if="!form.cliente_id">
               <label for="cs-persona">{{ tx('Persona', 'Person') }}</label>
               <div class="control">
                 <i class="bi bi-search"></i>
@@ -280,7 +280,7 @@
                 <li v-for="r in resultados" :key="r.id">
                   <button type="button" @click="elegirCliente(r)">
                     <span class="avatar">{{ iniciales(r.nombre) }}</span>
-                    <span>{{ r.nombre }}</span>
+                    <span class="opt-name">{{ r.nombre }}</span>
                     <i class="bi bi-chevron-right"></i>
                   </button>
                 </li>
@@ -419,7 +419,7 @@
               <SelectorInstructor v-model="fc.instructor" v-model:instructor-id="fc.instructor_id" :sede-id="sede || null" />
             </div>
             <div class="three">
-              <div v-for="h in HORAS_CAMPOS" :key="h.campo" class="field">
+              <div v-for="h in HORAS_CAMPOS" :key="h.campo" class="field" data-fito="hora" :data-etiqueta="h.label" :data-valor="fc[h.campo]" @fito-poner="(e: Event) => horaDictada(h.campo, (e as CustomEvent<string>).detail)">
                 <span class="label">{{ h.label }}</span>
                 <button type="button" class="picker-btn" :class="{ open: abierto === h.campo }" :aria-expanded="abierto === h.campo" @click="alternarPanel(h.campo)">
                   <i class="bi bi-clock"></i> {{ hora12(fc[h.campo]) }}
@@ -461,7 +461,7 @@
               </ul>
             </div>
 
-            <div class="chips">
+            <div class="chips" data-fito="dias" :data-etiqueta="tx('Días', 'Days')" :data-valor="diasElegidos.join(',')" @fito-poner="(e: Event) => diasDictados((e as CustomEvent<number[]>).detail)">
               <button v-for="(n, k) in NOMBRE_DIA" :key="k" type="button" class="chip" :class="{ on: diasElegidos.includes(String(k)) }"
                 :disabled="!modalClase.id && !['uno', 'varios'].includes(fc.repetir)" :aria-pressed="diasElegidos.includes(String(k))" :title="n" @click="tocarDia(String(k))">
                 {{ n.slice(0, 3) }}
@@ -996,6 +996,20 @@ const elegirRepetir = (v: string) => {
 const tocarDia = (k: string) => {
   if (modalClase.value?.id || fc.repetir === 'uno') fc.dia = k;
   else fc.varios = fc.varios.includes(k) ? fc.varios.filter((d) => d !== k) : [...fc.varios, k];
+};
+/** Lo que Fito escribe por la persona: la hora y los días de la clase. */
+const horaDictada = (campo: 'inicio' | 'fin', hora: string) => {
+  fc[campo] = hora;
+  const [h = 0, m = 0] = hora.split(':').map(Number);
+  if (campo === 'inicio') fc.fin = h < 23 ? `${pad(h + 1)}:${pad(m)}` : '23:59';
+};
+const diasDictados = (posiciones: number[]) => {
+  const elegidos = posiciones.map((i) => SEMANA[i]).filter((d): d is string => Boolean(d));
+  if (!elegidos.length) return;
+  fc.dia = elegidos[0]!;
+  if (modalClase.value?.id) return;
+  fc.repetir = elegidos.length === 1 ? 'uno' : 'varios';
+  fc.varios = elegidos;
 };
 const partes = computed(() => {
   const [h = 0, m = 0] = fc[abierto.value === 'fin' ? 'fin' : 'inicio'].split(':').map(Number);

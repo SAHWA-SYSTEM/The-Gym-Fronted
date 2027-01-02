@@ -299,7 +299,7 @@
               <i class="bi bi-info-circle"></i><span>{{ scheduleNote }}</span>
             </p>
             <div v-else class="stack">
-              <label v-if="scheduleMode === 'optional'" class="switch-row">
+              <label v-if="scheduleMode === 'optional'" class="switch-row" data-fito="llenar">
                 <span class="switch">
                   <input type="checkbox" v-model="form.tieneHorario" />
                   <span class="switch-track"></span>

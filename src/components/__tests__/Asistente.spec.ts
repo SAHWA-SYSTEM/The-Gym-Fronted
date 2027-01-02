@@ -410,7 +410,7 @@ describe('Chat', () => {
     const pendiente = { herramienta: 'crear_producto', falta: 'precio', args: { nombre: 'Agua' } };
     respuestas['POST /mensajes'] = { datos: { texto: '¿A qué precio?', pendiente, opciones: [{ texto: 'Resumen', mensaje: 'resumen de hoy' }] } };
     const w = abrir();
-    await escribir(w, 'crear producto agua');
+    await escribir(w, 'cambia el precio de agua');
     expect(hechas('POST /mensajes')[0]!.cuerpo).not.toHaveProperty('pendiente');
     await escribir(w, '25');
     expect(hechas('POST /mensajes')[1]!.cuerpo).toMatchObject({ mensaje: '25', pendiente });

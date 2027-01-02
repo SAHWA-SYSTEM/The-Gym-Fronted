@@ -6,12 +6,7 @@ import { BIOMETRIA } from '@/config/funciones';
 // Dashboard del Propietario: finanzas, asistencia, alertas, herramientas y sucursales.
 import { computed, ref } from 'vue';
 import HeadingAdmin from './HeadingGYM_ACCOUNT.vue';
-import AddScheduleModal from '@/components/Modals/GymOpeningHours.vue';
-import ViewScheduleModal from '@/components/Modals/ViewScheduleModal.vue';
-import AccessAttendanceModal from '@/components/Modals/AccessAttendanceModal.vue';
-import RegisterGymModal from '@/components/GYM_ACCOUNT/Branches/RegisterBranchModal.vue';
-import CorreoMasivo from '@/components/GYM/Email/BulkEmail.vue';
-import CutoffDates from '@/components/GYM/Cutoff/CutoffDates.vue';
+import { ventanaDiferida } from '@/utils/ventanaDiferida';
 import DashHero from '@/components/GYM/Dashboard/DashHero.vue';
 import DashPanel from '@/components/GYM/Dashboard/DashPanel.vue';
 import DashConsolidado from '@/components/GYM/Dashboard/DashConsolidado.vue';
@@ -32,11 +27,20 @@ import { DASH_ICONS as I, type DashQuickAction } from '@/components/GYM/Dashboar
 import '@/components/GYM/Dashboard/dashboard.css';
 // @ts-ignore: composable JS sin tipos
 import { useGymRole } from '@/composables/useGymRole.js';
-import { dashRequest, horarioDe } from '@/composables/gym/dashboard/dashboardApi';
+import { perfilPropietario } from '@/composables/gym/useGymIdentity';
+import { dashToken, horarioDe } from '@/composables/gym/dashboard/dashboardApi';
 import { useDashLang } from '@/composables/gym/dashboard/useDashLang';
 import { useAccountStatus } from '@/composables/gym/dashboard/useAccountStatus';
 import { emptyLocation } from '@/composables/gym/dashboard/useBranchMap';
 import { useFinanceDashboard, type DashIdentity, type FinanceTarget } from '@/composables/gym/dashboard/useFinanceDashboard';
+
+// Se descargan al abrirlas.
+const AddScheduleModal = ventanaDiferida(() => import('@/components/Modals/GymOpeningHours.vue'));
+const ViewScheduleModal = ventanaDiferida(() => import('@/components/Modals/ViewScheduleModal.vue'));
+const AccessAttendanceModal = ventanaDiferida(() => import('@/components/Modals/AccessAttendanceModal.vue'));
+const RegisterGymModal = ventanaDiferida(() => import('@/components/GYM_ACCOUNT/Branches/RegisterBranchModal.vue'));
+const CorreoMasivo = ventanaDiferida(() => import('@/components/GYM/Email/BulkEmail.vue'));
+const CutoffDates = ventanaDiferida(() => import('@/components/GYM/Cutoff/CutoffDates.vue'));
 
 const ROLE = 'GYM_ACCOUNT' as const;
 const router = useRouter();
@@ -46,7 +50,9 @@ const { billingStatus, billingText } = useAccountStatus(ROLE, t, tx);
 
 /* El Propietario lee su perfil completo (/api/gym/perfil). */
 const loadIdentity = async (id: number): Promise<DashIdentity> => {
-  const data = await dashRequest(ROLE, `/api/gym/perfil?sede_id=${id}`);
+  const token = dashToken(ROLE);
+  if (!token) throw new Error('No se encontró una sesión activa. Inicia sesión nuevamente.');
+  const data = await perfilPropietario(token, id);
   const perfil = data.perfil || {};
   const address = [
     perfil.calle, perfil.numExt, perfil.numInt && `Int. ${perfil.numInt}`, perfil.otrasCalles,

@@ -703,7 +703,7 @@ onUnmounted(() => {
                   <button type="button" class="pos__socio-ap" @click="apartadosAbierto = true">{{ tx('Sus apartados', 'Reservations') }}</button>
                   <button type="button" class="pos__x" :aria-label="tx('Quitar socio', 'Remove member')" @click="socio = null"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
                 </div>
-                <div v-else class="pos__socio-busca">
+                <div v-else class="pos__socio-busca" data-fito="persona" :data-etiqueta="tx('Socio', 'Member')">
                   <FfField v-model="busquedaSocio" type="search" autocomplete="off" :label="tx('Socio (opcional)', 'Member (optional)')" :placeholder="tx('Nombre, correo o ID…', 'Name, email or ID…')" />
                   <button type="button" class="pos__qr" :aria-label="tx('Escanear QR del socio', 'Scan member QR')" :title="tx('Escanear QR', 'Scan QR')" @click="identificarModo = 'qr'">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3" /></svg>

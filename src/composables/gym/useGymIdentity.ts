@@ -3,7 +3,22 @@
 // Resto de roles: nombre guardado en la sesión.
 import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue';
 import { usarRegion } from '@/utils/region';
+import { obtenerCompartido } from '@/utils/peticionCompartida';
 import { SHELL_API_BASE, shellToken } from './gymShellSession';
+
+/** Perfil del propietario. La cabecera y el Inicio lo piden a la vez al entrar: comparten la misma consulta mientras está en curso. */
+export const perfilPropietario = (token: string, sede: number): Promise<any> => {
+  const query = sede > 0 ? `?sede_id=${encodeURIComponent(sede)}` : '';
+  return obtenerCompartido(`gym-perfil:${token}:${sede}`, async () => {
+    const res = await fetch(`${SHELL_API_BASE}/api/gym/perfil${query}`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.message || `Error HTTP ${res.status}`);
+    return data;
+  }, 0);
+};
 
 const clean = (value: unknown) =>
   typeof value === 'string' && value.trim() ? value.trim().replace(/\s+/gu, ' ') : '';
@@ -67,14 +82,8 @@ export function useGymIdentity(options: {
       return;
     }
     const sede = Number(sessionStorage.getItem('selected_sede_id') || options.branchId.value || 0);
-    const query = sede > 0 ? `?sede_id=${encodeURIComponent(sede)}` : '';
     try {
-      const res = await fetch(`${SHELL_API_BASE}/api/gym/perfil${query}`, {
-        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-        cache: 'no-store',
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await perfilPropietario(token, sede);
       if (current !== requestVersion) return;
       usarRegion(data);
       ownerName.value = clean(

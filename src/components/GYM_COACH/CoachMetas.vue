@@ -61,7 +61,7 @@ const nueva = () => {
   error.value = ''; abierto.value = true
 }
 const tituloSugerido = computed(() => {
-  const v = form.valor_meta.trim()
+  const v = String(form.valor_meta).trim() // un campo numérico entrega número, no texto
   if (form.tipo === 'peso' && v) return tr('Llegar a {0} kg', v)
   if (form.tipo === 'asistencia' && v) return tr('Venir {0} veces al mes', v)
   if (form.tipo === 'record' && v && form.ejercicio.trim()) return tr('{0} con {1} kg', form.ejercicio.trim(), v)
@@ -72,7 +72,7 @@ const guardar = async () => {
   const titulo = form.titulo.trim() || tituloSugerido.value
   if (titulo.length < 2) { error.value = tr('Escribe la meta.'); return }
   guardando.value = true; error.value = ''
-  const n = (x: string) => (x.trim() === '' ? null : Number(x))
+  const n = (x: string | number) => (String(x).trim() === '' ? null : Number(x))
   try {
     await coachApi(`/clientes/${props.clienteId}/metas`, {
       method: 'POST',

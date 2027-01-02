@@ -5,7 +5,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { tx } from '@/composables/useUiLang';
 import type { GymBranch } from './useGymBranch';
-import { aplicarPreferenciasCoach, coachApi, coachSesion, elegirSedeCoach, fechaCorta, type PreferenciasCoach } from '@/components/GYM_COACH/coachApi';
+import { aplicarPreferenciasCoach, coachApi, resumenCoach, coachSesion, elegirSedeCoach, fechaCorta, type PreferenciasCoach } from '@/components/GYM_COACH/coachApi';
 
 interface ResumenCabecera { entrenador?: { nombre?: string; foto?: string | null }; gimnasio?: string | null; sede_id?: number; sedes?: Array<{ id: number; nombre: string }>; preferencias?: Partial<PreferenciasCoach> }
 
@@ -78,7 +78,7 @@ export function useCoachShell() {
 
   const cargar = async () => {
     try {
-      const d = await coachApi<ResumenCabecera>('/resumen');
+      const d = await resumenCoach<ResumenCabecera>();
       nombre.value = d.entrenador?.nombre || '';
       coachSesion.nombre = nombre.value;
       coachSesion.gimnasio = d.gimnasio || '';

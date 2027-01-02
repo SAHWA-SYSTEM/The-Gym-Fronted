@@ -208,7 +208,7 @@ describe('Registrar platicando', () => {
   });
   it('no confunde otras órdenes ni pasa por encima del rol', async () => {
     const f = nuevo();
-    for (const t of ['registra un pago de Ana', 'registrar entrada a Ana Pérez', 'inscríbeme a la clase de yoga', 'agrega un producto Barra a 35', 'agrega una tarea llamar a Ana', 'busca a Ana']) expect(await f.atender(t)).toBeNull();
+    for (const t of ['registrar entrada a Ana Pérez', 'inscríbeme a la clase de yoga', 'agrega una tarea llamar a Ana', 'busca a Ana']) expect(await f.atender(t)).toBeNull();
     expect(ir).not.toHaveBeenCalled();
     expect(await nuevo(false).atender('regístrame con nombre Ana')).toBeNull();
     await f.atender('da de alta a un empleado llamado Luis Soto');

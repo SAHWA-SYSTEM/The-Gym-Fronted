@@ -127,15 +127,13 @@ function cutoffDatesLink(base: string): ShellLink {
   return { to: `${base}/cutoff-dates`, key: '', es: 'Fechas de corte', en: 'Cutoff dates', dEs: 'Periodos y días de corte de cobro', dEn: 'Billing periods and cutoff days', icon: I.calendar, tone: 'orange' };
 }
 
-/** Propietario y Admin: tarifas, morosidad y fechas de corte. Gerente: solo fechas de corte (sus permisos actuales). */
-function adminGroup(base: string, full: boolean): ShellGroup {
-  const items: ShellLink[] = full
-    ? [
-        { to: `${base}/pricing`, key: 'pricingAndPromos', es: 'Precios y promociones', en: 'Pricing & promos', dEs: 'Tarifas, planes y promociones', dEn: 'Rates, plans and promotions', icon: I.tag, tone: 'blue' },
-        { to: `${base}/fees`, key: 'feesAndSurcharges', es: 'Multas y recargos', en: 'Fees & surcharges', dEs: 'Reglas de morosidad y recargos', dEn: 'Late fees and surcharge rules', icon: I.fee, tone: 'purple' },
-        cutoffDatesLink(base),
-      ]
-    : [cutoffDatesLink(base)];
+/** Tarifas, morosidad y fechas de corte: propietario, Admin y Gerente (los tres pueden editarlas). */
+function adminGroup(base: string): ShellGroup {
+  const items: ShellLink[] = [
+    { to: `${base}/pricing`, key: 'pricingAndPromos', es: 'Precios y promociones', en: 'Pricing & promos', dEs: 'Tarifas, planes y promociones', dEn: 'Rates, plans and promotions', icon: I.tag, tone: 'blue' },
+    { to: `${base}/fees`, key: 'feesAndSurcharges', es: 'Multas y recargos', en: 'Fees & surcharges', dEs: 'Reglas de morosidad y recargos', dEn: 'Late fees and surcharge rules', icon: I.fee, tone: 'purple' },
+    cutoffDatesLink(base),
+  ];
   return {
     id: 'administration', key: 'administration', es: 'Administración', en: 'Administration', titleEs: 'Administración', titleEn: 'Administration', icon: I.admin,
     items,
@@ -282,7 +280,7 @@ export function buildShellNav(role: ShellRoleKey): ShellNav {
 
   const people = usersGroup(base, isAdminLike, isRecep);
   const agenda = isOwner ? agendaGroup(base) : null;
-  const admin = isAdminLike || isManager ? adminGroup(base, isAdminLike) : null;
+  const admin = isAdminLike || isManager ? adminGroup(base) : null;
   const reports = isRecep ? null : reportsGroup(base, isAdminLike);
 
   const desktop: ShellDesktopEntry[] = [home, { kind: 'group', group: people }, payments];

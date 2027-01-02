@@ -337,7 +337,7 @@ const DIAS: Record<string, string> = { lunes: tr('Lun'), martes: tr('Mar'), mier
             <div class="c-label">{{ tr('Especialidades') }} <small class="cp-muted">({{ especialidades.length }}/8)</small>
               <div class="cp-esp">
                 <span v-for="(e, i) in especialidades" :key="e" class="c-chip on">{{ e }}<button type="button" :aria-label="tr('Quitar {0}', e)" @click="quitarEsp(i)">×</button></span>
-                <input v-if="especialidades.length < 8" v-model="nuevaEsp" class="c-input cp-esp-input" maxlength="40" :placeholder="tr('Escribe y presiona Enter')" @keydown.enter.prevent="agregarEsp()" @blur="agregarEsp()" />
+                <input v-if="especialidades.length < 8" v-model="nuevaEsp" :aria-label="tr('Especialidades')" class="c-input cp-esp-input" maxlength="40" :placeholder="tr('Escribe y presiona Enter')" @keydown.enter.prevent="agregarEsp()" @blur="agregarEsp()" />
               </div>
               <div class="c-chips cp-sug">
                 <button v-for="s in SUGERIDAS.filter((x) => !especialidades.some((e) => e.toLowerCase() === x.toLowerCase()))" :key="s" type="button" class="c-chip" :disabled="especialidades.length >= 8" @click="agregarEsp(s)">+ {{ s }}</button>
@@ -347,7 +347,7 @@ const DIAS: Record<string, string> = { lunes: tr('Lun'), martes: tr('Mar'), mier
 
             <template v-if="datos.publico.campos_extendidos">
               <label class="c-label">{{ tr('Sobre mí') }} <small class="cp-count">{{ form.bio.length }}/600</small>
-                <textarea v-model="form.bio" class="c-textarea" maxlength="600" rows="4" :placeholder="tr('Tu experiencia, enfoque y cómo trabajas con tus socios.')" />
+                <textarea v-model="form.bio" data-fito-alias="biografia|bio|presentacion|descripcion" class="c-textarea" maxlength="600" rows="4" :placeholder="tr('Tu experiencia, enfoque y cómo trabajas con tus socios.')" />
                 <small v-if="err('bio')" class="cp-err">{{ err('bio') }}</small>
               </label>
               <div class="cp-two">

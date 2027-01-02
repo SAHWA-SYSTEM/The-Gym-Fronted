@@ -1,4 +1,5 @@
 <template>
+  <ArmazonPanel v-if="abriendoPanel" />
   <RouterView />
   <SplashScreen />
   <InstallGuideModal />
@@ -95,6 +96,7 @@ import { normalizarEscala } from '@/utils/uiScale';
 import { coloresDefault, rolActivo, tokenActivo, cuentaVisualKey, claveTema, claveEscala, aplicarEstilosGlobales } from '@/utils/temaGlobal';
 import { ref, computed, onMounted, onUnmounted, defineAsyncComponent } from 'vue';
 import { useRouter, useRoute, RouterView } from 'vue-router';
+import ArmazonPanel from '@/components/ui/ArmazonPanel.vue';
 import SplashScreen from '@/components/ui/SplashScreen.vue';
 import InstallGuideModal from '@/pwa/InstallGuideModal.vue';
 import NuevaVersionAviso from '@/pwa/NuevaVersionAviso.vue';
@@ -115,6 +117,9 @@ const AsistenteFlotante = defineAsyncComponent(() => import('@/components/asiste
 
 const router = useRouter();
 const route = useRoute();
+// Primera entrada directa a un panel con sesión: se ve su silueta hasta que baja la pantalla.
+const abriendoPanel = ref(Boolean(sessionStorage.getItem('auth_token')) && /^\/(GYM_[A-Z]+|Member)(\/|$)/.test(window.location.pathname));
+if (abriendoPanel.value) void router.isReady().catch(() => {}).then(() => { abriendoPanel.value = false; });
 const GYM_ROLES = ['GYM_ACCOUNT', 'GYM_ADMIN', 'GYM_MANAGER', 'GYM_RECEPCIONIST', 'GYM_COACH'];
 const helpArea = computed<'gym' | 'member' | null>(() => {
   const role = String(route.meta?.allowedRole || '');

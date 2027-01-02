@@ -27,3 +27,10 @@ it('si el servidor no responde lo dice, y lo demás son archivos', async () => {
   expect((await worker.fetch(new Request('https://pagina.test/api/salud'), env)).status).toBe(502)
   expect(await (await worker.fetch(new Request('https://pagina.test/login'), env)).text()).toBe('pagina')
 })
+
+it('un archivo de una versión anterior responde 404 sin guardarse, no la página', async () => {
+  const con = (tipo) => ({ ...env, ASSETS: { fetch: async () => new Response('x', { headers: { 'content-type': tipo } }) } })
+  const r = await worker.fetch(new Request('https://pagina.test/assets/viejo-abc.js'), con('text/html; charset=utf-8'))
+  expect([r.status, r.headers.get('cache-control')]).toEqual([404, 'no-store'])
+  expect((await worker.fetch(new Request('https://pagina.test/assets/a.js'), con('text/javascript'))).status).toBe(200)
+})

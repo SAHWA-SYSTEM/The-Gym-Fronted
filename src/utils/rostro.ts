@@ -8,6 +8,7 @@
  *   a la persona. No sustituye una prueba de vida (anti-suplantación con fotos): por eso el QR sigue siendo
  *   el método verificado y el personal ve el resultado.
  */
+import { tx } from '@/composables/useUiLang';
 type FaceApi = typeof import('@vladmandic/face-api');
 
 /** Debe coincidir con config('biometria.modelo') del backend. */
@@ -49,16 +50,18 @@ export type LecturaRostro =
   | { ok: true; descriptor: number[]; confianza: number; calidad?: CalidadRostro }
   | { ok: false; motivo: MotivoRostro };
 
-export const TEXTO_MOTIVO: Record<string, string> = {
-  'sin-rostro': 'Coloca tu rostro dentro del óvalo.',
-  varios: 'Solo debe haber una persona frente a la cámara.',
-  lejos: 'Acércate un poco a la cámara.',
-  borroso: 'Mantente quieto, con buena luz de frente.',
-  descentrado: 'Centra el rostro dentro del óvalo.',
-  oscuro: 'Hay poca luz: busca luz de frente.',
-  contraluz: 'Hay demasiada luz detrás o de frente: evita ventanas y focos directos.',
-  movido: 'La imagen salió movida: quédate quieto un momento.',
+const MOTIVOS: Record<string, [string, string]> = {
+  'sin-rostro': ['Coloca tu rostro dentro del óvalo.', 'Place your face inside the oval.'],
+  varios: ['Solo debe haber una persona frente a la cámara.', 'Only one person should be in front of the camera.'],
+  lejos: ['Acércate un poco a la cámara.', 'Move a little closer to the camera.'],
+  borroso: ['Mantente quieto, con buena luz de frente.', 'Hold still, with good light in front.'],
+  descentrado: ['Centra el rostro dentro del óvalo.', 'Center your face inside the oval.'],
+  oscuro: ['Hay poca luz: busca luz de frente.', 'Low light: find light in front of you.'],
+  contraluz: ['Hay demasiada luz detrás o de frente: evita ventanas y focos directos.', 'Too much light behind or in front: avoid windows and direct lamps.'],
+  movido: ['La imagen salió movida: quédate quieto un momento.', 'The image is blurry: hold still for a moment.'],
 };
+/** Qué hacer para que la lectura salga bien, en el idioma de la pantalla. */
+export const textoMotivo = (motivo: string): string => { const t = MOTIVOS[motivo]; return t ? tx(...t) : ''; };
 
 /** Umbrales del enrolamiento (más exigente que la identificación en el escáner). */
 const NITIDEZ_MIN = 18;
@@ -100,8 +103,13 @@ export function medirCalidad(video: HTMLVideoElement, caja: { x: number; y: numb
   return { nitidez: Math.round((m2 / Math.max(1, n - 1)) * 10) / 10, brillo: Math.round(suma / (L * L)) };
 }
 
+/** Brillo medio de toda la imagen (0–255): casi 0 es cámara tapada, apagada o usada por otro programa. */
+export function brilloVideo(video: HTMLVideoElement): number {
+  return medirCalidad(video, { x: 0, y: 0, width: video.videoWidth || 1, height: video.videoHeight || 1 }).brillo;
+}
+
 /** Miniatura local (para que la persona confirme la toma); nunca se sube al servidor. */
-export function miniatura(video: HTMLVideoElement, ancho = 320): string {
+export function miniatura(video: HTMLVideoElement, espejo = true, ancho = 320): string {
   const c = document.createElement('canvas');
   const w = video.videoWidth || ancho;
   const h = video.videoHeight || Math.round(ancho * 0.75);
@@ -109,8 +117,10 @@ export function miniatura(video: HTMLVideoElement, ancho = 320): string {
   c.height = Math.round((h * ancho) / w);
   const ctx = c.getContext('2d');
   if (!ctx) return '';
-  ctx.translate(c.width, 0);
-  ctx.scale(-1, 1); // como espejo, igual que la vista previa
+  if (espejo) { // igual que la vista previa
+    ctx.translate(c.width, 0);
+    ctx.scale(-1, 1);
+  }
   ctx.drawImage(video, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.8);
 }

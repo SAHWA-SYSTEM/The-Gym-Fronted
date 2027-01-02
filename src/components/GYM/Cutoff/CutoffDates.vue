@@ -28,25 +28,76 @@
       <!-- ================= COLUMNA PRINCIPAL ================= -->
       <div class="col col-main">
         <template v-if="!soloLectura">
-          <!-- Mes completo -->
-          <section v-if="mesCompleto" class="card fc-completo" id="cutoff-config">
-            <h3>{{ t('monthFull') }}</h3>
-            <p>{{ t('monthFullDesc') }}</p>
-          </section>
-
           <!-- Nueva configuración -->
-          <section v-else class="card config-section fade-up" id="cutoff-config" :style="{ '--c': colorNuevo, '--cc': colorNuevoCorte, '--ink': textoSobre(colorNuevo), '--cc-ink': textoSobre(colorNuevoCorte), '--d': '180ms' }">
+          <section class="card config-section fade-up" id="cutoff-config" :style="{ '--c': colorNuevo, '--cc': colorNuevoCorte, '--ink': textoSobre(colorNuevo), '--cc-ink': textoSobre(colorNuevoCorte), '--d': '180ms' }">
             <div class="section-heading">
               <div class="section-icon"><i class="bi bi-sliders"></i></div>
               <div>
-                <h3>{{ t('periodConfig') }}</h3>
-                <p>{{ t('periodConfigDesc') }}</p>
+                <h3>{{ editando ? t('editConfig') : t('periodConfig') }}</h3>
+                <p>{{ editando ? t('editConfigDesc') : t('periodConfigDesc') }}</p>
               </div>
             </div>
 
-            <!-- 1 · Periodo -->
+            <!-- 1 · Tipo de pago -->
             <div class="step">
-              <span class="step-label"><span class="step-num">1</span>{{ t('stepPeriod') }}</span>
+              <span class="step-label"><span class="step-num">1</span>{{ t('paymentType') }}</span>
+              <div class="payment-options" role="radiogroup" :aria-label="t('paymentType')">
+                <button
+                  type="button"
+                  role="radio"
+                  :aria-checked="form.tipo === 'Mensual'"
+                  class="payment-option"
+                  :class="{ active: form.tipo === 'Mensual' }"
+                  @click="form.tipo = 'Mensual'"
+                >
+                  <span class="payment-option-icon"><i class="bi bi-calendar-month"></i></span>
+                  <span class="payment-option-text">
+                    <strong>{{ t('monthly') }}</strong>
+                    <small>{{ t('monthlyDesc') }}</small>
+                  </span>
+                  <span class="radio-dot"></span>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  :aria-checked="form.tipo === 'Quincenal'"
+                  class="payment-option"
+                  :class="{ active: form.tipo === 'Quincenal' }"
+                  @click="form.tipo = 'Quincenal'"
+                >
+                  <span class="payment-option-icon"><i class="bi bi-calendar2-week"></i></span>
+                  <span class="payment-option-text">
+                    <strong>{{ t('biweekly') }}</strong>
+                    <small>{{ t('biweeklyDesc') }}</small>
+                  </span>
+                  <span class="radio-dot"></span>
+                </button>
+              </div>
+              <FfOpciones v-if="form.tipo === 'Quincenal'" v-model="modo" class="fc-modo" :etiqueta="t('biweeklyMode')" :opciones="opcionesModo" />
+            </div>
+
+            <!-- 2 · Tarifas -->
+            <div class="step">
+              <span class="step-label"><span class="step-num">2</span>{{ t('ratesStep') }}</span>
+              <FfSelector v-model="tarifaElegida" :etiqueta="t('ratesStep')" :opciones="opcionesTarifa" />
+              <p class="fc-nota">{{ tarifaElegida ? t('ownRateNote') : t('allRatesNote') }}</p>
+            </div>
+
+            <!-- 3 · Dos cortes al mes -->
+            <div v-if="esQuincena" class="step">
+              <span class="step-label"><span class="step-num">3</span>{{ t('twoCutoffs') }}</span>
+              <div class="fc-dos">
+                <div class="field"><span class="fc-etiqueta">{{ t('firstCutoff') }}</span><FfSelector v-model="quincena.primero" :etiqueta="t('firstCutoff')" :opciones="diasPrimero" /></div>
+                <div class="field"><span class="fc-etiqueta">{{ t('secondCutoff') }}</span><FfSelector v-model="quincena.segundo" :etiqueta="t('secondCutoff')" :opciones="diasSegundo" /></div>
+              </div>
+              <div class="field fc-minimo"><span class="fc-etiqueta">{{ t('firstPayment') }}</span><FfSelector v-model="quincena.minimo" :etiqueta="t('firstPayment')" :opciones="opcionesMinimo" /></div>
+              <p class="fc-nota">{{ t('firstPaymentNote') }}</p>
+            </div>
+
+            <!-- 3 · Periodo -->
+            <div v-if="!esQuincena" class="step">
+              <span class="step-label"><span class="step-num">3</span>{{ t('stepPeriod') }}</span>
               <div class="range-row">
                 <div class="field">
                   <label for="sel-inicio">{{ t('start') }}</label>
@@ -85,15 +136,17 @@
               </Transition>
             </div>
 
-            <!-- 2 · Días de corte -->
-            <div class="step cutoff-field" ref="cortesBox">
+            <!-- 4 · Días de corte -->
+            <div v-if="!esQuincena" class="step cutoff-field" ref="cortesBox">
               <span class="step-label" id="lbl-cortes">
-                <span class="step-num">2</span>{{ t('cutoff') }} <em>· {{ t('multiHint') }}</em>
+                <span class="step-num">4</span>{{ t('cutoff') }} <em>· {{ t('multiHint') }}</em>
               </span>
 
               <button
                 type="button"
                 class="multi-trigger"
+                :data-etiqueta="t('cutoff')"
+                data-fito-alias="corte|cortes|dia de corte|dias de corte"
                 :class="{ open: cortesOpen, 'has-value': form.cortes.length }"
                 aria-haspopup="listbox"
                 :aria-expanded="cortesOpen"
@@ -147,47 +200,9 @@
               </Transition>
             </div>
 
-            <!-- 3 · Tipo de pago -->
+            <!-- 5 · Colores -->
             <div class="step">
-              <span class="step-label"><span class="step-num">3</span>{{ t('paymentType') }}</span>
-              <div class="payment-options" role="radiogroup" :aria-label="t('paymentType')">
-                <button
-                  type="button"
-                  role="radio"
-                  :aria-checked="form.tipo === 'Mensual'"
-                  class="payment-option"
-                  :class="{ active: form.tipo === 'Mensual', 'is-taken': tipoRegistrado('Mensual') }"
-                  @click="form.tipo = 'Mensual'"
-                >
-                  <span class="payment-option-icon"><i class="bi bi-calendar-month"></i></span>
-                  <span class="payment-option-text">
-                    <strong>{{ t('monthly') }}</strong>
-                    <small>{{ tipoRegistrado('Mensual') ? t('alreadyRegistered') : t('monthlyDesc') }}</small>
-                  </span>
-                  <span class="radio-dot"></span>
-                </button>
-
-                <button
-                  type="button"
-                  role="radio"
-                  :aria-checked="form.tipo === 'Quincenal'"
-                  class="payment-option"
-                  :class="{ active: form.tipo === 'Quincenal', 'is-taken': tipoRegistrado('Quincenal') }"
-                  @click="form.tipo = 'Quincenal'"
-                >
-                  <span class="payment-option-icon"><i class="bi bi-calendar2-week"></i></span>
-                  <span class="payment-option-text">
-                    <strong>{{ t('biweekly') }}</strong>
-                    <small>{{ tipoRegistrado('Quincenal') ? t('alreadyRegistered') : t('biweeklyDesc') }}</small>
-                  </span>
-                  <span class="radio-dot"></span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 4 · Colores -->
-            <div class="step">
-              <span class="step-label"><span class="step-num">4</span>{{ t('colors') }}</span>
+              <span class="step-label"><span class="step-num">{{ esQuincena ? 4 : 5 }}</span>{{ t('colors') }}</span>
               <SelectorColoresCorte
                 :colores="{ periodo: colorActual('new', 'periodo'), corte: colorActual('new', 'corte') }"
                 :t="t"
@@ -213,6 +228,7 @@
                     {{ form.cortes.length ? form.cortes.join(', ') : '—' }}
                   </span>
                   <span class="tag tag-type">{{ form.tipo === 'Mensual' ? t('monthly') : t('biweekly') }}</span>
+                  <span class="tag">{{ opcionesTarifa.find((o) => o.valor === tarifaElegida)?.texto }}</span>
                   <span v-if="formCruzaMes" class="tag">{{ t('crossesMonth') }}</span>
                 </div>
               </div>
@@ -221,7 +237,7 @@
                 <span
                   v-for="n in 31"
                   :key="'pv-' + n"
-                  :style="{ '--i': n, '--c': reglaIdx(n) >= 0 && !enRango(n, form) ? colorDe(reglaIdx(n)) : colorNuevo }"
+                  :style="{ '--i': n, '--c': diaOcupado(n) && !enRango(n, form) ? colorDe(cortes.findIndex((c) => mismoAlcance(c) && enRango(n, c))) : colorNuevo }"
                   :class="{
                     on: enRango(n, form),
                     taken: diaOcupado(n) && !enRango(n, form),
@@ -235,20 +251,22 @@
                 <Transition name="fade" mode="out-in">
                   <p v-if="conflicto" :key="conflicto" class="conflict-msg" role="alert">
                     <i class="bi bi-exclamation-circle"></i>
-                    {{ conflicto === 'type' ? t('typeTaken') : conflicto === 'full' ? t('pickCutoff') : t('daysTaken') }}
+                    {{ conflicto === 'full' ? t('pickCutoff') : conflicto === 'gap' ? t('gapNote') : mesCompleto || esQuincena ? t('monthFullDesc') : t('daysTaken') }}
                   </p>
                   <p v-else key="ok" class="ok-msg"><i class="bi bi-check2-circle"></i>{{ t('readyToSave') }}</p>
                 </Transition>
 
+                <FfButton v-if="editando" variante="secundario" :disabled="guardando" @click="cancelarEdicion">{{ t('cancel') }}</FfButton>
                 <button
                   type="button"
                   class="btn-save"
+                  data-fito="final"
                   :disabled="!!conflicto || guardando || cargando"
                   @click="addCorte"
-                  :title="t('addBtnTitle')"
+                  :title="editando ? t('saveChanges') : t('addBtnTitle')"
                 >
-                  <i class="bi" :class="guardando ? 'bi-arrow-repeat spin' : 'bi-plus-lg'"></i>
-                  <span>{{ guardando ? t('saving') : t('addRule') }}</span>
+                  <i class="bi" :class="guardando ? 'bi-arrow-repeat spin' : editando ? 'bi-check-lg' : 'bi-plus-lg'"></i>
+                  <span>{{ guardando ? t('saving') : editando ? t('saveChanges') : t('addRule') }}</span>
                 </button>
               </div>
             </div>
@@ -264,6 +282,7 @@
               <p>{{ cortes.length }} {{ cortes.length === 1 ? t('configuredRule') : t('configuredRules') }}</p>
             </div>
             <span v-if="cortes.length" class="count-badge">{{ cortes.length }}</span>
+            <FfButton v-if="!soloLectura && cortes.length" class="fc-copiar" variante="secundario" tamano="sm" :disabled="copiando || guardando || cargando" @click="confirmarCopia = true"><i class="bi bi-copy" aria-hidden="true"></i> {{ t('copyAll') }}</FfButton>
           </div>
 
           <p v-if="cargando && !cortes.length" class="data-message">
@@ -282,6 +301,7 @@
               v-for="(item, index) in cortes"
               :key="item.id ?? index"
               class="saved-item"
+              :class="{ editando: editando === item.id }"
               :style="{ '--c': colorDe(index), '--cc': colorCorteDe(index), '--ink': textoSobre(colorDe(index)), '--cc-ink': textoSobre(colorCorteDe(index)), '--d': index * 80 + 'ms' }"
             >
               <div class="saved-index">R{{ index + 1 }}</div>
@@ -299,13 +319,14 @@
                   </span>
                 </div>
 
+                <strong class="saved-tarifa">{{ item.idPrecio ? item.tarifa || t('oneRate') : item.tipo === 'Mensual' ? t('allMonthly') : t('allBiweekly') }}</strong>
                 <div class="saved-bottom">
                   <span class="meta cutoff-info">
                     <i class="bi bi-scissors"></i>
                     {{ t('cutoffLabel') }}
                     <span v-for="d in item.cortes" :key="'sc-' + d" class="cut-pill">{{ d }}</span>
                   </span>
-                  <span class="meta"><i class="bi bi-calendar-range"></i> {{ diasEnRango(item) }} {{ t('daysUnit') }}</span>
+                  <span class="meta"><i class="bi bi-calendar-range"></i> {{ item.quincena ? t('everyFortnight') : t('everyMonth') }}</span>
                   <span v-if="cruzaMes(item)" class="meta wrap-meta">
                     <i class="bi bi-arrow-repeat"></i> {{ t('crossesMonth') }}
                   </span>
@@ -322,6 +343,16 @@
               </div>
 
               <div v-if="!soloLectura" class="saved-actions">
+                <button
+                  type="button"
+                  class="icon-btn icon-edit"
+                  :disabled="guardando || cargando"
+                  @click="editarCorte(index)"
+                  :title="t('edit')"
+                  :aria-label="t('edit')"
+                >
+                  <i class="bi bi-pencil"></i>
+                </button>
                 <button
                   type="button"
                   class="icon-btn icon-color"
@@ -380,6 +411,14 @@
         />
       </div>
     </div>
+
+    <FfDialogo v-if="confirmarCopia" :titulo="t('copyAll')" ancho="sm" :ocupado="copiando" @cerrar="confirmarCopia = false">
+      <p class="fc-aviso-copia">{{ t('copyNote') }}</p>
+      <template #pie>
+        <FfButton variante="secundario" :disabled="copiando" @click="confirmarCopia = false">{{ t('cancel') }}</FfButton>
+        <FfButton :cargando="copiando" :texto-cargando="t('copying')" @click="copiarASedes">{{ t('copyConfirm') }}</FfButton>
+      </template>
+    </FfDialogo>
   </div>
 </template>
 
@@ -387,14 +426,19 @@
 import { hoyActual, regionActual } from '@/utils/region';
 import FfResumen, { type DatoResumen } from '@/components/ui/FfResumen.vue';
 import FfEncabezado from '@/components/ui/FfEncabezado.vue';
+import FfButton from '@/components/ui/FfButton.vue';
+import FfDialogo from '@/components/ui/FfDialogo.vue';
+import FfOpciones from '@/components/ui/FfOpciones.vue';
+import FfSelector from '@/components/ui/FfSelector.vue';
 import { textoSeguro } from '@/utils/erroresApi';
+import { tx } from '@/composables/useUiLang';
 /**
  * Fechas de corte de cobro (periodos mensual/quincenal y días de corte por sucursal).
  * Componente compartido: se usa como modal (dashboards, registro de clientes) y como
  * página completa (views/CutoffDatesPage.vue) con la prop `page`.
  * Propietario, Admin y Gerente editan (igual que el backend); Recepción solo consulta.
  */
-import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import NotificationSystem from '@/components/Modals/NotificationSystem.vue';
 import CorteCalendario from './CorteCalendario.vue';
 import SelectorColoresCorte from './SelectorColoresCorte.vue';
@@ -437,14 +481,28 @@ const translations: Record<string, Record<string, string>> = {
     loading: 'Cargando fechas de corte...',
     billingConfig: 'Configuración de cobros',
     close: 'Cerrar',
-    start: 'Inicio',
-    end: 'Término',
+    start: 'Desde',
+    end: 'Hasta',
     cutoff: 'Corte',
     paymentType: 'Tipo de pago',
     monthly: 'Mensual',
     biweekly: 'Quincenal',
     monthlyDesc: 'Un cobro por mes',
-    biweeklyDesc: 'Dos periodos al mes',
+    biweeklyDesc: 'Para tus tarifas quincenales',
+    biweeklyMode: 'Cómo se cobra la quincena',
+    twoPerMonth: 'Dos cortes al mes', twoPerMonthDesc: 'Paga cada quincena, por ejemplo el 15 y el último día.',
+    onePerMonth: 'Un corte al mes', onePerMonthDesc: 'Se maneja como un mes regular.',
+    ratesStep: 'Tarifas', allMonthly: 'Todas las mensuales', allBiweekly: 'Todas las quincenales', oneRate: 'Una tarifa',
+    allRatesNote: 'Se usa en las tarifas de este tipo que no tengan sus propios cortes.',
+    ownRateNote: 'Solo para esta tarifa. Puede compartir días con las demás.',
+    twoCutoffs: 'Días de corte', firstCutoff: 'Primer corte', secondCutoff: 'Segundo corte', lastDay: 'Último día',
+    firstPayment: 'Primer pago', minDays: 'Al menos {n} días antes del corte', anyDay: 'Al corte más cercano',
+    firstPaymentNote: 'Si al inscribirse faltan menos días, su primer corte será el siguiente. Los socios actuales cambian en su próximo pago.',
+    gapNote: 'Deja unos 15 días entre los dos cortes.', everyFortnight: 'Cada quincena', everyMonth: 'Cada mes',
+    edit: 'Editar', editConfig: 'Editar configuración', editConfigDesc: 'Cambia los días, el corte o las tarifas y guarda.',
+    saveChanges: 'Guardar cambios', cancel: 'Cancelar', editedMsg: 'Fecha de corte actualizada', retired: 'retirada',
+    copyAll: 'Copiar a todas las sedes', copyConfirm: 'Copiar a todas', copying: 'Copiando...', copiedMsg: 'Fechas de corte copiadas a las otras sucursales.',
+    copyNote: 'Las otras sedes tendrán las mismas fechas de corte que esta. Se reemplazan las que tengan esas mismas tarifas; los socios actuales cambian en su próximo pago.',
     addBtnTitle: 'Agregar fecha de corte',
     addRule: 'Agregar fecha de corte',
     activeConfigs: 'Configuraciones activas',
@@ -468,9 +526,7 @@ const translations: Record<string, Record<string, string>> = {
     crossesMonth: 'Cruza de mes',
     wrapNote: 'El periodo empieza en un mes y termina en el siguiente (por ejemplo, del 24 al 7).',
     occupied: 'ocupado',
-    alreadyRegistered: 'Ya registrado',
-    typeTaken: 'Ya hay un corte de este tipo. Elimínalo para registrar otro.',
-    daysTaken: 'Algunos días del periodo ya están ocupados por otro corte.',
+    daysTaken: 'Algunos días ya están ocupados por otro corte de estas tarifas.',
     allTaken: 'Ya registraste un corte mensual y uno quincenal. Elimina uno para agregar otro.',
     pickCutoff: 'Selecciona al menos un día de corte.',
     readyToSave: 'Listo para guardar',
@@ -485,8 +541,7 @@ const translations: Record<string, Record<string, string>> = {
     daysCovered: 'días cubiertos',
     coverage: 'Cobertura del mes',
     free: 'Libres',
-    monthFull: 'Todo el mes está configurado',
-    monthFullDesc: 'Los 31 días ya pertenecen a una regla. Para crear un periodo nuevo, elimina una de las configuraciones activas.',
+    monthFullDesc: 'Estas tarifas ya tienen cortes. Elige otra tarifa o elimina su configuración.',
     nextCutoff: 'Próximo corte',
     inDays: 'Faltan {n} días',
     todayCutoff: '¡Hoy es día de corte!',
@@ -503,7 +558,7 @@ const translations: Record<string, Record<string, string>> = {
     editColors: 'Cambiar colores',
     resetColors: 'Restablecer',
     colorsLocalNote: 'Los colores se guardan en este navegador para esta sucursal.',
-    shortMonthNote: 'Este mes tiene {n} días, así que el corte del día {d} no aparece en el calendario.'
+    shortMonthNote: 'Este mes tiene {n} días, así que el corte del día {d} cae en el último día.'
   },
   en: {
     addTitle: 'CUTOFF',
@@ -514,14 +569,28 @@ const translations: Record<string, Record<string, string>> = {
     loading: 'Loading cutoff dates...',
     billingConfig: 'Billing configuration',
     close: 'Close modal',
-    start: 'Start',
-    end: 'End',
+    start: 'From',
+    end: 'To',
     cutoff: 'Cutoff',
     paymentType: 'Payment type',
     monthly: 'Monthly',
     biweekly: 'Biweekly',
     monthlyDesc: 'One charge per month',
-    biweeklyDesc: 'Two periods per month',
+    biweeklyDesc: 'For your biweekly plans',
+    biweeklyMode: 'How the fortnight is billed',
+    twoPerMonth: 'Two cutoffs a month', twoPerMonthDesc: 'Pays every fortnight, for example on the 15th and the last day.',
+    onePerMonth: 'One cutoff a month', onePerMonthDesc: 'Handled as a regular month.',
+    ratesStep: 'Plans', allMonthly: 'All monthly plans', allBiweekly: 'All biweekly plans', oneRate: 'One plan',
+    allRatesNote: 'Used by plans of this type that have no cutoffs of their own.',
+    ownRateNote: 'Only for this plan. It can share days with the others.',
+    twoCutoffs: 'Cutoff days', firstCutoff: 'First cutoff', secondCutoff: 'Second cutoff', lastDay: 'Last day',
+    firstPayment: 'First payment', minDays: 'At least {n} days before the cutoff', anyDay: 'To the nearest cutoff',
+    firstPaymentNote: 'If fewer days are left when they join, their first cutoff is the next one. Current members switch on their next payment.',
+    gapNote: 'Leave about 15 days between the two cutoffs.', everyFortnight: 'Every fortnight', everyMonth: 'Every month',
+    edit: 'Edit', editConfig: 'Edit configuration', editConfigDesc: 'Change the days, cutoff or plans and save.',
+    saveChanges: 'Save changes', cancel: 'Cancel', editedMsg: 'Cutoff date updated', retired: 'retired',
+    copyAll: 'Copy to all branches', copyConfirm: 'Copy to all', copying: 'Copying...', copiedMsg: 'Cutoff dates copied to the other branches.',
+    copyNote: 'The other branches will have the same cutoff dates as this one. Those for the same plans are replaced; current members switch on their next payment.',
     addBtnTitle: 'Add cutoff date',
     addRule: 'Add cutoff date',
     activeConfigs: 'Active configurations',
@@ -545,9 +614,7 @@ const translations: Record<string, Record<string, string>> = {
     crossesMonth: 'Crosses months',
     wrapNote: 'The period starts in one month and ends in the next (for example, from the 24th to the 7th).',
     occupied: 'taken',
-    alreadyRegistered: 'Already registered',
-    typeTaken: 'A cutoff of this type already exists. Delete it to register another.',
-    daysTaken: 'Some days in this period are already used by another cutoff.',
+    daysTaken: 'Some days are already used by another cutoff of these plans.',
     allTaken: 'You already registered one monthly and one biweekly cutoff. Delete one to add another.',
     pickCutoff: 'Select at least one cutoff day.',
     readyToSave: 'Ready to save',
@@ -562,8 +629,7 @@ const translations: Record<string, Record<string, string>> = {
     daysCovered: 'days covered',
     coverage: 'Month coverage',
     free: 'Free',
-    monthFull: 'The whole month is configured',
-    monthFullDesc: 'All 31 days already belong to a rule. To create a new period, delete one of the active configurations.',
+    monthFullDesc: 'These plans already have cutoffs. Choose another plan or delete their configuration.',
     nextCutoff: 'Next cutoff',
     inDays: '{n} days left',
     todayCutoff: 'Today is a cutoff day!',
@@ -580,20 +646,50 @@ const translations: Record<string, Record<string, string>> = {
     editColors: 'Change colors',
     resetColors: 'Reset',
     colorsLocalNote: 'Colors are saved in this browser for this branch.',
-    shortMonthNote: 'This month has {n} days, so the cutoff on day {d} is not shown in the calendar.'
+    shortMonthNote: 'This month has {n} days, so the cutoff on day {d} falls on the last day.'
   }
 };
 
 const t = (key: string) =>
-  translations[settings.idioma]?.[key] || translations.es?.[key] || key;
+  (settings.idioma === 'en' && translations.en?.[key] ? tx(translations.es?.[key] ?? '', translations.en[key]) : translations.es?.[key]) || key;
 
 const form = reactive<CorteItem>({
   inicio: 1,
   termino: 15,
   corte: 2,
-  cortes: [2],
+  cortes: [],
   tipo: 'Mensual'
 });
+
+/* ---------- Tarifas y quincena con dos cortes ---------- */
+const tarifas = ref<{ id: number; nombre: string; periodo: string }[]>([]);
+const tarifaElegida = ref(0); // 0 = todas las de su tipo
+const modo = ref<'dos' | 'uno'>('dos');
+const quincena = reactive({ primero: 15, segundo: 31, minimo: 7 });
+const esQuincena = computed(() => form.tipo === 'Quincenal' && modo.value === 'dos');
+/** Regla que se está editando (null = se agrega una nueva). */
+const editando = ref<number | null>(null);
+const opcionesModo = computed(() => [
+  { valor: 'dos' as const, texto: t('twoPerMonth'), detalle: t('twoPerMonthDesc') },
+  { valor: 'uno' as const, texto: t('onePerMonth'), detalle: t('onePerMonthDesc') }
+]);
+const opcionesTarifa = computed(() => [
+  { valor: 0, texto: form.tipo === 'Mensual' ? t('allMonthly') : t('allBiweekly') },
+  ...tarifas.value.filter((x) => x.periodo === form.tipo).map((x) => ({ valor: x.id, texto: x.nombre })),
+  ...tarifaRetirada.value
+]);
+/** Al editar una regla cuya tarifa ya no está activa, se muestra para no cambiarla sin querer. */
+const tarifaRetirada = computed(() => {
+  const c = cortes.value.find((x) => x.id === editando.value);
+  return c?.idPrecio && c.tipo === form.tipo && !tarifas.value.some((x) => x.id === c.idPrecio && x.periodo === form.tipo)
+    ? [{ valor: c.idPrecio, texto: `${c.tarifa || t('oneRate')} · ${t('retired')}` }] : [];
+});
+const opcionDia = (n: number) => ({ valor: n, texto: n === 31 ? t('lastDay') : `${t('dayLabel')} ${n}` });
+const diasPrimero = computed(() => DIAS.filter((n) => n <= 19).map(opcionDia));
+const diasSegundo = computed(() => DIAS.filter((n) => n >= quincena.primero + 12 && n <= quincena.primero + 18).map(opcionDia));
+const opcionesMinimo = computed(() => [0, 3, 5, 7, 10].map((n) => ({ valor: n, texto: n ? t('minDays').replace('{n}', String(n)) : t('anyDay') })));
+/** Dos reglas chocan solo si son del mismo tipo y para las mismas tarifas. */
+const mismoAlcance = (c: CorteItem) => c.id !== editando.value && c.tipo === form.tipo && (c.idPrecio || 0) === tarifaElegida.value;
 
 const cortes = ref<CorteItem[]>([]);
 const cargando = ref(false);
@@ -639,7 +735,11 @@ const cargarCortes = async () => {
       termino: Number(x.Termino),
       corte: Number(x.Corte),
       cortes: (Array.isArray(x.Dias_Corte) ? x.Dias_Corte : [Number(x.Corte)]).map(Number),
-      tipo: x.Tipo_Pago
+      tipo: x.Tipo ?? x.Tipo_Pago,
+      idPrecio: Number(x.ID_Precio) || 0,
+      tarifa: x.Tarifa || '',
+      quincena: Boolean(x.Cada_Quincena),
+      minimo: Number(x.Dias_Minimos ?? 7)
     }));
     let cambio = false;
     const siguiente = { ...coloresGuardados.value };
@@ -661,10 +761,24 @@ const cargarCortes = async () => {
   }
 };
 
+const cargarTarifas = async () => {
+  const sede = obtenerSede();
+  if (!sede || soloLectura.value) return;
+  try {
+    const res = await fetch(`${api.replace(/cortes$/, 'precios')}?sede_id=${sede}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${token()}` } });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || `Error HTTP ${res.status}`);
+    tarifas.value = (Array.isArray(data) ? data : data.data || [])
+      .filter((x: any) => x.ID_Precio && (x.Estado_Paquete ?? 'Activo') === 'Activo')
+      .map((x: any) => ({ id: Number(x.ID_Precio), nombre: String(x.Nombre_Paquete || ''), periodo: String(x.Periodo || '') }));
+  } catch (e: any) {
+    toastRef.value?.notify?.(textoSeguro(e), 'error');
+  }
+};
+
 const formCruzaMes = computed(() => cruzaMes(form));
 
-const tipoRegistrado = (_tipo: string) => false;
-const diaOcupado = (n: number) => cortes.value.some((c) => enRango(n, c));
+const diaOcupado = (n: number) => cortes.value.some((c) => mismoAlcance(c) && enRango(n, c));
 const diasDe = (c: CorteItem) => DIAS.filter((n) => enRango(n, c));
 
 /* ---------- Colores: cada regla tiene su propio color ---------- */
@@ -703,8 +817,8 @@ const colorCorteDe = (i: number): string => coloresDe(i).corte;
 
 /* Colores de la regla nueva (vacío = usar el de la paleta) */
 const colorForm = reactive<ColoresRegla>({ periodo: '', corte: '' });
-const colorNuevo = computed(() => colorForm.periodo || paletaDe(cortes.value.length));
-const colorNuevoCorte = computed(() => colorForm.corte || colorNuevo.value);
+const colorNuevo = computed(() => colorForm.periodo || (editando.value ? colorDe(cortes.value.findIndex((c) => c.id === editando.value)) : paletaDe(cortes.value.length)));
+const colorNuevoCorte = computed(() => colorForm.corte || (editando.value && !colorForm.periodo ? colorCorteDe(cortes.value.findIndex((c) => c.id === editando.value)) : colorNuevo.value));
 
 const editColorId = ref<number | null>(null);
 
@@ -729,9 +843,9 @@ const restablecerColores = (i: number) => {
 const reglaIdx = (n: number) => indiceRegla(cortes.value, n);
 const corteIdx = (n: number) => indiceCorte(cortes.value, n);
 
-const diasCubiertos = computed(() => DIAS.filter((n) => diaOcupado(n)).length);
+const diasCubiertos = computed(() => DIAS.filter((n) => reglaIdx(n) >= 0).length);
 const diasLibres = computed(() => 31 - diasCubiertos.value);
-const mesCompleto = computed(() => cortes.value.length > 0 && diasLibres.value === 0);
+const mesCompleto = computed(() => DIAS.every((n) => diaOcupado(n)));
 
 /* ---------- Calendario del mes: CorteCalendario.vue ---------- */
 const hoy = new Date(`${hoyActual()}T12:00:00`);
@@ -745,7 +859,7 @@ const proximoCorte = computed(() => {
   if (!cortes.value.length) return null;
   for (let k = 0; k < 70; k++) {
     const f = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + k);
-    const idx = corteIdx(f.getDate());
+    const idx = indiceCorte(cortes.value, f.getDate(), new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate());
     if (idx >= 0) return { fecha: f, dias: k, idx };
   }
   return null;
@@ -789,7 +903,8 @@ watch([() => form.inicio, () => form.termino], () => {
   syncCorte();
 });
 
-const conflicto = computed<'type' | 'days' | 'full' | null>(() => {
+const conflicto = computed<'gap' | 'days' | 'full' | null>(() => {
+  if (esQuincena.value && !diasSegundo.value.some((o) => o.valor === quincena.segundo)) return 'gap';
   if (!form.cortes.length) return 'full';
   if (diasDe(form).some((n) => diaOcupado(n))) return 'days';
   return null;
@@ -797,7 +912,7 @@ const conflicto = computed<'type' | 'days' | 'full' | null>(() => {
 
 /** Si el periodo del formulario choca con reglas guardadas, propone el primer bloque libre. */
 const elegirRangoLibre = () => {
-  if (soloLectura.value || !cortes.value.length) return;
+  if (soloLectura.value || esQuincena.value || editando.value || !cortes.value.length) return;
   if (!diasDe(form).some((n) => diaOcupado(n))) return;
   const inicio = DIAS.find((n) => !diaOcupado(n));
   if (!inicio) return;
@@ -805,21 +920,26 @@ const elegirRangoLibre = () => {
   while (termino < 31 && !diaOcupado(termino + 1)) termino++;
   form.inicio = inicio;
   form.termino = termino;
-  form.cortes = [inicio];
+  form.cortes = [];
   syncCorte();
 };
 
 watch(
   cortes,
-  () => {
-    if (tipoRegistrado(form.tipo)) {
-      const libre = form.tipo === 'Mensual' ? 'Quincenal' : 'Mensual';
-      if (!tipoRegistrado(libre)) form.tipo = libre;
-    }
-    elegirRangoLibre();
-  },
+  () => elegirRangoLibre(),
   { deep: true }
 );
+watch(() => form.tipo, () => { tarifaElegida.value = 0; });
+watch(() => quincena.primero, () => {
+  if (!diasSegundo.value.some((o) => o.valor === quincena.segundo)) quincena.segundo = Math.min(31, quincena.primero + 15);
+});
+/* Con dos cortes al mes la regla abarca el mes completo. */
+watch([esQuincena, tarifaElegida, () => quincena.primero, () => quincena.segundo], async ([dos], [antes]) => {
+  if (dos) { form.inicio = 1; form.termino = 31; form.cortes = [quincena.primero, quincena.segundo]; }
+  else if (antes) { form.inicio = 1; form.termino = 15; form.cortes = []; }
+  syncCorte();
+  elegirRangoLibre();
+});
 
 const addCorte = async () => {
   if (soloLectura.value || conflicto.value || guardando.value) return;
@@ -829,30 +949,89 @@ const addCorte = async () => {
     return;
   }
   guardando.value = true;
-  const pendiente = { inicio: form.inicio, termino: form.termino, periodo: colorNuevo.value, corte: colorNuevoCorte.value };
+  const id = editando.value;
+  const antes = new Set(cortes.value.map((c) => c.id));
+  const pendiente = { periodo: colorNuevo.value, corte: colorNuevoCorte.value };
   try {
-    await request('', {
-      method: 'POST',
+    await request(id ? `/${id}` : '', {
+      method: id ? 'PUT' : 'POST',
       body: JSON.stringify({
         sede_id: sede,
         inicio: form.inicio,
         termino: form.termino,
         corte: form.cortes[0],
         cortes: form.cortes,
-        tipo: form.tipo
+        tipo: form.tipo,
+        id_precio: tarifaElegida.value || null,
+        cada_quincena: esQuincena.value,
+        dias_minimos: quincena.minimo
       })
     });
     await cargarCortes();
-    const nueva = cortes.value.find((c) => c.inicio === pendiente.inicio && c.termino === pendiente.termino);
+    const nueva = cortes.value.find((c) => (id ? c.id === id : !antes.has(c.id)));
+    if (id) cancelarEdicion();
     if (nueva?.id != null) fijarColores(nueva.id, { periodo: pendiente.periodo, corte: pendiente.corte });
     colorForm.periodo = '';
     colorForm.corte = '';
     window.dispatchEvent(new CustomEvent('sahwa:cortes-changed', { detail: { sede_id: sede } }));
-    toastRef.value?.notify?.(t('successMsg'), 'success');
+    toastRef.value?.notify?.(t(id ? 'editedMsg' : 'successMsg'), 'success');
   } catch (e: any) {
     toastRef.value?.notify?.(textoSeguro(e), 'error');
   } finally {
     guardando.value = false;
+  }
+};
+
+/* ---------- Editar una regla guardada ---------- */
+const editarCorte = async (index: number) => {
+  const c = cortes.value[index];
+  if (soloLectura.value || !c?.id || guardando.value) return;
+  editColorId.value = null;
+  cortesOpen.value = false;
+  colorForm.periodo = '';
+  colorForm.corte = '';
+  editando.value = c.id;
+  form.tipo = c.tipo;
+  modo.value = c.tipo !== 'Quincenal' || c.quincena ? 'dos' : 'uno';
+  if (c.quincena) {
+    quincena.primero = c.cortes[0] ?? 15;
+    await nextTick();
+    quincena.segundo = c.cortes[1] ?? 31;
+    quincena.minimo = c.minimo ?? 7;
+  }
+  // Cambiar el tipo o los días limpia lo que depende de ellos: se espera a que termine antes de poner lo siguiente.
+  await nextTick();
+  tarifaElegida.value = c.idPrecio || 0;
+  await nextTick();
+  form.inicio = c.inicio;
+  form.termino = c.termino;
+  await nextTick();
+  form.cortes = [...c.cortes];
+  syncCorte();
+  document.getElementById('cutoff-config')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+const cancelarEdicion = () => {
+  editando.value = null;
+  cortesOpen.value = false;
+  colorForm.periodo = '';
+  colorForm.corte = '';
+  elegirRangoLibre();
+};
+
+/* ---------- Copiar a las otras sedes ---------- */
+const confirmarCopia = ref(false);
+const copiando = ref(false);
+const copiarASedes = async () => {
+  if (copiando.value) return;
+  copiando.value = true;
+  try {
+    const r = await request('/copiar-sedes', { method: 'POST', body: JSON.stringify({ sede_id: obtenerSede() }) });
+    toastRef.value?.notify?.(settings.idioma === 'en' && !r.omitidas?.length ? t('copiedMsg') : r.message || t('copiedMsg'), r.omitidas?.length ? 'warning' : 'success');
+  } catch (e: any) {
+    toastRef.value?.notify?.(textoSeguro(e), 'error');
+  } finally {
+    copiando.value = false;
+    confirmarCopia.value = false;
   }
 };
 
@@ -866,6 +1045,7 @@ const removeCorte = async (index: number) => {
     coloresGuardados.value = resto;
     guardarColores();
     if (editColorId.value === item.id) editColorId.value = null;
+    if (editando.value === item.id) cancelarEdicion();
     await cargarCortes();
     window.dispatchEvent(new CustomEvent('sahwa:cortes-changed', { detail: { sede_id: obtenerSede() } }));
     toastRef.value?.notify?.(t('deleteMsg'), 'info');
@@ -881,17 +1061,19 @@ const handleLanguageChange = (e: Event) => {
   settings.idioma = customEvent.detail?.idioma || leerIdiomaEditor();
 };
 
+const alCambiarSede = () => { cancelarEdicion(); confirmarCopia.value = false; tarifaElegida.value = 0; void cargarCortes(); void cargarTarifas(); };
 onMounted(() => {
   settings.idioma = leerIdiomaEditor();
   window.addEventListener('idioma-changed', handleLanguageChange);
-  window.addEventListener('sahwa:branch-changed', cargarCortes);
+  window.addEventListener('sahwa:branch-changed', alCambiarSede);
   document.addEventListener('click', onDocClick);
   void cargarCortes();
+  void cargarTarifas();
 });
 
 onUnmounted(() => {
   window.removeEventListener('idioma-changed', handleLanguageChange);
-  window.removeEventListener('sahwa:branch-changed', cargarCortes);
+  window.removeEventListener('sahwa:branch-changed', alCambiarSede);
   document.removeEventListener('click', onDocClick);
 });
 
@@ -1096,6 +1278,12 @@ i.bi { display: inline-block; line-height: 1; }
   border: 0; border-radius: 9px; background: var(--color-botones, #ffffff);
 }
 .btn-done:hover { filter: brightness(1.1); }
+.fc-modo { margin-top: 12px; }
+.fc-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fc-minimo { margin-top: 14px; }
+.fc-etiqueta { margin-bottom: 6px; color: var(--ui-label); font-size: 0.86rem; font-weight: 600; }
+.fc-nota { margin: 8px 0 0; color: var(--ui-label); font-size: 0.86rem; line-height: 1.45; }
+.saved-tarifa { color: var(--ui-title); font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
 .payment-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .payment-option {
   min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer;
@@ -1203,6 +1391,11 @@ i.bi { display: inline-block; line-height: 1; }
   color: var(--muted); border: 1px solid var(--line); border-radius: 10px; background: rgba(0, 0, 0, 0.15);
   transition: all 0.2s ease;
 }
+.icon-edit:hover:not(:disabled), .saved-item.editando .icon-edit { color: var(--c); border-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.icon-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon-edit:disabled { opacity: 0.45; cursor: not-allowed; }
+.saved-item.editando { border-color: var(--c); }
+.fc-aviso-copia { margin: 0; line-height: 1.5; }
 .icon-color:hover, .icon-color.active { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); transform: scale(1.06); }
 .icon-color.active .dual-dot { transform: rotate(180deg); }
 .dual-dot { display: flex; transition: transform 0.35s var(--ease-spring); }
@@ -1280,6 +1473,8 @@ i.bi { display: inline-block; line-height: 1; }
 .is-page .panel-header { align-items: flex-start; margin-bottom: 18px; }
 .card, .is-page .card { padding: 16px; border-radius: 14px; }
 .section-heading { margin-bottom: 16px; }
+#cutoff-list .section-heading { flex-wrap: wrap; }
+.fc-copiar { width: 100%; }
 .step { margin-bottom: 18px; }
 .multi-panel { position: static; margin-top: 8px; box-shadow: none; }
 .rule-preview { padding: 14px; }
@@ -1329,8 +1524,6 @@ i.bi { display: inline-block; line-height: 1; }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 
 .fc-resumen { margin-bottom: 18px; }
-.fc-completo h3 { margin: 0; color: var(--title); font: 600 1.15rem/1.3 var(--ff-font-heading); }
-.fc-completo p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
 /* Reglas guardadas: una lista limpia; el color solo marca el número. */
 .saved-item::before { display: none; }
 .saved-item:hover { transform: none; box-shadow: none; }

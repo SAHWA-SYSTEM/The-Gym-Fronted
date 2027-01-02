@@ -9,6 +9,13 @@ export interface CorteItem {
   corte: number;
   cortes: number[];
   tipo: string;
+  /** 0 = todas las tarifas de su tipo. */
+  idPrecio?: number;
+  tarifa?: string;
+  /** Dos cortes al mes. */
+  quincena?: boolean;
+  /** Días mínimos antes del primer corte (dos cortes al mes). */
+  minimo?: number;
 }
 
 export const DIAS = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -23,8 +30,9 @@ export const enRango = (n: number, c: { inicio: number; termino: number }) =>
 
 /** Índice de la regla cuyo periodo contiene el día n (-1 si ninguna). */
 export const indiceRegla = (lista: CorteItem[], n: number) => lista.findIndex((c) => enRango(n, c));
-/** Índice de la regla que corta el día n (-1 si ninguna). */
-export const indiceCorte = (lista: CorteItem[], n: number) => lista.findIndex((c) => c.cortes.includes(n));
+/** Índice de la regla que corta el día n (-1 si ninguna). En meses cortos, el 29, 30 o 31 corta el último día del mes. */
+export const indiceCorte = (lista: CorteItem[], n: number, diasMes = 31) =>
+  lista.findIndex((c) => c.cortes.some((d) => Math.min(d, diasMes) === n));
 
 /* ---------- Colores: cada regla tiene su propio color ---------- */
 export const PALETA = ['#ff9f5a', '#34d399', '#d4d4d4', '#38bdf8', '#f472b6', '#facc15', '#fb7185', '#2dd4bf'];

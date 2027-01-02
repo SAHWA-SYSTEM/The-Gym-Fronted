@@ -97,11 +97,11 @@ const sugerencias = computed<OpcionRespuesta[]>(() => {
 });
 /** Órdenes exactas: se entienden igual en cualquier idioma. */
 function porRol(): OpcionRespuesta[] {
-  const s = (es: string, en: string, orden: string, datos = {}) => ({ texto: tx(es, en), mensaje: `/${orden} ${JSON.stringify(datos)}` });
+  const s = (es: string, en: string, orden = '', datos = {}) => ({ texto: tx(es, en), mensaje: orden ? `/${orden} ${JSON.stringify(datos)}` : es });
   const rol = asistente.estado?.rol;
-  if (rol === 'MEMBER') return [s('¿Cuándo vence mi membresía?', 'When does my membership expire?', 'mi_membresia'), s('Clases disponibles', 'Available classes', 'clases_disponibles'), s('Productos', 'Products', 'productos')];
-  if (rol === 'GYM_COACH') return [s('Mis tareas', 'My tasks', 'mis_tareas'), s('Clases de hoy', "Today's classes", 'clases_hoy'), s('Asistencias de hoy', "Today's check-ins", 'asistencias_hoy')];
-  return [s('Resumen de hoy', "Today's summary", 'resumen_dia'), s('Socios por vencer', 'Expiring members', 'socios_por_vencer'), s('Registrar cliente', 'Register a member', 'ir', { ruta: 'register-clients' })];
+  if (rol === 'MEMBER') return [s('¿Cuándo vence mi membresía?', 'When does my membership expire?', 'mi_membresia'), s('Clases disponibles', 'Available classes', 'clases_disponibles'), s('Productos', 'Products', 'productos'), s('Registrar una comida', 'Log a meal')];
+  if (rol === 'GYM_COACH') return [s('Mis tareas', 'My tasks', 'mis_tareas'), s('Clases de hoy', "Today's classes", 'clases_hoy'), s('Asistencias de hoy', "Today's check-ins", 'asistencias_hoy'), s('Crear una rutina', 'Create a routine')];
+  return [s('Resumen de hoy', "Today's summary", 'resumen_dia'), s('Socios por vencer', 'Expiring members', 'socios_por_vencer'), s('Registrar cliente', 'Register a member', 'ir', { ruta: 'register-clients' }), s('Cobrar a un socio', 'Charge a member')];
 }
 
 async function alFinal() {
@@ -230,6 +230,7 @@ const formulario = useLlenarFormulario({
   estaEn: (ruta) => camino().endsWith(`/${ruta}`),
   ir: (ruta) => { achicado = false; const r = destino(ruta); if (r) void router.push(r.fullPath); aLaVista(); },
   aLaVista,
+  camino,
 });
 /** Lo último lo contestó el llenado: sus opciones se resuelven aquí, no en el servidor. */
 let llenando = false;

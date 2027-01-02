@@ -836,7 +836,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
                   {{ scheduleMode === 'required' ? L('Obligatorio', 'Required', 'Obligatoire', 'Obrigatório') : L('Opcional', 'Optional', 'Facultatif', 'Opcional') }}
                 </span>
               </div>
-              <label v-if="scheduleMode === 'optional'" class="switch-row">
+              <label v-if="scheduleMode === 'optional'" class="switch-row" data-fito="llenar">
                 <span class="switch-toggle">
                   <input v-model="form.tieneHorario" type="checkbox" />
                   <span class="slider-round"></span>

@@ -8,11 +8,7 @@ import { BIOMETRIA } from '@/config/funciones';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import HeadingAdmin from './HeadingGYM_ADMIN.vue';
-import AddScheduleModal from '@/components/Modals/GymOpeningHours.vue';
-import ViewScheduleModal from '@/components/Modals/ViewScheduleModal.vue';
-import AccessAttendanceModal from '@/components/Modals/AccessAttendanceModal.vue';
-import CorreoMasivo from '@/components/GYM/Email/BulkEmail.vue';
-import CutoffDates from '@/components/GYM/Cutoff/CutoffDates.vue';
+import { ventanaDiferida } from '@/utils/ventanaDiferida';
 import DashHero from '@/components/GYM/Dashboard/DashHero.vue';
 import DashPanel from '@/components/GYM/Dashboard/DashPanel.vue';
 import DashConsolidado from '@/components/GYM/Dashboard/DashConsolidado.vue';
@@ -34,6 +30,13 @@ import { useDashLang } from '@/composables/gym/dashboard/useDashLang';
 import { useAccountStatus } from '@/composables/gym/dashboard/useAccountStatus';
 import { locationFromSede, useBranchMap } from '@/composables/gym/dashboard/useBranchMap';
 import { useFinanceDashboard, type DashIdentity, type FinanceTarget } from '@/composables/gym/dashboard/useFinanceDashboard';
+
+// Se descargan al abrirlas.
+const AddScheduleModal = ventanaDiferida(() => import('@/components/Modals/GymOpeningHours.vue'));
+const ViewScheduleModal = ventanaDiferida(() => import('@/components/Modals/ViewScheduleModal.vue'));
+const AccessAttendanceModal = ventanaDiferida(() => import('@/components/Modals/AccessAttendanceModal.vue'));
+const CorreoMasivo = ventanaDiferida(() => import('@/components/GYM/Email/BulkEmail.vue'));
+const CutoffDates = ventanaDiferida(() => import('@/components/GYM/Cutoff/CutoffDates.vue'));
 
 const ROLE = 'GYM_ADMIN' as const;
 const router = useRouter();

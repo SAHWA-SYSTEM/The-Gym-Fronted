@@ -6,13 +6,15 @@
  *  - Lector: evento sahwa:lector (huella → /control-acceso/huella con solo_identificar; código → resolver-qr).
  * Siempre en la sede del cobro: el backend valida sede asignada y que la membresía la incluya.
  */
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import FfDialogo from '@/components/ui/FfDialogo.vue';
 import FfButton from '@/components/ui/FfButton.vue';
+import BotonCamara from '@/components/ui/BotonCamara.vue';
+import { useCamara } from '@/composables/useCamara';
 import { apiFetch } from '@/utils/apiCliente';
 import { getGymToken } from '@/utils/gymSession';
 import { textoSeguro } from '@/utils/erroresApi';
-import { camaraDisponible, cargarMotorRostro, distancia, leerRostro, TEXTO_MOTIVO } from '@/utils/rostro';
+import { camaraDisponible, cargarMotorRostro, distancia, leerRostro, textoMotivo } from '@/utils/rostro';
 import { escucharLector } from '@/utils/lectorBiometrico';
 import { tx } from '@/composables/useUiLang';
 
@@ -27,7 +29,7 @@ const error = ref('');
 const ocupado = ref(false);
 const codigoManual = ref('');
 const hayCamara = camaraDisponible();
-let stream: MediaStream | null = null;
+const { espejo, hayOtra, cambiando, abrir, cambiar, cerrar: cerrarCamara } = useCamara(video);
 let ciclo = 0;
 let detector: { detect: (v: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>> } | null = null;
 let jsQR: ((d: Uint8ClampedArray, w: number, h: number, o?: object) => { data?: string } | null) | null = null;
@@ -42,8 +44,7 @@ const MODOS = computed(() => [
 
 const detener = () => {
   ciclo++;
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = null;
+  cerrarCamara();
 };
 const esperar = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
@@ -92,21 +93,7 @@ const enviarManual = () => {
 };
 
 const abrirCamara = async (frontal: boolean, turno: number) => {
-  const nuevo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: frontal ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-  if (turno !== ciclo) {
-    nuevo.getTracks().forEach((t) => t.stop());
-    return;
-  }
-  stream = nuevo;
-  await nextTick();
-  if (turno !== ciclo) {
-    detener();
-    return;
-  }
-  if (video.value) {
-    video.value.srcObject = stream;
-    await video.value.play().catch(() => {});
-  }
+  if (turno === ciclo) await abrir(frontal ? 'user' : 'environment', frontal ? 'rostro' : 'qr');
 };
 
 const leerQr = async (v: HTMLVideoElement): Promise<string> => {
@@ -152,7 +139,7 @@ const iniciarRostro = async (turno: number) => {
     const lectura = await leerRostro(v);
     if (!lectura.ok) {
       anterior = null;
-      estado.value = lectura.motivo === 'sin-rostro' ? tx('Pide al socio que mire a la cámara.', 'Ask the member to look at the camera.') : (TEXTO_MOTIVO[lectura.motivo] || '');
+      estado.value = lectura.motivo === 'sin-rostro' ? tx('Pide al socio que mire a la cámara.', 'Ask the member to look at the camera.') : textoMotivo(lectura.motivo);
       await esperar(400);
       continue;
     }
@@ -208,6 +195,7 @@ onMounted(() => {
   dejarDeEscuchar = escucharLector((l) => {
     if (ocupado.value) return;
     if (l.huella) void porHuella(l.huella);
+    else if (l.desconocida) error.value = tx('Esa huella no está registrada en esta computadora. Regístrala desde la ficha del socio o usa el QR.', 'That fingerprint is not saved on this computer. Save it from the member file or use the QR.');
     else if (l.codigo && /^[A-Za-z0-9]{64}$/.test(l.codigo)) void porQr(l.codigo);
   });
 });
@@ -223,8 +211,9 @@ onUnmounted(() => { detener(); dejarDeEscuchar?.(); });
         </button>
       </div>
 
-      <div v-if="modo !== 'lector'" class="ident__camara" :class="{ espejo: modo === 'rostro' }">
+      <div v-if="modo !== 'lector'" class="ident__camara" :class="{ espejo }">
         <video ref="video" autoplay playsinline muted></video>
+        <BotonCamara v-if="hayOtra" :cambiando="cambiando" @cambiar="cambiar" />
         <span v-if="modo === 'qr'" class="ident__marco" aria-hidden="true"></span>
         <span v-else class="ident__ovalo" aria-hidden="true"></span>
       </div>

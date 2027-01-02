@@ -489,7 +489,9 @@ const loadRecords = async (): Promise<void> => {
     if (request !== activeRequest) return;
     const rows = Array.isArray(d.ingresos_eventos) ? d.ingresos_eventos : [];
     records.value = rows.map((r: any): EventIncome => {
-      const nombre = [r.Nombre, r.Apellido_P, r.Apellido_M].filter(Boolean).join(' ').trim() || `Cliente #${r.ID_Cliente}`;
+      const nombre = [r.Nombre, r.Apellido_P, r.Apellido_M].filter(Boolean).join(' ').trim()
+        || String(r.Nombre_Invitado || '').trim()
+        || (r.ID_Cliente ? `Cliente #${r.ID_Cliente}` : tx('Visita sin nombre', 'Unnamed visitor'));
       const fechaPagoRaw = String(r.Fecha_Pago || '');
       return {
         id: Number(r.ID_Ingreso_Evento),

@@ -11,7 +11,7 @@ vi.mock('@/utils/rostro', () => ({
   cargarMotorRostro: vi.fn(async () => ({})),
   leerRostro: vi.fn(async () => ({ ok: false, motivo: 'sin-rostro' })),
   distancia: () => 0,
-  TEXTO_MOTIVO: {},
+  textoMotivo: () => '',
 }));
 
 import CoachPaseLista from '@/components/GYM_COACH/CoachPaseLista.vue';

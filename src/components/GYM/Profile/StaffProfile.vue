@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ejemploTelefono } from '@/utils/region';
-import { BIOMETRIA } from '@/config/funciones';
+import { PASSKEYS } from '@/config/funciones';
 import { escribirTelefono, esTelefono } from '@/utils/paises';
 import { traducir } from '@/i18n/traducir';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
@@ -705,7 +705,7 @@ const fechaDesdeCurpBloqueada = vincularFechaConCurp(() => form.curp, () => form
             </div>
             <DosFactoresCard v-if="props.variant === 'admin'" />
             <div data-seccion="owner-credencial" class="perfil-grupo">
-            <PasskeysPanel v-if="BIOMETRIA" />
+            <PasskeysPanel v-if="PASSKEYS" />
             <MiCredencialCard endpoint="/api/personal/mi-credencial" />
             </div>
             <!-- GUARDAR -->

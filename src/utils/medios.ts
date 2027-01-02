@@ -1,6 +1,6 @@
 /**
  * URL de los medios del catálogo de ejercicios: GIFs (public/videos/, ~127 MB), miniaturas (public/images/, 12 MB)
- * y el catálogo (public/data/exercises.json, 17 MB).
+ * y el catálogo (public/data/exercises.json).
  *
  * La app nativa (APK / iOS) NO empaqueta esas carpetas (scripts/preparar-nativo.mjs) para no pesar 140 MB:
  * en nativo esas rutas se piden al sitio web publicado (VITE_MEDIA_URL o el dominio de producción), que ya los

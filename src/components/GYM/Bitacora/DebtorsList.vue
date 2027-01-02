@@ -376,7 +376,8 @@ const loadDebtors = async (): Promise<void> => {
     if (!Array.isArray(body.inscripciones)) throw new Error('La API de ingresos no devolvió el arreglo "inscripciones". Verifica el backend desplegado.');
     if (seq !== requestId) return;
     users.value = body.inscripciones
-      .filter(r => Number(r.saldo_a_pagar || 0) > 0 && Number(r.ID_Inscripto) > 0)
+      // Una visita sin pagar se cobra desde Pagos; no es un deudor.
+      .filter(r => Number(r.saldo_a_pagar || 0) > 0 && Number(r.ID_Inscripto) > 0 && r.periodo !== 'Diario')
       .map(r => {
         const saldo = Number(r.saldo_a_pagar || 0);
         return {

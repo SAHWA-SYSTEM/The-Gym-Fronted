@@ -69,10 +69,10 @@ const alCambiar = () => cargar(true);
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 21a12 12 0 0 0 .5-3.5V11a3 3 0 0 1 6 0v1M17.6 19a16 16 0 0 0 .4-3.5V11a6 6 0 0 0-9-5.2M4.5 8.6A8 8 0 0 0 4 11v4.5M20 15v-4a8 8 0 0 0-1.1-4" /></svg>
         <span class="bio__nombre">{{ tx('Huella', 'Fingerprint') }}</span>
         <span class="bio__chip" :class="estado?.huella.registrado ? 'ok' : 'pend'">
-          {{ !estado ? '…' : estado.huella.registrado ? tx('Vinculada', 'Linked') : tx('Pendiente de huella', 'Fingerprint pending') }}
+          {{ !estado ? '…' : estado.huella.registrado ? tx('Registrada', 'Saved') : tx('Pendiente', 'Pending') }}
         </span>
         <FfButton variante="secundario" tamano="sm" :disabled="!estado?.huella.disponible" @click="dialogo = 'huella'">
-          {{ estado?.huella.registrado ? tx('Ver', 'View') : tx('Vincular', 'Link') }}
+          {{ estado?.huella.registrado ? tx('Ver', 'View') : tx('Registrar', 'Save') }}
         </FfButton>
       </div>
     </div>

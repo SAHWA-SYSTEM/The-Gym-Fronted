@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { obtenerCompartido } from '@/utils/peticionCompartida';
 
 export const sesionMiembro = reactive({ cargando: false, error: '', miembro: null, gimnasio: null });
 let solicitud = null;
@@ -79,12 +80,16 @@ export async function solicitudMiembro(path, options = {}) {
   return json;
 }
 
+/** Inicio del socio. La cabecera y el Inicio lo piden a la vez al entrar: comparten la misma consulta mientras está en curso. */
+export const dashboardMiembro = () =>
+  obtenerCompartido(`member-dashboard:${tokenMiembro()}:${sedeElegidaMiembro()}`, () => solicitudMiembro('/api/member/dashboard'), 0);
+
 export async function cargarSesionMiembro(forzar = false) {
   if (solicitud) return solicitud;
   if (!forzar && sesionMiembro.miembro && sesionMiembro.gimnasio) return sesionMiembro;
   sesionMiembro.cargando = true;
   sesionMiembro.error = '';
-  solicitud = solicitudMiembro('/api/member/dashboard')
+  solicitud = dashboardMiembro()
     .then(datos => {
       sesionMiembro.miembro = datos.cliente || datos.miembro || null;
       sesionMiembro.gimnasio = datos.gimnasio || null;

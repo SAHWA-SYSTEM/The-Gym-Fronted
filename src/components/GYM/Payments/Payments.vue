@@ -261,7 +261,9 @@ const fechaNuevoCorte = computed(() => {
   if (sim.cubiertos > 0) return fechaSolo(proyeccion.value?.corte_tras_pendientes) || actual;
   return actual;
 });
-const origenCorte = computed(() => (proyeccion.value?.origen === 'corte' && proyeccion.value?.dia_corte
+const cortesQuincena = computed(() => (proyeccion.value?.cortes_quincena || []).map((d) => (d === 31 ? txt('último día', 'last day') : d)).join(txt(' y ', ' and ')));
+const origenCorte = computed(() => (cortesQuincena.value ? txt(`Cortes de cada quincena: ${cortesQuincena.value}`, `Fortnightly cutoffs: ${cortesQuincena.value}`) : origenCorteFijo.value));
+const origenCorteFijo = computed(() => (proyeccion.value?.origen === 'corte' && proyeccion.value?.dia_corte
   ? txt(`Fecha de corte fija: día ${proyeccion.value.dia_corte}`, `Fixed billing day: ${proyeccion.value.dia_corte}`)
   : txt('Duración del plan desde la fecha de pago', 'Plan length from payment date')));
 /* Primer cobro de inscripción (p. ej. registro público): no hay un corte previo que avanzar,
@@ -272,6 +274,7 @@ const subtituloPrimerCorte = computed(() => {
     return txt('Abono parcial: la membresía aún no se activa', 'Partial payment: membership is not activated yet');
   }
   if (ofertaSeleccionada.value) return txt('Activa membresía', 'Activates membership');
+  if (cortesQuincena.value) return txt(`Activa membresía · Cortes: ${cortesQuincena.value}`, `Activates membership · Cutoffs: ${cortesQuincena.value}`);
   return proyeccion.value?.origen === 'corte' && proyeccion.value?.dia_corte
     ? txt(`Activa membresía · Corte fijo: día ${proyeccion.value.dia_corte}`, `Activates membership · Fixed billing day: ${proyeccion.value.dia_corte}`)
     : txt('Activa membresía · Duración del plan desde la fecha de pago', 'Activates membership · Plan length from payment date');

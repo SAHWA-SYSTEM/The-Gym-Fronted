@@ -55,7 +55,7 @@
                   <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><line x1="20" y1="8" x2="20" y2="14" /><line x1="23" y1="11" x2="17" y2="11" />
                 </svg>
               </div>
-              <textarea v-model="emailForm.destinatarios" class="custom-input textarea-field with-icon" rows="2" :placeholder="t('recipientsPlaceholder')"></textarea>
+              <textarea v-model="emailForm.destinatarios" :aria-label="t('recipients')" class="custom-input textarea-field with-icon" rows="2" :placeholder="t('recipientsPlaceholder')"></textarea>
             </div>
 
             <div v-if="recipientCount > 0" class="chips-area">
@@ -88,7 +88,7 @@
               <div class="field-icon">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h8" /><path d="M8 13h5" /></svg>
               </div>
-              <input v-model="emailForm.asunto" type="text" class="custom-input with-icon" :placeholder="t('subjectPlaceholder')" maxlength="150" />
+              <input v-model="emailForm.asunto" type="text" class="custom-input with-icon" :aria-label="t('subject')" :placeholder="t('subjectPlaceholder')" maxlength="150" />
             </div>
           </section>
 
@@ -144,6 +144,7 @@
                 contenteditable="true"
                 role="textbox"
                 aria-multiline="true"
+                :aria-label="t('message')"
                 :data-placeholder="t('editorPlaceholder')"
                 @input="syncMessage"
                 @paste="handlePaste"

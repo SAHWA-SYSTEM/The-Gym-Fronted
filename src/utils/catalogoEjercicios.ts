@@ -1,5 +1,5 @@
 /**
- * Catálogo público de ejercicios (public/data/exercises.json, 17 MB sin comprimir, ~2.5 MB por la red).
+ * Catálogo público de ejercicios (public/data/exercises.json, 4.6 MB).
  *
  *  - Web: se pide al propio sitio, como antes.
  *  - App nativa: el archivo no va dentro del APK (scripts/preparar-nativo.mjs). Se descarga del sitio web

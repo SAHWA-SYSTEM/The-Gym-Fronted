@@ -146,7 +146,7 @@ const destinoTexto: Record<string, string> = { todos: tr('Toda la sede'), selecc
         <div v-if="form.destino === 'clase'" class="c-label">{{ tr('Clase') }}
           <FfSelector v-model="form.clase" :opciones="[{ valor: '', texto: tr('Elige una clase') }, ...clases.map((c) => ({ valor: `${c.id}|${c.fecha}`, texto: `${diaSemana(c.fecha)} · ${c.inicio} · ${c.nombre}` }))]" :etiqueta="tr('Clase')" />
         </div>
-        <div v-if="form.destino === 'seleccion'" class="c-label">
+        <div v-if="form.destino === 'seleccion'" class="c-label" data-fito="persona" :data-etiqueta="tr('Socios')">
           {{ tr('Socios (') }}{{ form.clientes.length }} {{ tr('elegidos)') }}
           <label class="c-search"><CoachIcono d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3" :tam="18" />
             <input v-model="filtroSocio" class="c-input" type="search" :placeholder="tr('Filtrar socios')" :aria-label="tr('Filtrar socios')" /></label>

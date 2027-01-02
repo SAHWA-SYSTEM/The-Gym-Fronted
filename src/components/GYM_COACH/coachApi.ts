@@ -2,6 +2,7 @@
 import { regionActual } from '@/utils/region';
 import { textos, tr } from './coachTextos'
 import { reactive } from 'vue'
+import { obtenerCompartido } from '@/utils/peticionCompartida'
 import { uiLang } from '@/composables/useUiLang'
 
 const API = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '').replace(/\/api$/i, '')
@@ -126,6 +127,10 @@ export async function sociosDeSede<T extends { id: number }>(query: Record<strin
 
 /** Envío multipart (foto de perfil). Mismo manejo de sesión y errores que coachApi. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+/** Resumen del entrenador. La cabecera y el Inicio lo piden a la vez al entrar: comparten la misma consulta mientras está en curso. */
+export const resumenCoach = <T>(): Promise<T> =>
+  obtenerCompartido<T>(`coach-resumen:${sessionStorage.getItem('auth_token')}:${coachSesion.sedeId}`, () => coachApi<T>('/resumen'), 0)
+
 export async function coachApiForm<T = any>(path: string, form: FormData): Promise<T> {
   const token = (sessionStorage.getItem('auth_token') || '').replace(/^Bearer\s+/i, '')
   if (!token) {

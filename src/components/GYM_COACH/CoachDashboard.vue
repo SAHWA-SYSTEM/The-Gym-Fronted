@@ -5,11 +5,10 @@ import { textoSeguro } from '@/utils/erroresApi';
 // Inicio del entrenador. Protagonista: su siguiente clase con el pase de lista a un toque.
 // Debajo: asistencia de la sede con tendencia real (14 días), indicadores, acciones rápidas,
 // clases de hoy, socios que necesitan seguimiento y sesiones que sus socios registraron.
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { tx, uiLang } from '@/composables/useUiLang'
-import { coachApi, fechaCorta, iniciales, mayusInicial, plural } from './coachApi'
-import CoachPaseLista from './CoachPaseLista.vue'
+import { coachApi, resumenCoach, fechaCorta, iniciales, mayusInicial, plural } from './coachApi'
 import CoachIcono from './CoachIcono.vue'
 import FfButton from '@/components/ui/FfButton.vue'
 import CoachMiniGrafica from './CoachMiniGrafica.vue'
@@ -18,7 +17,10 @@ import CoachVacio from './CoachVacio.vue'
 import CoachOpiniones from './CoachOpiniones.vue'
 import CoachTareas from './CoachTareas.vue'
 import { useContador } from './useContador'
-import RankingMascotas, { type RankingSede } from '@/components/mascota/RankingMascotas.vue'
+import type { RankingSede } from '@/components/mascota/RankingMascotas.vue'
+
+const RankingMascotas = defineAsyncComponent(() => import('@/components/mascota/RankingMascotas.vue'))
+const CoachPaseLista = defineAsyncComponent(() => import('./CoachPaseLista.vue'))
 
 interface ClaseHoy { id: number; nombre: string; inicio: string; fin: string; instructor: string; mia: boolean; capacidad: number; reservas: number; asistieron: number; semanal: boolean; tipo?: 'clase' | 'evento'; ubicacion?: string }
 interface Atencion { id: number; nombre: string; foto: string | null; ultima_asistencia: string | null }
@@ -71,7 +73,7 @@ const saludo = computed(() => { const h = Number(horaActual.slice(0, 2)); return
 const cargar = async () => {
   cargando.value = true
   error.value = ''
-  try { datos.value = await coachApi<Resumen>('/resumen') }
+  try { datos.value = await resumenCoach<Resumen>() }
   catch (e) { error.value = textoSeguro(e, tx('No se pudo cargar el resumen.', 'Your summary could not be loaded.')) }
   finally { cargando.value = false }
 }
@@ -191,6 +193,8 @@ const atencionTotal = computed(() => k.value?.atencion_total ?? datos.value?.ate
           <a v-if="lugar" class="c-btn" :href="comoLlegar" target="_blank" rel="noopener noreferrer"><CoachIcono :d="ICON.mapa" :tam="18" />{{ tx('Cómo llegar', 'Directions') }}</a>
         </div>
       </aside>
+      <!-- Aparta el lugar de la tarjeta para que lo de abajo no brinque al llegar los datos. -->
+      <div v-else-if="cargando" class="c-skel db-gym-espera" aria-hidden="true"></div>
     </div>
 
     <!-- Siguiente clase propia -->
@@ -410,6 +414,7 @@ const atencionTotal = computed(() => k.value?.atencion_total ?? datos.value?.ate
 
 .db-gym { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; padding: 22px; border: 1px solid var(--c-borde); border-radius: var(--c-r-lg); background: radial-gradient(420px 240px at 100% 0%, color-mix(in srgb, var(--c-accion) 24%, transparent), transparent 70%), var(--c-s1); }
 .db-gym.con-portada { background: linear-gradient(180deg, color-mix(in srgb, var(--c-s1) 72%, transparent), color-mix(in srgb, var(--c-s1) 94%, transparent) 70%), var(--portada) center / cover no-repeat, var(--c-s1); }
+.db-gym-espera { min-height: 186px; border-radius: var(--c-r-lg); }
 .db-gym-top { display: flex; align-items: center; gap: 14px; }
 .db-gym-top .c-tag { flex: none; align-self: flex-start; background-color: var(--c-s1); }
 .db-gym-logo { flex: none; width: 68px; height: 68px; border-radius: var(--c-r-md); object-fit: cover; }

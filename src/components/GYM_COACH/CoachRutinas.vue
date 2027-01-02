@@ -322,6 +322,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
               <label class="c-label">{{ tr('Inicia el') }}
                 <input v-model="asignar.fecha" class="c-input" type="date" />
               </label>
+              <div class="c-form" data-fito="persona" :data-etiqueta="tr('Socios')">
               <div class="as-head">
                 <label class="c-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
                   <input v-model="asignar.filtro" class="c-input" type="search" :placeholder="tr('Filtrar socios')" :aria-label="tr('Filtrar socios')" /></label>
@@ -336,6 +337,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
                   <span class="c-tag" :class="tonoEstatus(s.estatus)">{{ tr(s.estatus) }}</span>
                 </label>
                 <p v-if="!sociosFiltrados.length" class="c-empty">{{ tr('No hay socios con acceso activo que coincidan.') }}</p>
+              </div>
               </div>
               <p v-if="conPlan" class="as-warn">{{ conPlan === 1 ? tr('1 socio ya tiene') : tr('{0} socios ya tienen', conPlan) }} {{ tr('un plan activo: se marcará como finalizado y quedará en su historial.') }}</p>
             </div>

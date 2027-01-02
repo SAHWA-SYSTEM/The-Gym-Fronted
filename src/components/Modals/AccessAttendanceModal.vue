@@ -97,7 +97,8 @@
 
       <!-- CÁMARA -->
       <div class="camera-frame">
-        <video ref="video" autoplay playsinline muted @loadeddata="cameraReady = true"></video>
+        <video ref="video" autoplay playsinline muted :class="{ espejo }" @loadeddata="cameraReady = true"></video>
+        <BotonCamara v-if="cameraReady && hayOtra" :cambiando="cambiando" @cambiar="cambiarCamara" />
 
         <div v-if="!cameraReady" class="camera-placeholder">
           <svg viewBox="0 0 24 24">
@@ -128,6 +129,14 @@
       </div>
 
       <div class="access-lado">
+        <p v-if="situacionLector !== 'sin-uso'" class="lector-usb" :class="{ listo: situacionLector === 'listo' }">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 21a12 12 0 0 0 .5-3.5V11a3 3 0 0 1 6 0v1M17.6 19a16 16 0 0 0 .4-3.5V11a6 6 0 0 0-9-5.2M4.5 8.6A8 8 0 0 0 4 11v4.5M20 15v-4a8 8 0 0 0-1.1-4" /></svg>
+          {{ situacionLector === 'listo'
+            ? tx('Lector de huella listo: el socio puede poner su dedo', 'Fingerprint reader ready')
+            : situacionLector === 'sin-programa'
+              ? tx('Lector de huella apagado: abre SAHWA Lector', 'Fingerprint reader off: open SAHWA Lector')
+              : tx('Lector de huella sin conectar: revisa el cable USB', 'Fingerprint reader not connected: check the USB cable') }}
+        </p>
         <!-- AVISOS -->
         <p v-if="pendientesOffline > 0" class="msg info" role="status">
           {{ tx(`${pendientesOffline} entradas guardadas sin conexión, pendientes de enviar.`, `${pendientesOffline} offline entries waiting to be sent.`) }}
@@ -345,8 +354,11 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { getStoredBranches } from '@/utils/gymSession';
 import EventPaymentModal from './EventPaymentModal.vue';
-import { camaraDisponible, cargarMotorRostro, distancia, leerRostro, TEXTO_MOTIVO } from '@/utils/rostro';
+import BotonCamara from '@/components/ui/BotonCamara.vue';
+import { useCamara } from '@/composables/useCamara';
+import { camaraDisponible, cargarMotorRostro, distancia, leerRostro, textoMotivo } from '@/utils/rostro';
 import { escucharLector } from '@/utils/lectorBiometrico';
+import { situacionLector } from '@/utils/lectorHuella';
 
 type Cliente = { id_inscripto: number; nombre: string; correo: string | null; estatus: string; sede_registro: number };
 
@@ -378,7 +390,7 @@ const busquedaRealizada = ref(false);
 const resultados = ref<Cliente[]>([]);
 const seleccionado = ref<Cliente | null>(null);
 
-let stream: MediaStream | null = null;
+const { espejo, hayOtra, cambiando, abrir: abrirCamara, cambiar: cambiarCamara, cerrar: cerrarCamara } = useCamara(video);
 let frame = 0;
 let detector: any = null;
 let jsQR: any = null;
@@ -754,7 +766,7 @@ const cicloRostro = async () => {
       if (!lectura.ok) {
         anterior = null;
         estadoRostro.value = 'buscando';
-        motivoRostro.value = lectura.motivo === 'sin-rostro' ? '' : (TEXTO_MOTIVO[lectura.motivo] || '');
+        motivoRostro.value = lectura.motivo === 'sin-rostro' ? '' : textoMotivo(lectura.motivo);
         await esperarMs(450);
         continue;
       }
@@ -915,22 +927,8 @@ onMounted(async () => {
     return;
   }
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: props.mode === 'scanner' ? 'environment' : 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
-      },
-      audio: false
-    });
-    if (!alive) {
-      stream.getTracks().forEach(t => t.stop());
-      return;
-    }
-    if (video.value) {
-      video.value.srcObject = stream;
-      await video.value.play().catch(() => {});
-    }
+    const abierta = props.mode === 'scanner' ? await abrirCamara('environment', 'qr') : await abrirCamara('user', 'rostro');
+    if (!alive || !abierta) return;
     if (props.mode === 'scanner') {
       const D = (window as any).BarcodeDetector;
       if (D) {
@@ -1015,6 +1013,7 @@ onMounted(() => {
   window.addEventListener('keydown', alTeclear);
   dejarDeEscucharLector = escucharLector((l) => {
     if (l.huella) { if (scanTab.value !== 'evento') void procesarHuella(l.huella); }
+    else if (l.desconocida) { resultado.value = null; error.value = tx('Esa huella no está registrada en esta computadora. Regístrala desde la ficha del socio o usa el QR.', 'That fingerprint is not saved on this computer. Save it from the member file or use the QR.'); }
     else if (l.codigo) void procesarLector(l.codigo);
   });
 });
@@ -1025,7 +1024,7 @@ onUnmounted(() => {
   dejarDeEscucharLector?.();
   alive = false;
   window.clearTimeout(frame);
-  stream?.getTracks().forEach(t => t.stop());
+  cerrarCamara();
 });
 </script>
 
@@ -1091,6 +1090,10 @@ onUnmounted(() => {
 
 .camera-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 300px; max-height: 60vh; overflow: hidden; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.05), transparent 60%), color-mix(in srgb, var(--ui-bg) 55%, #000); border: 1px solid var(--a-line2); border-radius: 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4); }
 .camera-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lector-usb { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--a-text2); font-size: 0.8125rem; line-height: 1.4; }
+.lector-usb svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--ui-warning); stroke-width: 1.8; stroke-linecap: round; }
+.lector-usb.listo svg { stroke: var(--ui-success); }
+.camera-frame video.espejo { transform: scaleX(-1); }
 .camera-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--a-text3); font-size: 0.8125rem; font-weight: 600; }
 .camera-placeholder svg { width: 42px; height: 42px; opacity: 0.8; }
 .scan-box { position: absolute; top: 50%; left: 50%; height: 72%; max-height: 380px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 20px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.45); pointer-events: none; }

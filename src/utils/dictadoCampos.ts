@@ -55,6 +55,30 @@ export function numerosEnCifras(texto: string): string {
   }
   return salida.join(' ').replace(/(\d) (?:punto|coma|point) (\d)/g, '$1.$2').replace(/(\d) y medi[oa]\b/g, '$1.5');
 }
+/** Como `numerosEnCifras`, pero respeta mayúsculas, acentos y signos de lo demás; «un», «una» y «uno» sueltos no cambian. */
+export function cifras(texto: string): string {
+  const crudas = texto.normalize('NFC').split(/\s+/).filter(Boolean);
+  const cola = crudas.map((c) => /[,;.:!?]*$/.exec(c)![0]);
+  const p = crudas.map((c, i) => llano(c.slice(0, c.length - cola[i]!.length)));
+  const salida: string[] = [];
+  for (let i = 0; i < p.length;) {
+    // Una coma corta el número: «veinte, cinco» son dos.
+    let tope = i;
+    while (tope < p.length - 1 && !cola[tope]) tope++;
+    const parte = p.slice(0, tope + 1);
+    const g = parte[i] === 'mil' ? ([1, i] as [number, number]) : grupo(parte, i);
+    if (!g || (/^(?:un|una|uno)$/.test(p[i]!) && g[1] === i + 1 && parte[i + 1] !== 'mil')) { salida.push(crudas[i]!); i++; continue; }
+    let [v, sigue] = g;
+    if (parte[sigue] === 'mil') {
+      v *= 1000; sigue++;
+      const resto = grupo(parte, sigue);
+      if (resto) { v += resto[0]; sigue = resto[1]; }
+    }
+    salida.push(v + cola[sigue - 1]!);
+    i = sigue;
+  }
+  return salida.join(' ').replace(/(\d) (?:punto|coma) (\d)/gi, '$1.$2').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+}
 export function comoNumero(texto: string): string | null {
   const t = numerosEnCifras(texto).replace(/(\d)\s*,\s*(?=\d{3}(?!\d))/g, '$1').replace(/(\d) (?=000\b)/g, '$1');
   const n = /\d+(?:[.,]\d+)?/.exec(t)?.[0];
@@ -116,6 +140,30 @@ export function comoHora(texto: string): string | null {
   return h < 24 && min < 60 ? `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}` : null;
 }
 
+/* ── Días de la semana ── */
+const DIAS = ['lunes|mondays?', 'martes|tuesdays?', 'miercoles|wednesdays?', 'jueves|thursdays?', 'viernes|fridays?', 'sabados?|saturdays?', 'domingos?|sundays?'];
+const UN_DIA = `(?:${DIAS.join('|')})`;
+const diaDe = (p: string) => DIAS.findIndex((d) => new RegExp(`^(?:${d})$`).test(p));
+/** «Lunes a viernes», «martes y jueves», «todos los días»… Sirve para buscarlos dentro de una frase ya en `llano`. */
+export const FRASE_DIAS = `(?:(?:de |los |las |el |on )*(?:${UN_DIA}(?:\\s*(?:,|y|e|a|al|hasta|and|to|through)?\\s*(?:los |el )?(?=${UN_DIA})${UN_DIA})*|todos los dias|diario|diariamente|toda la semana|entre semana|dias habiles|(?:los )?fin(?:es)? de semana|every day|weekdays|weekends?))(?![a-z0-9])`;
+/** Posiciones de los días dichos: 0 = lunes. Vacío si no dijo ninguno. */
+export function comoDias(texto: string): number[] {
+  const t = llano(texto);
+  if (/\b(?:todos los dias|diario|diariamente|toda la semana|every day)\b/.test(t)) return [0, 1, 2, 3, 4, 5, 6];
+  const dias = new Set<number>();
+  if (/\b(?:entre semana|dias habiles|weekdays)\b/.test(t)) [0, 1, 2, 3, 4].forEach((d) => dias.add(d));
+  if (/\b(?:fin(?:es)? de semana|weekends?)\b/.test(t)) [5, 6].forEach((d) => dias.add(d));
+  const r = new RegExp(UN_DIA, 'g');
+  let anterior: { d: number; fin: number } | null = null;
+  for (let m = r.exec(t); m; m = r.exec(t)) {
+    const d: number = diaDe(m[0]);
+    if (anterior && /^\s+(?:a|al|hasta|to|through)\s+(?:el\s+)?$/.test(t.slice(anterior.fin, m.index))) for (let x: number = anterior.d; x !== d; x = (x + 1) % 7) dias.add(x);
+    dias.add(d);
+    anterior = { d, fin: m.index + m[0].length };
+  }
+  return [...dias].sort((a, b) => a - b);
+}
+
 /* ── Nombres ── */
 const PARTICULA = /^(?:de|del|la|las|los|y|da|van|von)$/;
 /** Segundos nombres comunes: «Juan Carlos» y «María José» son un nombre, no nombre y apellido. */
@@ -161,7 +209,7 @@ export function separarNombre(texto: string): [nombre: string, paterno: string, 
 
 /* ── Elegir de una lista ── */
 const RAIZ: [RegExp, string][] = [[/^(?:mes|mensual\w*|monthly|month)$/, 'mes'], [/^(?:semana\w*|week\w*)$/, 'semana'], [/^(?:dia|diari[oa]|daily|day)$/, 'dia'], [/^(?:quincena\w*|biweekly)$/, 'quincena'], [/^(?:ano|anual\w*|yearly|annual)$/, 'ano'], [/^(?:recepcion\w*)$/, 'recepcion'], [/^(?:entrenador\w*|coach\w*)$/, 'coach'], [/^(?:efectivo|cash)$/, 'efectivo'], [/^(?:tarjeta|card)$/, 'tarjeta']];
-const raices = (t: string) => plano(t).split(' ').filter((p) => p && !/^(?:el|la|los|las|un|una|de|con|por|en|the|with|by)$/.test(p)).map((p) => RAIZ.find(([r]) => r.test(p))?.[1] ?? p);
+export const raices = (t: string): string[] => plano(t).split(' ').filter((p) => p && !/^(?:el|la|los|las|un|una|de|con|por|en|the|with|by)$/.test(p)).map((p) => RAIZ.find(([r]) => r.test(p))?.[1] ?? p);
 /** Posición de la opción que más se parece; -1 si ninguna o si hay empate. */
 export function cualOpcion(dicho: string, opciones: readonly string[]): number {
   const d = raices(dicho);

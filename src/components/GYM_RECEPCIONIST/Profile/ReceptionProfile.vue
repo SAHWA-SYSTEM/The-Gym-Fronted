@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ejemploTelefono } from '@/utils/region';
-import { BIOMETRIA } from '@/config/funciones';
+import { PASSKEYS } from '@/config/funciones';
 import { escribirTelefono, esTelefono } from '@/utils/paises';
 import { traducir } from '@/i18n/traducir';
 import { useSeccionesPagina } from '@/composables/useSeccionesPagina';
@@ -942,7 +942,7 @@ onUnmounted(() => {
             </section>
             </div>
             <div data-seccion="rec-credencial" class="perfil-grupo">
-            <PasskeysPanel v-if="BIOMETRIA" />
+            <PasskeysPanel v-if="PASSKEYS" />
             <MiCredencialCard endpoint="/api/personal/mi-credencial" />
             </div>
             <!-- GUARDAR -->

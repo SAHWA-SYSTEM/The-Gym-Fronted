@@ -69,6 +69,7 @@
       <span class="chip-dot"></span>
       {{ item.inicio }}–{{ item.termino }}
       <strong><i class="bi bi-scissors"></i> {{ item.cortes.join(', ') }}</strong>
+      <span v-if="item.idPrecio">{{ item.tarifa }}</span>
     </span>
     <span class="chip chip-today"><span class="chip-dot"></span>{{ t('today') }}</span>
     <span v-if="diasLibres > 0 && cortes.length" class="chip chip-free"><span class="chip-dot"></span>{{ t('free') }} <strong>{{ diasLibres }}</strong></span>
@@ -102,7 +103,7 @@ const props = defineProps<{
 }>();
 
 const reglaIdx = (n: number) => indiceRegla(props.cortes, n);
-const corteIdx = (n: number) => indiceCorte(props.cortes, n);
+const corteIdx = (n: number) => indiceCorte(props.cortes, n, diasMes.value);
 const esCorte = (n: number) => corteIdx(n) >= 0;
 
 const hoy = new Date(`${hoyActual()}T12:00:00`);
@@ -128,7 +129,7 @@ const tituloMes = computed(() => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 });
 const diasSemana = computed(() =>
-  props.idioma === 'en' ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['D', 'L', 'M', 'M', 'J', 'V', 'S']
+  Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(locale.value, { weekday: 'narrow', timeZone: 'UTC' }).toUpperCase())
 );
 const esHoy = (n: number) => esMesActual.value && n === hoy.getDate();
 const cortesFueraDeMes = computed(() =>

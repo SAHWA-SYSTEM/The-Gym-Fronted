@@ -12,6 +12,7 @@ import { traducciones } from '@/components/GYM/Settings/i18n.js';
 const HEADINGS = {
   GYM_ACCOUNT: defineAsyncComponent(() => import('@/components/GYM_ACCOUNT/HeadingGYM_ACCOUNT.vue')),
   GYM_ADMIN: defineAsyncComponent(() => import('@/components/GYM_ADMIN/HeadingGYM_ADMIN.vue')),
+  GYM_MANAGER: defineAsyncComponent(() => import('@/components/GYM_MANAGER/HeadingGYM_MANAGER.vue')),
 };
 
 const route = useRoute();
@@ -453,14 +454,14 @@ const fineExceedsLimit = computed(
                   <label for="mr-gracia">{{ $tx('Monto', 'Amount') }}</label>
                   <div class="money">
                     <span class="money-sign">$</span>
-                    <input id="mr-gracia" type="number" inputmode="decimal" min="0" v-model.number="settings.graceFine" class="control"
+                    <input id="mr-gracia" :data-etiqueta="$tx('Multa al terminar la tolerancia', 'Fine when grace ends')" data-fito-alias="multa|recargo|multa por atraso" type="number" inputmode="decimal" min="0" v-model.number="settings.graceFine" class="control"
                       :class="{ 'is-warn': !capAppliesToInactive && capValue > 0 && graceFineValue > capValue }" />
                   </div>
                 </div>
                 <div class="field">
                   <label for="mr-gracia-frec">{{ $tx('Se cobra', 'Charged') }}</label>
                   <div class="select-wrap">
-                    <select id="mr-gracia-frec" v-model="settings.graceRecurrence" class="control" :disabled="graceFineValue <= 0">
+                    <select id="mr-gracia-frec" :data-etiqueta="$tx('Cada cuánto se cobra la multa', 'How often the fine is charged')" data-fito-alias="se cobra" v-model="settings.graceRecurrence" class="control" :disabled="graceFineValue <= 0">
                       <option value="unica">{{ $tx('Una sola vez', 'Only once') }}</option>
                       <option value="diaria">{{ $tx('Cada día', 'Every day') }}</option>
                       <option value="semanal">{{ $tx('Cada semana', 'Every week') }}</option>
@@ -502,14 +503,14 @@ const fineExceedsLimit = computed(
                   <label for="mr-inactivo">{{ $tx('Monto', 'Amount') }}</label>
                   <div class="money">
                     <span class="money-sign">$</span>
-                    <input id="mr-inactivo" type="number" inputmode="decimal" min="0" v-model.number="settings.inactiveFine" class="control"
+                    <input id="mr-inactivo" :data-etiqueta="$tx('Multa al pasar a inactivo', 'Fine when it becomes inactive')" data-fito-alias="multa de inactivo|multa por inactivo|multa por inactividad" type="number" inputmode="decimal" min="0" v-model.number="settings.inactiveFine" class="control"
                       :class="{ 'is-warn': capAppliesToInactive && capValue > 0 && inactiveFineValue > capValue }" />
                   </div>
                 </div>
                 <div class="field">
                   <label for="mr-inactivo-frec">{{ $tx('Se cobra', 'Charged') }}</label>
                   <div class="select-wrap">
-                    <select id="mr-inactivo-frec" v-model="settings.inactiveRecurrence" class="control" :disabled="inactiveFineValue <= 0">
+                    <select id="mr-inactivo-frec" :data-etiqueta="$tx('Cada cuánto se cobra la multa de inactivo', 'How often the inactive fine is charged')" v-model="settings.inactiveRecurrence" class="control" :disabled="inactiveFineValue <= 0">
                       <option value="unica">{{ $tx('Una sola vez', 'Only once') }}</option>
                       <option value="diaria">{{ $tx('Cada día', 'Every day') }}</option>
                       <option value="semanal">{{ $tx('Cada semana', 'Every week') }}</option>

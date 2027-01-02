@@ -106,7 +106,7 @@ const medida = reactive<Record<string, string>>({ fecha: '', peso: '', grasa: ''
 const camposMedida: Array<[string, string]> = [['peso', tr('Peso (kg)')], ['grasa', tr('% grasa')], ['musculo', tr('Músculo (kg)')], ['cintura', tr('Cintura (cm)')], ['pecho', tr('Pecho (cm)')], ['brazo', tr('Brazo (cm)')], ['piernas', tr('Pierna (cm)')], ['altura', tr('Altura (cm)')]]
 const guardarMedida = async () => {
   if (guardando.value) return
-  const cuerpo: Record<string, unknown> = Object.fromEntries(Object.entries(medida).filter(([k, v]) => k !== 'fecha' && v.trim() !== '').map(([k, v]) => [k, Number(v)]))
+  const cuerpo: Record<string, unknown> = Object.fromEntries(Object.entries(medida).filter(([k, v]) => k !== 'fecha' && String(v).trim() !== '').map(([k, v]) => [k, Number(v)]))
   if (!Object.keys(cuerpo).length) { error.value = tr('Captura al menos una medida.'); return }
   if (medida.fecha) cuerpo.fecha = medida.fecha
   guardando.value = true
@@ -153,7 +153,7 @@ const guardarRecord = async () => {
   try {
     await coachApi(`/clientes/${props.clienteId}/records`, {
       method: 'POST',
-      body: { ejercicio: rec.ejercicio.trim(), reps: Number(rec.reps), peso: rec.peso.trim() === '' ? null : Number(rec.peso), fecha: rec.fecha || null },
+      body: { ejercicio: rec.ejercicio.trim(), reps: Number(rec.reps), peso: String(rec.peso).trim() === '' ? null : Number(rec.peso), fecha: rec.fecha || null },
     })
     const nombre = rec.ejercicio.trim()
     Object.assign(rec, { peso: '', reps: '', fecha: '' })

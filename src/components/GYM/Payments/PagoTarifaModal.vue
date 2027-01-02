@@ -25,7 +25,7 @@ const { txt, formatoMoneda, etiquetaAlcance } = usePagoTexto(() => props.lang);
   </header>
   <p v-if="cargando" class="rate-empty">{{ txt('Cargando tarifas…', 'Loading rates…') }}</p>
   <p v-else-if="!tarifas.length" class="rate-empty">{{ txt('No hay tarifas activas en esta sucursal.', 'There are no active rates at this branch.') }}</p>
-  <ul v-else class="rate-list">
+  <ul v-else class="rate-list" data-fito="opciones" :data-etiqueta="txt('Tarifa', 'Rate')">
     <li v-for="tf in tarifas" :key="tf.ID_Precio">
       <button
         type="button"

@@ -9,11 +9,13 @@ import '@/components/Member/memberTheme.css'
 import '@/components/GYM_COACH/coachTokens.css'
 import '@/components/GYM_COACH/coach.css'
 import { uiLang } from '@/composables/useUiLang'
+import { useCoachShell } from '@/composables/gym/useCoachShell'
 import { coachSesion, cerrarSesionCoach } from '@/components/GYM_COACH/coachApi'
 
 const route = useRoute()
 const router = useRouter()
 const REQUIRED_ROLE = 'GYM_COACH'
+const coach = useCoachShell()
 
 const verificarAcceso = () => {
   const token = sessionStorage.getItem('auth_token')
@@ -56,7 +58,7 @@ watch(() => coachSesion.prefsListas, (listas) => {
 </script>
 
 <template>
-  <GymShell role="GYM_COACH">
+  <GymShell role="GYM_COACH" :coach="coach">
     <div class="coach coach-main">
       <!-- La clave recarga la vista al cambiar de sucursal (nada de datos de otra sede) o de idioma (textos nuevos). -->
       <!-- Al cambiar de sección la vista anterior sale con un fundido corto (opacity/transform) y la nueva entra. -->

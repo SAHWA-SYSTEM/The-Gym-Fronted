@@ -5,6 +5,7 @@ const solicitudMiembroMock = vi.fn();
 
 vi.mock('@/components/Member/memberSesion.js', () => ({
   solicitudMiembro: (...args: unknown[]) => solicitudMiembroMock(...args),
+  dashboardMiembro: () => solicitudMiembroMock('/api/member/dashboard'),
 }));
 
 vi.mock('vue-router', () => ({

@@ -133,7 +133,7 @@ const diasUsados = (i: number) => new Set(plan.value.bloques.filter((_, j) => j 
           </div>
 
           <div class="pe-ex-list">
-            <div v-for="(e, k) in b.ejercicios" :key="k" class="pe-ex">
+            <div v-for="(e, k) in b.ejercicios" :key="k" class="pe-ex" data-fito-renglon="ejercicio">
               <span class="pe-ex-n">{{ k + 1 }}</span>
               <div class="pe-ex-fields">
                 <input v-model="e.nombre" class="c-input pe-ex-name" maxlength="80" list="coach-biblioteca" autocomplete="off" :placeholder="tr('Ejercicio (p. ej. Sentadilla libre)')" :aria-label="tr('Ejercicio {0}', k + 1)" />

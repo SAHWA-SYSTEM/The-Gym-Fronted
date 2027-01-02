@@ -64,7 +64,7 @@
               <button type="button" class="gh-chip" :disabled="bloqueado" @click="abrirTodos">{{ tx('Todos los días', 'Every day') }}</button>
               <button type="button" class="gh-chip" :disabled="bloqueado || !abiertos" :title="tx('Copia el horario del primer día abierto a los demás días abiertos', 'Copy the first open day hours to the other open days')" @click="copiarATodos">{{ tx('Igualar horas', 'Match hours') }}</button>
             </header>
-            <ul class="hs-dias">
+            <ul class="hs-dias" data-fito="llenar">
               <li v-for="(dia, i) in horarios" :key="dia.dia" class="hs-dia" :class="{ 'es-cerrado': !dia.abierto, 'es-hoy': i === hoy }">
                 <label class="gh-switch">
                   <input type="checkbox" v-model="dia.abierto" :disabled="bloqueado" :aria-label="`${dias[i]} ${tx('abierto', 'open')}`" />
@@ -379,7 +379,7 @@
 
           <div class="gh-field">
             <label>{{ tx('Días en que se repite', 'Repeat on days') }}</label>
-            <div class="gh-daychips" role="group">
+            <div class="gh-daychips" role="group" :aria-label="tx('Días en que se repite', 'Repeat on days')">
               <button v-for="d in ids" :key="d" type="button" class="gh-daychip" :class="{ on: dlg.dias[d]?.on }" :aria-pressed="!!dlg.dias[d]?.on" @click="alternarDia(d)">
                 <span>{{ nombreDia(d).slice(0, 3).toUpperCase() }}</span>
               </button>

@@ -3,22 +3,17 @@
 // entrenador y socio): navegación, sucursal, notificaciones, QR, instalar app y cierre de sesión.
 // Cada HeadingGYM_<ROL>.vue (y el layout del entrenador) lo envuelve, así las páginas
 // que los usan no cambian. Lo que depende de /api/gym/* se apaga con nav.features.
-import { computed, onMounted, onUnmounted, provide, ref, watch, type Ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, provide, ref, watch, type Ref } from 'vue';
 import { useRoute } from 'vue-router';
-import NotificationsPanel from '@/components/GYM/Notifications/GymNotificationsPanel.vue';
 import { uiLang } from '@/composables/useUiLang';
-import CoachNotificaciones from '@/components/GYM_COACH/CoachNotificaciones.vue';
-import MemberNotificationsPanel from '@/components/Member/Notifications/MemberNotificationsPanel.vue';
-import MemberQrDialog from './MemberQrDialog.vue';
 import { useMemberShell } from '@/composables/gym/useMemberShell';
 // @ts-ignore: módulo JS sin tipos
 import { borrarSesionLocalMiembro } from '@/components/Member/memberSesion.js';
-import PushPrompt from '@/pwa/PushPrompt.vue';
 import { AVISOS_PUSH } from '@/config/funciones';
 import { useGymBranch, type GymBranch } from '@/composables/gym/useGymBranch';
 import { useMemberNotifications } from '@/composables/gym/useMemberNotifications';
 import { useGymNotifications, type ShellNotification } from '@/composables/gym/useGymNotifications';
-import { useCoachShell } from '@/composables/gym/useCoachShell';
+import type { useCoachShell } from '@/composables/gym/useCoachShell';
 import { useGymIdentity } from '@/composables/gym/useGymIdentity';
 import { useShellLang } from '@/composables/gym/useShellLang';
 import { useShellLogout } from '@/composables/gym/useShellLogout';
@@ -28,13 +23,21 @@ import ShellDesktopBar from './ShellDesktopBar.vue';
 import ShellMobileTop from './ShellMobileTop.vue';
 import ShellBottomNav from './ShellBottomNav.vue';
 import ShellSheet from './ShellSheet.vue';
-import ShellQrDialog from './ShellQrDialog.vue';
 import ShellDrawer from './ShellDrawer.vue';
 import { syncBottomFreeFlag, useMobileNavPrefs } from '@/composables/useMobileNavPrefs';
 import { iniciarRevelado } from '@/utils/revelar';
 import './shell.css';
 
-const props = defineProps<{ role: ShellRoleKey }>();
+// Nada de esto se ve al entrar: se descarga después de la primera imagen y solo lo del rol activo.
+const NotificationsPanel = defineAsyncComponent(() => import('@/components/GYM/Notifications/GymNotificationsPanel.vue'));
+const CoachNotificaciones = defineAsyncComponent(() => import('@/components/GYM_COACH/CoachNotificaciones.vue'));
+const MemberNotificationsPanel = defineAsyncComponent(() => import('@/components/Member/Notifications/MemberNotificationsPanel.vue'));
+const MemberQrDialog = defineAsyncComponent(() => import('./MemberQrDialog.vue'));
+const ShellQrDialog = defineAsyncComponent(() => import('./ShellQrDialog.vue'));
+const PushPrompt = defineAsyncComponent(() => import('@/pwa/PushPrompt.vue'));
+
+/** `coach`: datos del entrenador, que crea su layout; así los demás roles no descargan el código del entrenador. */
+const props = defineProps<{ role: ShellRoleKey; coach?: ReturnType<typeof useCoachShell> }>();
 
 const route = useRoute();
 const nav = buildShellNav(props.role);
@@ -49,7 +52,7 @@ const { t, label } = useShellLang(nav.langKey);
 const isMember = props.role === 'Member';
 const memberQrOpen = ref(false);
 // El entrenador toma sede, nombre y sus notificaciones (clases y socios sin venir) de /api/coach/resumen.
-const coach = props.role === 'GYM_COACH' ? useCoachShell() : null;
+const coach = props.coach ?? null;
 // El socio: /api/member/* (sedes, nombre, apariencia y su QR de acceso).
 const member = isMember ? useMemberShell(() => { memberQrOpen.value = true; }) : null;
 const branch = coach ? coach.branch : member ? member.branch : useGymBranch(nav.branchMode);

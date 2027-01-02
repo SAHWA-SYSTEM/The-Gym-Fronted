@@ -409,10 +409,10 @@ const objetivos: Record<string, string> = { lose: tr('Bajar grasa'), maintain: t
                   <div><h3>{{ tr('Nueva nota de seguimiento') }}</h3><small>{{ tr('Privada o visible para el socio') }}</small></div>
                 </div>
                 <div class="c-chips" role="group" :aria-label="tr('Tipo de nota')">
-                  <button v-for="(l, k) in tiposNota" :key="k" type="button" class="c-chip" :class="{ on: nota.tipo === k }" @click="nota.tipo = String(k)">{{ l }}</button>
+                  <button v-for="(l, k) in tiposNota" :key="k" type="button" class="c-chip" :class="{ on: nota.tipo === k }" :aria-pressed="nota.tipo === k" @click="nota.tipo = String(k)">{{ l }}</button>
                 </div>
                 <textarea v-model="nota.texto" class="c-textarea" maxlength="2000" :aria-label="tr('Texto de la nota')" :placeholder="tr('Ej. Aumentar carga en sentadilla a 60 kg la próxima semana.')" />
-                <label class="c-switch"><input v-model="nota.visible_miembro" type="checkbox" /><i></i>{{ tr('Mostrarla al socio y avisarle en su app') }}</label>
+                <label class="c-switch"><input v-model="nota.visible_miembro" type="checkbox" data-fito-alias="visible para el socio|visible|avisarle|mostrarsela" /><i></i>{{ tr('Mostrarla al socio y avisarle en su app') }}</label>
                 <div><button type="submit" class="c-btn primary" :disabled="guardando || nota.texto.trim().length < 2">{{ guardando ? tr('Guardando…') : tr('Guardar nota') }}</button></div>
               </form>
               <div class="c-card">

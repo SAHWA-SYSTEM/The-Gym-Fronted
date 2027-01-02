@@ -22,6 +22,7 @@ export function solicitudMiembro<T = Record<string, unknown>>(
   path: string,
   options?: RequestInit
 ): Promise<T>;
+export function dashboardMiembro<T = Record<string, unknown>>(): Promise<T>;
 export function cargarSesionMiembro(forzar?: boolean): Promise<SesionMiembroState>;
 export function limpiarSesionMiembro(): void;
 export function borrarSesionLocalMiembro(): void;

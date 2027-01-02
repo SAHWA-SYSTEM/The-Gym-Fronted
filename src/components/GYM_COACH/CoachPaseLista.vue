@@ -9,10 +9,12 @@ import { tr } from './coachTextos'
  * El backend (/coach/agenda/{id}/pase-lista) valida reserva y cupo, marca la sesión y registra la entrada al
  * gimnasio sin duplicados. Sin lugar apartado responde 409 con requiere_confirmacion: aquí se confirma.
  */
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import FfDialogo from '@/components/ui/FfDialogo.vue';
 import FfButton from '@/components/ui/FfButton.vue';
-import { camaraDisponible, cargarMotorRostro, distancia, leerRostro, TEXTO_MOTIVO } from '@/utils/rostro';
+import BotonCamara from '@/components/ui/BotonCamara.vue';
+import { useCamara } from '@/composables/useCamara';
+import { camaraDisponible, cargarMotorRostro, distancia, leerRostro, textoMotivo } from '@/utils/rostro';
 import { CoachApiError, coachApi, plural } from './coachApi';
 
 type Modo = 'rostro' | 'qr';
@@ -36,7 +38,7 @@ const reservas = ref(props.sesion.reservas);
 const pendiente = ref<{ credencial: Credencial; nombre: string; cupo: number; mensaje: string } | null>(null);
 const hayCamara = camaraDisponible();
 let cambios = false;
-let stream: MediaStream | null = null;
+const { espejo, hayOtra, cambiando, abrir, cambiar, cerrar: cerrarCamara } = useCamara(video);
 let ciclo = 0;
 let clave = 0;
 let ultimoCodigo = '';
@@ -55,8 +57,7 @@ const progreso = computed(() => (reservas.value ? Math.min(100, Math.round((asis
 
 const detener = () => {
   ciclo++;
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = null;
+  cerrarCamara();
   if (video.value) video.value.srcObject = null;
 };
 
@@ -112,15 +113,7 @@ const confirmarPendiente = async () => {
 };
 
 const abrirCamara = async (frontal: boolean, turno: number) => {
-  const nuevo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: frontal ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-  if (turno !== ciclo) { nuevo.getTracks().forEach((t) => t.stop()); return; }
-  stream = nuevo;
-  await nextTick();
-  if (turno !== ciclo) { detener(); return; }
-  if (video.value) {
-    video.value.srcObject = stream;
-    await video.value.play().catch(() => {});
-  }
+  if (turno === ciclo) await abrir(frontal ? 'user' : 'environment', frontal ? 'rostro' : 'qr');
 };
 
 const leerQr = async (v: HTMLVideoElement): Promise<string> => {
@@ -172,7 +165,7 @@ const iniciarRostro = async (turno: number) => {
     if (turno !== ciclo) return;
     if (!lectura.ok) {
       anterior = null;
-      estado.value = lectura.motivo === 'sin-rostro' ? tr('Pide al socio que mire a la cámara.') : (TEXTO_MOTIVO[lectura.motivo] || '');
+      estado.value = lectura.motivo === 'sin-rostro' ? tr('Pide al socio que mire a la cámara.') : textoMotivo(lectura.motivo);
       await esperar(400);
       continue;
     }
@@ -214,8 +207,9 @@ onUnmounted(() => { detener(); window.clearTimeout(quitarUltimo); });
   <FfDialogo :titulo="titulo" :subtitulo="subtitulo" ancho="lg" @cerrar="cerrar">
     <div class="pl">
       <!-- Cámara: la altura sale de la ventana, así nunca queda cortada por el pie del diálogo. -->
-      <div class="pl__camara" :class="{ espejo: modo === 'rostro', ocupado, 'sin-camara': !hayCamara }">
+      <div class="pl__camara" :class="{ espejo, ocupado, 'con-boton': hayOtra, 'sin-camara': !hayCamara }">
         <video ref="video" autoplay playsinline muted></video>
+        <BotonCamara v-if="hayOtra" :cambiando="cambiando" @cambiar="cambiar" />
         <span class="pl__guia" :class="modo" aria-hidden="true"></span>
         <p v-if="estado" class="pl__estado" aria-live="polite"><i aria-hidden="true"></i>{{ estado }}</p>
         <Transition name="pl-aviso">
@@ -301,6 +295,7 @@ onUnmounted(() => { detener(); window.clearTimeout(quitarUltimo); });
 .pl__estado { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto; padding: 8px 14px; border-radius: 99px; background: rgba(0, 0, 0, .68); color: rgba(255, 255, 255, .95); font-size: var(--ui-fs-small); line-height: 1.3; }
 .pl__estado i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ui-accent); animation: pl-late 1.4s ease-in-out infinite alternate; }
 .pl__ultimo { position: absolute; top: 12px; right: 12px; left: 12px; z-index: 1; display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; background: var(--ui-surface); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); border-left: 4px solid var(--ui-success); }
+.pl__camara.con-boton .pl__ultimo { right: 70px; }
 .pl__ultimo.is-repetido { border-left-color: var(--ui-info, var(--ui-accent)); }
 .pl__ultimo.is-error { border-left-color: var(--ui-danger); }
 .pl__ultimo strong { color: var(--ui-title); font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
