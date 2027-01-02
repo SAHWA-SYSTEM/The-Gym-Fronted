@@ -12,7 +12,7 @@ import AsistenteConfirmar from './AsistenteConfirmar.vue';
 import AsistenteContacto from './AsistenteContacto.vue';
 import AsistenteMascota, { type AnimoMascota } from './AsistenteMascota.vue';
 import AsistenteMini from './AsistenteMini.vue';
-import { asistente, cancelarAccion, cargarAsistente, enviarMensaje, type AccionAsistente, type GestoFito, type ModoFito, type OpcionRespuesta, type RespuestaAsistente } from '@/composables/useAsistente';
+import { asistente, avisarConsulta, cancelarAccion, cargarAsistente, contarConsulta, enviarMensaje, sinConsultas, type AccionAsistente, type GestoFito, type ModoFito, type OpcionRespuesta, type RespuestaAsistente } from '@/composables/useAsistente';
 import { useDictado, vozDisponible } from '@/composables/useDictado';
 import { useLlenarFormulario } from '@/composables/useLlenarFormulario';
 import { ventanaAbierta } from '@/utils/camposPantalla';
@@ -158,8 +158,9 @@ async function enviar(mensaje = texto.value, { porVoz = false, boton = false, di
   try {
     // Llenar formularios se resuelve aquí mismo: esos datos no salen del dispositivo. Si el servidor espera una respuesta, es para él.
     const opcion = boton || llenando || formulario.guiando() ? undefined : elegida(mensaje, anterior);
-    const llenado = opcion || mensaje.startsWith('/') || (pendiente?.falta && !boton) ? null : await formulario.atender(mensaje);
+    const llenado = opcion || mensaje.startsWith('/') || (pendiente?.falta && !boton) || (sinConsultas() && !llenando && !formulario.guiando()) ? null : await formulario.atender(mensaje);
     if (llenado) {
+      if (!llenando) avisarConsulta();
       pendiente = undefined;
       llenando = true;
       const { leer, ...r } = llenado;
@@ -169,7 +170,9 @@ async function enviar(mensaje = texto.value, { porVoz = false, boton = false, di
       if (porVoz && montado) responderHablando(leer, r.gesto);
       return;
     }
-    const r = await enviarMensaje(opcion ?? mensaje, porVoz, boton || opcion ? undefined : pendiente, contexto);
+    const sigue = boton || opcion ? undefined : pendiente;
+    const r = await enviarMensaje(opcion ?? mensaje, porVoz, sigue, contexto);
+    if (!sigue) contarConsulta();
     llenando = false;
     pendiente = r.pendiente;
     contexto = r.contexto ?? contexto;

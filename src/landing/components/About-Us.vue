@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { tx } from '@/composables/useUiLang'
+import { desdeTexto } from '../planes'
 import foto from '@/assets/portada/fotos/hero.webp'
 import fotoMovil from '@/assets/portada/fotos/hero-movil.webp'
 import Marco from './Marco.vue'
@@ -19,7 +20,7 @@ useAvance(vista)
         <p class="ld-texto">{{ tx('La plataforma para llevar un gimnasio completo: pagos, asistencia, clases, ventas y entrenadores en un solo lugar. Para quien lo dirige, para quien atiende y para quien entrena.', 'The platform to run an entire gym: payments, attendance, classes, sales and trainers in one place. For those who run it, those at the desk and those who train.') }}</p>
         <div class="hero__acc">
           <router-link class="ld-btn" :to="{ name: 'registrar-gimnasio', query: { plan: 'prueba' } }">{{ tx('Empezar gratis', 'Start free') }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></router-link>
-          <small>{{ tx('7 días gratis, sin tarjeta. Después, desde $650 MXN al mes.', '7 days free, no card. Then from $650 MXN per month.') }}</small>
+          <small>{{ tx(`7 días gratis, sin tarjeta. Después, desde ${desdeTexto()} al mes.`, `7 days free, no card. Then from ${desdeTexto()} per month.`) }}</small>
         </div>
       </div>
       <div ref="vista" class="hero__vista ld-in" style="--d: 3">

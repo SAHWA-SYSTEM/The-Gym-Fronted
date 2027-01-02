@@ -124,7 +124,11 @@ const alMover = (e: Event, valor: boolean, accion: () => unknown) => { (e.target
   <div class="asa" :aria-busy="cargando">
     <p v-if="cargando" class="asa-nota">{{ tx('Cargando…', 'Loading…') }}</p>
     <p v-else-if="!estado" class="asa-nota">{{ tx('El asistente no está disponible por ahora.', 'The assistant is not available right now.') }}</p>
+    <p v-else-if="estado.plan?.asistente === false" class="asa-nota">{{ estado.rol === 'GYM_ACCOUNT'
+      ? tx('Tu plan no incluye a Fito. Viene en los planes Avanzada, Pro y Sistema avanzado.', "Your plan doesn't include Fito. He comes with the Advanced, Pro and Advanced system plans.")
+      : tx('El plan de tu gimnasio no incluye a Fito.', "Your gym's plan doesn't include Fito.") }}</p>
     <template v-else>
+      <p v-if="estado.plan?.consultas" class="asa-nota">{{ tx(`Hoy te quedan ${estado.plan.quedan} de ${estado.plan.consultas} consultas.`, `You have ${estado.plan.quedan} of ${estado.plan.consultas} questions left today.`) }}</p>
       <section v-if="estado.puede.activo" class="asa-fito" :class="{ 'es-oculto': fito.oculto }" data-grupo="dispositivo">
         <div class="asa-escena" aria-hidden="true">
           <AsistenteMascota :animo="hablaMuestra ? 'habla' : 'reposo'" :gesto="fito.oculto ? null : gesto" :ocio="fito.oculto ? 'duerme' : null" />

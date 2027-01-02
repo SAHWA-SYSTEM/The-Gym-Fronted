@@ -18,6 +18,7 @@ import StripeCuentaCard from './StripeCuentaCard.vue';
 import { FACTURACION } from '@/config/funciones';
 import DatosFiscalesCard from '@/components/GYM/Facturacion/DatosFiscalesCard.vue';
 import DosFactoresCard from '@/components/GYM/Profile/DosFactoresCard.vue';
+import PlanCard from './PlanCard.vue';
 import PasskeysPanel from '@/components/biometria/PasskeysPanel.vue';
 import MiCredencialCard from '@/components/credenciales/MiCredencialCard.vue';
 import { ALL_DAYS, shiftError, type Dia, type Turno } from '@/composables/gym/profile/weeklyShifts';
@@ -577,6 +578,9 @@ const showStoredPosition = () => ubicacionRef.value?.showStoredPosition();
             <div v-if="FACTURACION" data-seccion="gym-billing" class="perfil-grupo">
             <DatosFiscalesCard :lang="currentLang" :get-token="tokenFromStorage" />
             </div>
+
+            <!-- PLAN DE SAHWA -->
+            <div data-seccion="gym-plan" class="perfil-grupo"><PlanCard /></div>
 
             <!-- SEGURIDAD -->
             <div data-seccion="gym-security" class="perfil-grupo">

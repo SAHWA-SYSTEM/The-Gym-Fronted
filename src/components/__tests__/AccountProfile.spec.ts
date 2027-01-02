@@ -46,7 +46,7 @@ const montar = async () => {
     global: {
       stubs: {
         NotificationSystem: { template: '<div />', methods: { notify: vi.fn() } },
-        StripeCuentaCard: true, DosFactoresCard: true, GymPhotoCapture: true, RegisterGymModal: true, RegistrarNuevaCuentaGym: true, PasswordRules: true,
+        StripeCuentaCard: true, DosFactoresCard: true, PlanCard: true, GymPhotoCapture: true, RegisterGymModal: true, RegistrarNuevaCuentaGym: true, PasswordRules: true,
       },
     },
   });
@@ -70,7 +70,7 @@ describe('AccountProfile con secciones separadas', () => {
     const w = await montar();
     Element.prototype.scrollIntoView = vi.fn();
     const items = w.findAll('.ff-secciones-item');
-    expect(items).toHaveLength(4); // sin cobro con tarjeta ni facturación: están apagados
+    expect(items).toHaveLength(5); // sin cobro con tarjeta ni facturación: están apagados
     expect(w.text()).not.toContain('Facturación');
     await items[3]!.trigger('click');
     expect(items[3]!.classes()).toContain('active');

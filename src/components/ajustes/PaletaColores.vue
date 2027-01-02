@@ -2,6 +2,7 @@
 /** Colores uno por uno, con una pantalla de muestra que cambia al momento. */
 import { traducir } from '@/i18n/traducir';
 import { computed } from 'vue';
+import { asistente } from '@/composables/useAsistente';
 
 type Colores = Record<string, string>;
 const props = defineProps<{ colores: Colores; en: boolean }>();
@@ -20,10 +21,13 @@ const GRUPOS = computed(() => [
   ] },
 ]);
 const c = computed(() => props.colores);
+/** El plan del gimnasio no trae colores uno por uno; los temas listos sí se pueden usar. */
+const sinColores = computed(() => asistente.estado?.plan?.colores === false);
 </script>
 
 <template>
-  <div id="row-paleta-colores" class="pal">
+  <p v-if="sinColores" class="pal-plan">{{ tx('El plan de tu gimnasio no incluye cambiar colores uno por uno. Puedes usar cualquiera de los temas de arriba.', "Your gym's plan doesn't include changing colors one by one. You can use any of the themes above.") }}</p>
+  <div v-else id="row-paleta-colores" class="pal">
     <div class="pal-muestra" aria-hidden="true" :style="{ background: c.interfaz, color: c.textoGeneral }">
       <div class="pal-barra" :style="{ background: c.headingBg }">
         <b :style="{ color: c.titulos }">SAHWA</b>
@@ -53,6 +57,7 @@ const c = computed(() => props.colores);
 </template>
 
 <style scoped>
+.pal-plan { max-width: 62ch; margin: 0; color: var(--ui-label); font-size: .88rem; line-height: 1.5; }
 .pal { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); gap: 28px 34px; align-items: start; }
 .pal-muestra { overflow: hidden; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-lg); font-family: var(--ff-font-body); }
 .pal-barra { display: flex; align-items: center; justify-content: space-between; padding: 11px 15px; }

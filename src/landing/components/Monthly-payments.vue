@@ -27,6 +27,7 @@ const alta = (id: string) => ({ name: 'registrar-gimnasio', query: { plan: id } 
         <article v-for="(p, i) in [...meses, ...unicos]" :key="p.id" class="ld-luz ld-in" :class="{ claro: p.destacado, ancho: p.tipo === 'unico' }" :style="{ '--d': (i % 4) + 1, '--c': `var(--ld-${['coral', 'coral', 'coral', 'rosa', 'rosa', 'rosa'][i % 6]})` }">
           <header>
             <h3>{{ p.nombre() }}<small v-if="p.destacado">{{ tx('El más completo', 'Most complete') }}</small></h3>
+            <p v-if="p.para" class="pre__para">{{ p.para() }}</p>
             <p class="pre__precio">{{ precioTexto(p) }}<span>{{ periodoTexto(p) }}</span></p>
           </header>
           <ul>
@@ -50,7 +51,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pre .ancho { grid-column: span 2; }
 .pre h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; color: #fff; font: 700 1.15rem/1.2 var(--ff-font-body); }
 .pre h3 small { font-size: 0.8rem; font-weight: 600; }
-.pre__precio { margin: 14px 0 0; color: #fff; font: 400 clamp(2.7rem, 3.6vw, 3.6rem) / 1 var(--ff-font-display); font-variant-numeric: tabular-nums; }
+.pre__para { margin: 6px 0 0; color: var(--ff-text-2); font-size: 0.92rem; line-height: 1.35; }
+.pre__precio { margin: 18px 0 0; color: #fff; font: 400 clamp(2.7rem, 3.6vw, 3.6rem) / 1 var(--ff-font-display); font-variant-numeric: tabular-nums; }
 .pre__precio span { display: block; margin-top: 8px; color: var(--ff-text-2); font: 500 0.88rem/1.3 var(--ff-font-body); }
 .pre article > ul { display: grid; align-content: start; gap: 11px; flex: 1; color: var(--ff-text); font-size: 0.95rem; line-height: 1.4; }
 .pre .ancho > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 20px; }
@@ -66,7 +68,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pre__prueba .pre__btn:hover { background: var(--ff-primary-hover); }
 .pre__btn:focus-visible { outline: 3px solid var(--ff-primary); outline-offset: 3px; }
 .pre .claro { background: linear-gradient(160deg, color-mix(in srgb, var(--ld-rosa) 62%, var(--ff-bg)), color-mix(in srgb, var(--ld-coral) 50%, var(--ff-bg)) 58%, color-mix(in srgb, var(--ld-coral) 22%, var(--ff-bg))); }
-.claro .pre__precio span, .pre .claro > ul { color: #fff; }
+.claro .pre__para, .claro .pre__precio span, .pre .claro > ul { color: #fff; }
 .claro .pre__btn { color: var(--ff-on-primary); background: var(--ff-primary); }
 .claro .pre__btn:hover { background: var(--ff-primary-hover); }
 @media (max-width: 1020px) { .pre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

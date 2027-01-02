@@ -41,6 +41,12 @@ export const SECCIONES_PERFIL: NavSection[] = [
     icon: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h5'],
   },
   {
+    id: 'gym-plan',
+    title: ['navPlan', 'Tu plan'],
+    desc: ['navPlanDesc', 'Socios y sucursales'],
+    icon: ['M4 20V10', 'M12 20V4', 'M20 20v-7'],
+  },
+  {
     id: 'gym-security',
     title: ['navSecurity', 'Seguridad y acceso'],
     desc: ['navSecurityDesc', 'Correo y contraseña'],

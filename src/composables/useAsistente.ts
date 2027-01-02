@@ -18,6 +18,8 @@ export interface EstadoAsistente {
   gimnasio: Interruptores;
   mias: Interruptores;
   whatsapp: { configurado: boolean; vinculado: boolean; terminacion: string | null };
+  /** Lo que trae el plan del gimnasio; `quedan` = consultas de hoy para esta persona (null = sin límite). */
+  plan?: { asistente: boolean; consultas: number | null; quedan: number | null; colores: boolean };
 }
 export interface CampoAccion { clave: string; etiqueta: string; tipo: 'texto' | 'numero' | 'dinero' | 'fecha'; valor: string | number | null; requerido: boolean }
 export interface AccionAsistente { id: string; titulo: string; resumen: string; campos: CampoAccion[]; peligro: boolean }
@@ -120,6 +122,12 @@ export const enviarMensaje = (mensaje: string, porVoz = false, pendiente?: Recor
     method: 'POST',
     body: { mensaje, origen: porVoz ? 'voz' : 'texto', idioma: readUiLang(), ...(pendiente ? { pendiente } : {}), ...(contexto ? { contexto } : {}) },
   });
+
+/** Plan con consultas contadas y sin ninguna libre hoy. */
+export const sinConsultas = () => asistente.estado?.plan?.quedan === 0;
+export const contarConsulta = () => { const p = asistente.estado?.plan; if (p?.quedan) p.quedan--; };
+/** Llenar un formulario se resuelve en el dispositivo: al servidor solo se le avisa que se usó una consulta, sin lo que se dijo. */
+export const avisarConsulta = () => { if (asistente.estado?.plan?.consultas) { contarConsulta(); void asistenteApi('/consultas', { method: 'POST', body: {} }).catch(() => undefined); } };
 
 export const confirmarAccion = (id: string, valores: Record<string, unknown>, entiendo: boolean) =>
   asistenteApi<{ texto: string }>(`/acciones/${id}/confirmar`, { method: 'POST', body: { confirmado: true, entiendo, valores, idioma: readUiLang() } });
